@@ -1,0 +1,72 @@
+# Davis Playground Guide
+
+A private-first field guide for comparing playgrounds around Davis, California. It combines an interactive map with a structured equipment inventory, accessibility observations, personal visit ratings, notes, and data backup tools.
+
+![Davis Playground Guide map and directory](docs/app-preview.png)
+
+## What works now
+
+- 42 locally reviewed playground destinations and 43 map pins
+- Search and filters for age bands, swings, shade, fencing, restrooms, accessibility observations, profile status, and favorites
+- Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
+- Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
+- Add and edit playgrounds directly in the app
+- Add licensed/owned photo URLs and open each location in Google Maps for directions and Google-hosted photos
+- Browser-local persistence plus JSON export/import
+- Responsive map/list/detail UI with no build step
+
+## Run it locally
+
+The app is static. From this directory, start any local web server:
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open <http://127.0.0.1:8765>.
+
+Opening `index.html` directly also works for most features, but a local server is more reliable for map resources.
+
+Validate catalog IDs, coordinates, removed names, and marker counts with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-data.ps1
+```
+
+## Data and privacy
+
+The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s `localStorage`; they do not modify the seed file or sync to another device. Use **Manage data → Export a backup** regularly.
+
+Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
+
+The map uses [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles. The app links to Google Maps but does not scrape or rehost Google user photos. In-app photos should be owned, commissioned, or individually licensed with the required attribution.
+
+## Project layout
+
+```text
+.
+├── index.html              # App shell and forms
+├── styles.css              # Responsive visual design
+├── app.js                  # Map, filters, editor, ratings, and persistence
+├── data/
+│   └── playgrounds.js      # Versioned starter catalog
+└── docs/
+    ├── app-preview.png
+    └── data-model.md
+```
+
+## Private-first roadmap
+
+The current local-only version is deliberately safe to test before inviting contributors. A public version should add:
+
+1. Supabase/PostgreSQL authentication and storage, with owner/editor/contributor/moderator roles.
+2. Row-level security separating playground facts, public reviews, pending submissions, and permanently private notes.
+3. Photo uploads with attribution, rights confirmation, EXIF stripping, moderation, and a takedown path.
+4. Revision history and a moderation queue for public corrections, reviews, and photos.
+5. A normalized `parks → play areas` relationship as more of Davis’s small or unnamed play areas are field-verified.
+
+See [`docs/data-model.md`](docs/data-model.md) for the proposed shared-data schema.
+
+## Publishing later
+
+This repository is ready for any static host. If GitHub Pages is enabled later, publish from the repository root. Do not make the site public until local notes have been reviewed or removed; browser-local notes are not committed, but exported backups may contain private content.

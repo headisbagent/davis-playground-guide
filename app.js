@@ -1,0 +1,1257 @@
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "davis-playground-guide:v1";
+  const DATA_VERSION = 1;
+  const DAVIS_CENTER = [38.5449, -121.7405];
+  const DAVIS_BOUNDS = [
+    [38.505, -121.805],
+    [38.585, -121.675],
+  ];
+
+  const seedBundle = window.PLAYGROUND_DATA || { version: 1, source: {}, playgrounds: [] };
+  const seedPlaygrounds = Array.isArray(seedBundle.playgrounds) ? seedBundle.playgrounds : [];
+
+  const elements = {
+    list: document.querySelector("#playground-list"),
+    resultCount: document.querySelector("#result-count"),
+    search: document.querySelector("#search-input"),
+    ageFilter: document.querySelector("#age-filter"),
+    featureFilter: document.querySelector("#feature-filter"),
+    statusFilter: document.querySelector("#status-filter"),
+    clearFilters: document.querySelector("#clear-filters-button"),
+    fitMap: document.querySelector("#fit-map-button"),
+    detailPanel: document.querySelector("#detail-panel"),
+    detailContent: document.querySelector("#detail-content"),
+    detailClose: document.querySelector("#detail-close-button"),
+    addPlayground: document.querySelector("#add-playground-button"),
+    editDialog: document.querySelector("#edit-dialog"),
+    editTitle: document.querySelector("#edit-dialog-title"),
+    editEyebrow: document.querySelector("#edit-dialog-eyebrow"),
+    playgroundForm: document.querySelector("#playground-form"),
+    reviewDialog: document.querySelector("#review-dialog"),
+    reviewForm: document.querySelector("#review-form"),
+    reviewPlaceName: document.querySelector("#review-place-name"),
+    exportButton: document.querySelector("#export-button"),
+    importButton: document.querySelector("#import-button"),
+    importInput: document.querySelector("#import-file-input"),
+    resetButton: document.querySelector("#reset-button"),
+    dataStatus: document.querySelector("#data-status-copy"),
+    mapUnavailable: document.querySelector("#map-unavailable"),
+    statPlaygrounds: document.querySelector("#stat-playgrounds"),
+    statProfiled: document.querySelector("#stat-profiled"),
+    statVisits: document.querySelector("#stat-visits"),
+  };
+
+  let store = loadStore();
+  let selectedId = null;
+  let filteredPlaygrounds = [];
+  let map = null;
+  let markerLayer = null;
+  let tileErrorCount = 0;
+  const markers = new Map();
+
+  function emptyStore() {
+    return {
+      version: DATA_VERSION,
+      seedVersion: seedBundle.version || 1,
+      overrides: {},
+      added: [],
+      reviews: [],
+      favorites: [],
+      updatedAt: null,
+    };
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return emptyStore();
+      const parsed = JSON.parse(raw);
+      return normalizeStore(parsed);
+    } catch (error) {
+      console.warn("Could not read saved playground data.", error);
+      return emptyStore();
+    }
+  }
+
+  function normalizeStore(value) {
+    const fresh = emptyStore();
+    if (!value || typeof value !== "object") return fresh;
+    return {
+      ...fresh,
+      overrides: isPlainObject(value.overrides) ? value.overrides : {},
+      added: Array.isArray(value.added) ? value.added : [],
+      reviews: Array.isArray(value.reviews) ? value.reviews : [],
+      favorites: Array.isArray(value.favorites) ? value.favorites.filter((id) => typeof id === "string") : [],
+      updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : null,
+    };
+  }
+
+  function saveStore() {
+    store.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      updateDataStatus();
+    } catch (error) {
+      console.error("Could not save playground data.", error);
+      showToast("This browser could not save your changes.");
+    }
+  }
+
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function deepMerge(base, override) {
+    if (!isPlainObject(base) || !isPlainObject(override)) return clone(override);
+    const output = clone(base);
+    Object.keys(override).forEach((key) => {
+      if (isPlainObject(override[key]) && isPlainObject(output[key])) {
+        output[key] = deepMerge(output[key], override[key]);
+      } else {
+        output[key] = clone(override[key]);
+      }
+    });
+    return output;
+  }
+
+  function defaultPlayground() {
+    return {
+      id: "",
+      name: "",
+      parkName: "",
+      address: "",
+      coordinates: { lat: DAVIS_CENTER[0], lng: DAVIS_CENTER[1] },
+      summary: "",
+      cityUrl: "",
+      googleMapsUrl: "",
+      photos: [],
+      playAreas: [],
+      source: { label: "Owner-added", url: "" },
+      equipment: {
+        structures: null,
+        slides: null,
+        climbers: null,
+        height: "unknown",
+        platforms: "unknown",
+        swings: { flat: null, bucket: null, adaptive: null },
+        features: [],
+      },
+      site: {
+        ageBands: [],
+        challenge: "unknown",
+        surfaces: [],
+        fencing: "unknown",
+        gate: null,
+        shadeEquipment: "unknown",
+        shadeSeating: "unknown",
+        restroom: "unknown",
+        drinkingFountain: null,
+        benches: null,
+        picnicTables: null,
+        parking: "unknown",
+        bikeRack: null,
+      },
+      accessibility: {
+        stepFree: "unknown",
+        accessibleSurface: "unknown",
+        rampedStructure: "unknown",
+        transferPlatform: "unknown",
+        adaptiveSwing: "unknown",
+        groundLevelSensory: "unknown",
+        accessibleSeating: "unknown",
+      },
+      privateNotes: "",
+      observedAt: "",
+      catalogStatus: "active",
+      isCustom: false,
+    };
+  }
+
+  function normalizePlayground(input) {
+    const pg = deepMerge(defaultPlayground(), input || {});
+    pg.id = String(pg.id || "");
+    pg.name = String(pg.name || "Unnamed playground");
+    pg.parkName = String(pg.parkName || "");
+    pg.address = String(pg.address || "");
+    pg.summary = String(pg.summary || "");
+    pg.cityUrl = safeUrl(pg.cityUrl);
+    pg.googleMapsUrl = safeUrl(pg.googleMapsUrl);
+    pg.coordinates.lat = finiteNumber(pg.coordinates && pg.coordinates.lat, DAVIS_CENTER[0]);
+    pg.coordinates.lng = finiteNumber(pg.coordinates && pg.coordinates.lng, DAVIS_CENTER[1]);
+    pg.photos = Array.isArray(pg.photos)
+      ? pg.photos
+          .map((photo) => (typeof photo === "string" ? { url: photo } : photo))
+          .filter((photo) => photo && safeUrl(photo.url))
+          .map((photo) => ({
+            url: safeUrl(photo.url),
+            alt: String(photo.alt || `Photo of ${pg.name}`),
+            attribution: String(photo.attribution || ""),
+          }))
+      : [];
+    pg.playAreas = Array.isArray(pg.playAreas)
+      ? pg.playAreas
+          .filter((area) => area && area.coordinates)
+          .map((area, index) => ({
+            id: String(area.id || `${pg.id}-area-${index + 1}`),
+            label: String(area.label || `Play area ${index + 1}`),
+            coordinates: {
+              lat: finiteNumber(area.coordinates.lat, pg.coordinates.lat),
+              lng: finiteNumber(area.coordinates.lng, pg.coordinates.lng),
+            },
+          }))
+      : [];
+    pg.equipment.features = stringArray(pg.equipment.features);
+    pg.site.ageBands = stringArray(pg.site.ageBands);
+    pg.site.surfaces = stringArray(pg.site.surfaces);
+    return pg;
+  }
+
+  function getPlaygrounds() {
+    const starter = seedPlaygrounds.map((pg) => {
+      const base = normalizePlayground(pg);
+      const override = store.overrides[base.id];
+      return normalizePlayground(override ? deepMerge(base, override) : base);
+    });
+    const starterIds = new Set(starter.map((pg) => pg.id));
+    const custom = store.added
+      .map(normalizePlayground)
+      .filter((pg) => pg.id && !starterIds.has(pg.id));
+    return [...starter, ...custom].filter((pg) => pg.catalogStatus !== "hidden");
+  }
+
+  function stringArray(value) {
+    return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+  }
+
+  function finiteNumber(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function nullableNumber(value) {
+    if (value === "" || value === null || typeof value === "undefined") return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function safeUrl(value) {
+    if (!value || typeof value !== "string") return "";
+    try {
+      const url = new URL(value, window.location.href);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch (_error) {
+      return "";
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function titleCase(value) {
+    return String(value || "")
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
+
+  function pluralize(count, singular, plural = `${singular}s`) {
+    return `${count} ${count === 1 ? singular : plural}`;
+  }
+
+  function isKnown(value) {
+    return value !== null && value !== "" && value !== "unknown" && typeof value !== "undefined";
+  }
+
+  function profileFields(pg) {
+    return [
+      pg.equipment.structures,
+      pg.equipment.slides,
+      pg.equipment.climbers,
+      pg.equipment.height,
+      pg.equipment.platforms,
+      pg.equipment.swings.flat,
+      pg.equipment.swings.bucket,
+      pg.equipment.swings.adaptive,
+      pg.site.challenge,
+      pg.site.fencing,
+      pg.site.shadeEquipment,
+      pg.site.shadeSeating,
+      pg.site.restroom,
+      pg.site.parking,
+      pg.accessibility.stepFree,
+      pg.accessibility.accessibleSurface,
+      pg.accessibility.rampedStructure,
+      pg.accessibility.adaptiveSwing,
+    ];
+  }
+
+  function completionScore(pg) {
+    const fields = profileFields(pg);
+    const known = fields.filter(isKnown).length;
+    return Math.round((known / fields.length) * 100);
+  }
+
+  function profileStarted(pg) {
+    return completionScore(pg) > 0 || Boolean(pg.observedAt || pg.privateNotes || pg.photos.length);
+  }
+
+  function reviewsFor(playgroundId) {
+    return store.reviews
+      .filter((review) => review && review.playgroundId === playgroundId)
+      .sort((a, b) => String(b.visitedAt || b.createdAt).localeCompare(String(a.visitedAt || a.createdAt)));
+  }
+
+  function averageRating(playgroundId) {
+    const ratings = reviewsFor(playgroundId)
+      .map((review) => Number(review.overall))
+      .filter((rating) => rating >= 1 && rating <= 5);
+    if (!ratings.length) return null;
+    return ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
+  }
+
+  function hasSwings(pg) {
+    return [pg.equipment.swings.flat, pg.equipment.swings.bucket, pg.equipment.swings.adaptive].some(
+      (value) => Number(value) > 0,
+    );
+  }
+
+  function hasAccessFeature(pg) {
+    return Object.values(pg.accessibility).some((value) => value === "yes" || value === "partial");
+  }
+
+  function applyFilters(playgrounds) {
+    const query = normalizeSearch(elements.search.value);
+    const age = elements.ageFilter.value;
+    const feature = elements.featureFilter.value;
+    const status = elements.statusFilter.value;
+
+    return playgrounds
+      .filter((pg) => {
+        if (query) {
+          const haystack = normalizeSearch([pg.name, pg.parkName, pg.address, pg.summary].join(" "));
+          if (!haystack.includes(query)) return false;
+        }
+        if (age !== "all" && !pg.site.ageBands.includes(age)) return false;
+        if (feature !== "all" && !matchesFeature(pg, feature)) return false;
+        if (status === "started" && !profileStarted(pg)) return false;
+        if (status === "needs-visit" && profileStarted(pg)) return false;
+        if (status === "favorites" && !store.favorites.includes(pg.id)) return false;
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function normalizeSearch(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      .trim();
+  }
+
+  function matchesFeature(pg, feature) {
+    if (feature === "swings") return hasSwings(pg);
+    if (feature === "shade") return ["some", "mostly", "full"].includes(pg.site.shadeEquipment);
+    if (feature === "fenced") return pg.site.fencing === "full";
+    if (feature === "restroom") return ["on_site", "nearby"].includes(pg.site.restroom);
+    if (feature === "accessible") return hasAccessFeature(pg);
+    return true;
+  }
+
+  function cardTags(pg) {
+    const tags = [];
+    if (!profileStarted(pg)) return [{ label: "Needs a visit", className: "needs-visit" }];
+    if (pg.site.ageBands.length) tags.push({ label: pg.site.ageBands.filter((age) => age !== "not_posted").join(" + ") });
+    if (hasSwings(pg)) tags.push({ label: "Swings" });
+    if (["some", "mostly", "full"].includes(pg.site.shadeEquipment)) tags.push({ label: `${titleCase(pg.site.shadeEquipment)} shade` });
+    if (pg.site.fencing === "full") tags.push({ label: "Fenced" });
+    if (hasAccessFeature(pg)) tags.push({ label: "Access features" });
+    if (!tags.length) tags.push({ label: `${completionScore(pg)}% profiled` });
+    return tags.slice(0, 3);
+  }
+
+  function placeholderSvg() {
+    return `<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M8 37c6-1 9-6 10-13l2-12h8l2 12c1 7 4 12 10 13M14 19h20M16 29h16"/><circle cx="24" cy="8" r="4"/></svg>`;
+  }
+
+  function starSvg() {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9L6.4 20l1.1-6.2L3 9.4l6.2-.9L12 2.8Z"/></svg>`;
+  }
+
+  function renderCards(playgrounds) {
+    elements.resultCount.textContent = String(playgrounds.length);
+    if (!playgrounds.length) {
+      elements.list.innerHTML = `
+        <div class="empty-results">
+          <strong>No playgrounds match</strong>
+          <p>Try clearing a filter or searching for a different name.</p>
+        </div>`;
+      return;
+    }
+
+    elements.list.innerHTML = playgrounds
+      .map((pg) => {
+        const photo = pg.photos[0];
+        const rating = averageRating(pg.id);
+        const tags = cardTags(pg);
+        return `
+          <button class="playground-card ${selectedId === pg.id ? "is-selected" : ""}" type="button" data-playground-id="${escapeHtml(pg.id)}" aria-label="View ${escapeHtml(pg.name)}">
+            <span class="card-thumb">
+              ${
+                photo
+                  ? `<img src="${escapeHtml(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
+                  : `<span class="card-thumb-placeholder">${placeholderSvg()}</span>`
+              }
+            </span>
+            <span class="card-copy">
+              <span class="card-title-row">
+                <h3>${escapeHtml(pg.name)}</h3>
+                ${rating ? `<span class="card-rating">${starSvg()} ${rating.toFixed(1)}</span>` : ""}
+              </span>
+              <span class="card-address">${escapeHtml(pg.address || pg.parkName || "Davis, California")}</span>
+              <span class="card-tags">
+                ${tags.map((tag) => `<span class="mini-tag ${tag.className || ""}">${escapeHtml(tag.label)}</span>`).join("")}
+              </span>
+            </span>
+          </button>`;
+      })
+      .join("");
+
+    elements.list.querySelectorAll("img").forEach((image) => {
+      image.addEventListener("error", () => {
+        const wrapper = image.parentElement;
+        image.remove();
+        wrapper.insertAdjacentHTML("beforeend", `<span class="card-thumb-placeholder">${placeholderSvg()}</span>`);
+      });
+    });
+  }
+
+  function initMap() {
+    if (!window.L || !document.querySelector("#map")) {
+      elements.mapUnavailable.hidden = false;
+      return;
+    }
+
+    map = L.map("map", {
+      center: DAVIS_CENTER,
+      zoom: 13,
+      zoomControl: false,
+      minZoom: 11,
+      maxZoom: 19,
+      maxBoundsViscosity: 0.75,
+    });
+
+    L.control.zoom({ position: "topright" }).addTo(map);
+    const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    });
+    tiles.on("tileerror", () => {
+      tileErrorCount += 1;
+      if (tileErrorCount > 5) elements.mapUnavailable.hidden = false;
+    });
+    tiles.on("tileload", () => {
+      elements.mapUnavailable.hidden = true;
+    });
+    tiles.addTo(map);
+    markerLayer = L.layerGroup().addTo(map);
+  }
+
+  function renderMarkers(playgrounds) {
+    if (!map || !markerLayer) return;
+    markerLayer.clearLayers();
+    markers.clear();
+
+    playgrounds.forEach((pg) => {
+      const started = profileStarted(pg);
+      const selected = selectedId === pg.id;
+      mapPoints(pg).forEach((point) => {
+        const marker = L.marker([point.coordinates.lat, point.coordinates.lng], {
+          icon: L.divIcon({
+            className: "playground-pin-wrapper",
+            html: `<span class="playground-pin ${started ? "is-profiled" : "is-unprofiled"} ${selected ? "is-selected" : ""}"><span class="sr-only">${escapeHtml(pg.name)}</span></span>`,
+            iconSize: selected ? [26, 26] : [20, 20],
+            iconAnchor: selected ? [13, 13] : [10, 10],
+          }),
+          keyboard: true,
+          title: point.label ? `${pg.name} — ${point.label}` : pg.name,
+          riseOnHover: true,
+        });
+        marker.bindTooltip(escapeHtml(point.label ? `${pg.name} · ${point.label}` : pg.name), {
+          direction: "top",
+          offset: [0, -7],
+          className: "playground-tooltip",
+        });
+        marker.on("click", () => selectPlayground(pg.id, { fly: false }));
+        marker.addTo(markerLayer);
+        markers.set(`${pg.id}:${point.id}`, marker);
+      });
+    });
+  }
+
+  function mapPoints(pg) {
+    if (Array.isArray(pg.playAreas) && pg.playAreas.length) return pg.playAreas;
+    return [{ id: "primary", label: "", coordinates: pg.coordinates }];
+  }
+
+  function pointCoordinates(playgrounds) {
+    return playgrounds.flatMap((pg) => mapPoints(pg).map((point) => [point.coordinates.lat, point.coordinates.lng]));
+  }
+
+  function fitVisibleMarkers() {
+    if (!map || !filteredPlaygrounds.length) return;
+    if (filteredPlaygrounds.length === 1) {
+      const pg = filteredPlaygrounds[0];
+      map.flyTo([pg.coordinates.lat, pg.coordinates.lng], 15, { duration: 0.55 });
+      return;
+    }
+    const bounds = L.latLngBounds(pointCoordinates(filteredPlaygrounds));
+    map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15, animate: true });
+  }
+
+  function currentPlayground(id) {
+    return getPlaygrounds().find((pg) => pg.id === id) || null;
+  }
+
+  function selectPlayground(id, options = {}) {
+    const pg = currentPlayground(id);
+    if (!pg) return;
+    selectedId = id;
+    renderDirectoryAndMap();
+    renderDetail(pg);
+    elements.detailPanel.classList.add("is-open");
+    elements.detailPanel.setAttribute("aria-hidden", "false");
+    if (options.fly !== false && map) {
+      const xOffset = window.innerWidth > 760 ? -130 : 0;
+      const targetPoint = map.project([pg.coordinates.lat, pg.coordinates.lng], Math.max(map.getZoom(), 14));
+      const target = map.unproject(targetPoint.subtract([xOffset, 0]), Math.max(map.getZoom(), 14));
+      map.flyTo(target, Math.max(map.getZoom(), 14), { duration: 0.55 });
+    }
+    if (options.updateHash !== false) {
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#playground=${encodeURIComponent(id)}`);
+    }
+    const selectedCard = elements.list.querySelector(`[data-playground-id="${cssEscape(id)}"]`);
+    if (selectedCard) {
+      const listRect = elements.list.getBoundingClientRect();
+      const cardRect = selectedCard.getBoundingClientRect();
+      if (cardRect.top < listRect.top || cardRect.bottom > listRect.bottom) {
+        elements.list.scrollTo({
+          top: elements.list.scrollTop + cardRect.top - listRect.top - 12,
+          behavior: "smooth",
+        });
+      }
+    }
+  }
+
+  function closeDetail(options = {}) {
+    selectedId = null;
+    elements.detailPanel.classList.remove("is-open");
+    elements.detailPanel.setAttribute("aria-hidden", "true");
+    renderDirectoryAndMap();
+    if (options.updateHash !== false && window.location.hash.startsWith("#playground=")) {
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  }
+
+  function cssEscape(value) {
+    return window.CSS && CSS.escape ? CSS.escape(value) : String(value).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+  }
+
+  function generatedMapsUrl(pg) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${pg.coordinates.lat},${pg.coordinates.lng}`)}`;
+  }
+
+  function displayFact(value, label, word = false) {
+    const shown = isKnown(value) ? titleCase(value) : "—";
+    return `<div class="fact-card"><strong class="${word ? "word-value" : ""}">${escapeHtml(shown)}</strong><span>${escapeHtml(label)}</span></div>`;
+  }
+
+  function swingTotal(pg) {
+    const counts = [pg.equipment.swings.flat, pg.equipment.swings.bucket, pg.equipment.swings.adaptive].filter((v) => v !== null);
+    return counts.length ? counts.reduce((sum, value) => sum + Number(value || 0), 0) : null;
+  }
+
+  function equipmentMarkup(pg) {
+    if (!profileStarted(pg)) {
+      return `<div class="unknown-message">No field inventory yet. Add one after your first visit.</div>`;
+    }
+    const facts = [
+      displayFact(pg.equipment.structures, "Structures"),
+      displayFact(pg.equipment.slides, "Slides"),
+      displayFact(pg.equipment.climbers, "Climbers"),
+      displayFact(swingTotal(pg), "Swings"),
+      displayFact(pg.equipment.height, "Height", true),
+      displayFact(pg.equipment.platforms, "Platforms", true),
+    ].join("");
+
+    const swingTags = [];
+    if (pg.equipment.swings.flat !== null) swingTags.push(`${pg.equipment.swings.flat} flat swing${pg.equipment.swings.flat === 1 ? "" : "s"}`);
+    if (pg.equipment.swings.bucket !== null) swingTags.push(`${pg.equipment.swings.bucket} bucket swing${pg.equipment.swings.bucket === 1 ? "" : "s"}`);
+    if (pg.equipment.swings.adaptive !== null) swingTags.push(`${pg.equipment.swings.adaptive} adaptive swing${pg.equipment.swings.adaptive === 1 ? "" : "s"}`);
+    const tags = [...swingTags, ...pg.equipment.features];
+    return `
+      <div class="fact-grid">${facts}</div>
+      ${tags.length ? `<div class="feature-tags">${tags.map((tag) => `<span class="feature-tag">${escapeHtml(tag)}</span>`).join("")}</div>` : ""}`;
+  }
+
+  function amenityMarkup(pg) {
+    const items = [];
+    const add = (condition, label) => {
+      if (condition) items.push(label);
+    };
+    add(pg.site.ageBands.length > 0, `Ages ${pg.site.ageBands.filter((age) => age !== "not_posted").join(" + ") || "not posted"}`);
+    add(isKnown(pg.site.challenge), `${titleCase(pg.site.challenge)} challenge`);
+    add(pg.site.surfaces.length > 0, pg.site.surfaces.map(titleCase).join(" + "));
+    add(isKnown(pg.site.fencing), `${titleCase(pg.site.fencing)} fencing`);
+    add(pg.site.gate === true, "Gate present");
+    add(isKnown(pg.site.shadeEquipment), `${titleCase(pg.site.shadeEquipment)} equipment shade`);
+    add(isKnown(pg.site.shadeSeating), `${titleCase(pg.site.shadeSeating)} seating shade`);
+    add(isKnown(pg.site.restroom), `Restroom: ${titleCase(pg.site.restroom)}`);
+    add(pg.site.drinkingFountain === true, "Drinking fountain");
+    add(pg.site.benches !== null, pluralize(Number(pg.site.benches), "bench", "benches"));
+    add(pg.site.picnicTables !== null, pluralize(Number(pg.site.picnicTables), "picnic table"));
+    add(isKnown(pg.site.parking), `Parking: ${titleCase(pg.site.parking)}`);
+    add(pg.site.bikeRack === true, "Bike rack");
+    if (!items.length) return `<div class="unknown-message">Comfort and amenity details haven’t been checked yet.</div>`;
+    return `<ul class="amenity-list">${items.map((item) => `<li><i>✓</i>${escapeHtml(item)}</li>`).join("")}</ul>`;
+  }
+
+  function accessMarkup(pg) {
+    const labels = {
+      stepFree: "Step-free route",
+      accessibleSurface: "Accessible surfacing",
+      rampedStructure: "Ramped structure",
+      transferPlatform: "Transfer platform",
+      adaptiveSwing: "Adaptive swing",
+      groundLevelSensory: "Ground-level sensory play",
+      accessibleSeating: "Accessible seating/table",
+    };
+    const items = Object.entries(labels)
+      .filter(([key]) => ["yes", "partial"].includes(pg.accessibility[key]))
+      .map(([key, label]) => ({ label, value: pg.accessibility[key] }));
+    if (!items.length) {
+      return `<div class="unknown-message">No positive accessibility observations are recorded yet. This does not mean features are absent.</div>`;
+    }
+    return `<ul class="access-list">${items
+      .map((item) => `<li class="${item.value === "partial" ? "is-partial" : ""}"><i>${item.value === "partial" ? "~" : "✓"}</i>${escapeHtml(item.label)}</li>`)
+      .join("")}</ul>`;
+  }
+
+  function starRow(rating) {
+    const rounded = Math.round(rating);
+    return `<span class="stars" aria-label="${rating.toFixed(1)} out of 5 stars">${Array.from({ length: 5 }, (_item, index) => `<svg aria-hidden="true" viewBox="0 0 24 24" style="opacity:${index < rounded ? 1 : 0.22}"><path d="m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9L6.4 20l1.1-6.2L3 9.4l6.2-.9L12 2.8Z"/></svg>`).join("")}</span>`;
+  }
+
+  function reviewMarkup(pg) {
+    const reviews = reviewsFor(pg.id);
+    if (!reviews.length) {
+      return `<div class="unknown-message">No visit notes yet. Your first impression can be the start of this profile.</div>`;
+    }
+    const average = averageRating(pg.id);
+    return `
+      <div class="rating-summary">
+        <strong class="rating-number">${average.toFixed(1)}</strong>
+        <div>${starRow(average)}<div class="rating-meta">${pluralize(reviews.length, "private visit note")}</div></div>
+      </div>
+      <div class="review-list">
+        ${reviews
+          .map((review) => {
+            const tags = [
+              review.crowding && review.crowding !== "unknown" ? titleCase(review.crowding) : "",
+              ...(Array.isArray(review.childAges) ? review.childAges.map((age) => `Ages ${age}`) : []),
+            ].filter(Boolean);
+            return `<article class="review-card">
+              <div class="review-card-header">
+                <strong>${starRow(Number(review.overall))}</strong>
+                <time datetime="${escapeHtml(review.visitedAt || "")}">${escapeHtml(formatDate(review.visitedAt))}</time>
+              </div>
+              ${review.comment ? `<p>${escapeHtml(review.comment)}</p>` : ""}
+              ${tags.length ? `<div class="review-tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>` : ""}
+            </article>`;
+          })
+          .join("")}
+      </div>`;
+  }
+
+  function renderDetail(pg) {
+    const photo = pg.photos[0];
+    const mapsUrl = pg.googleMapsUrl || generatedMapsUrl(pg);
+    const score = completionScore(pg);
+    const started = profileStarted(pg);
+    const favorite = store.favorites.includes(pg.id);
+    const sourceLabel = pg.source && pg.source.label ? pg.source.label : seedBundle.source.name || "Starter catalog";
+    const sourceUrl = safeUrl((pg.source && pg.source.url) || seedBundle.source.url || "");
+    const observedCopy = pg.observedAt ? `Observed ${formatDate(pg.observedAt)}` : "Not field-verified yet";
+
+    elements.detailContent.innerHTML = `
+      <div class="detail-hero">
+        ${
+          photo
+            ? `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.alt)}" referrerpolicy="no-referrer" />`
+            : `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`
+        }
+        ${pg.photos.length ? `<span class="photo-count">${pluralize(pg.photos.length, "photo")}</span>` : ""}
+      </div>
+      <div class="detail-body">
+        <p class="detail-kicker">${escapeHtml(pg.parkName || "Davis playground")}</p>
+        <div class="detail-title-row">
+          <h2>${escapeHtml(pg.name)}</h2>
+          <button class="favorite-button ${favorite ? "is-favorite" : ""}" type="button" data-detail-action="favorite" aria-label="${favorite ? "Remove from" : "Add to"} favorites">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+          </button>
+        </div>
+        <p class="detail-address">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          ${escapeHtml(pg.address || "Davis, California")}
+        </p>
+        <p class="detail-summary">${escapeHtml(pg.summary || "A City of Davis play area ready for a field profile.")}</p>
+        <div class="detail-actions">
+          <a class="button button-secondary" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Maps & photos
+          </a>
+          <button class="button button-secondary" type="button" data-detail-action="edit">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6L8 22H2v-6L14 4Zm-9 11 6 6M13 5l6 6"/></svg>
+            Edit profile
+          </button>
+        </div>
+        <div class="profile-banner ${started ? "is-started" : ""}">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
+          <span><strong>${started ? `${score}% profile complete` : "This place needs a field visit"}</strong><br />${pg.playAreas.length > 1 ? `${pg.playAreas.length} play areas mapped · ` : ""}${escapeHtml(observedCopy)}</span>
+        </div>
+
+        <section class="detail-section">
+          <div class="section-heading"><h3>Play equipment</h3><small>Observed counts</small></div>
+          ${equipmentMarkup(pg)}
+        </section>
+
+        <section class="detail-section">
+          <div class="section-heading"><h3>Comfort & amenities</h3></div>
+          ${amenityMarkup(pg)}
+        </section>
+
+        <section class="detail-section">
+          <div class="section-heading"><h3>Accessibility features observed</h3></div>
+          ${accessMarkup(pg)}
+        </section>
+
+        ${
+          pg.privateNotes
+            ? `<section class="detail-section"><div class="section-heading"><h3>Private field notes</h3></div><div class="private-notes">${escapeHtml(pg.privateNotes)}</div></section>`
+            : ""
+        }
+
+        <section class="detail-section">
+          <div class="section-heading"><h3>Visit journal</h3><small>Private on this device</small></div>
+          ${reviewMarkup(pg)}
+          <button class="button button-secondary add-review-button" type="button" data-detail-action="review">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+            Add a visit note
+          </button>
+        </section>
+
+        <p class="detail-source">Catalog source: ${
+          sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceLabel)}</a>` : escapeHtml(sourceLabel)
+        }. Equipment and access details are personal observations, not official safety or ADA assessments.</p>
+      </div>`;
+
+    const heroImage = elements.detailContent.querySelector(".detail-hero img");
+    if (heroImage) {
+      heroImage.addEventListener("error", () => {
+        heroImage.parentElement.insertAdjacentHTML("afterbegin", `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`);
+        heroImage.remove();
+      });
+    }
+  }
+
+  function renderDirectoryAndMap() {
+    filteredPlaygrounds = applyFilters(getPlaygrounds());
+    renderCards(filteredPlaygrounds);
+    renderMarkers(filteredPlaygrounds);
+  }
+
+  function renderStats() {
+    const playgrounds = getPlaygrounds();
+    elements.statPlaygrounds.textContent = String(playgrounds.length);
+    elements.statProfiled.textContent = String(playgrounds.filter(profileStarted).length);
+    elements.statVisits.textContent = String(store.reviews.length);
+  }
+
+  function renderAll() {
+    renderStats();
+    renderDirectoryAndMap();
+    if (selectedId) {
+      const pg = currentPlayground(selectedId);
+      if (pg) renderDetail(pg);
+      else closeDetail();
+    }
+  }
+
+  function setValue(form, name, value) {
+    const field = form.elements.namedItem(name);
+    if (field) field.value = value === null || typeof value === "undefined" ? "" : String(value);
+  }
+
+  function setChecks(form, name, values) {
+    const allowed = new Set(values || []);
+    form.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
+      input.checked = allowed.has(input.value);
+    });
+  }
+
+  function openEditor(pg = null) {
+    const form = elements.playgroundForm;
+    form.reset();
+    const data = pg ? normalizePlayground(pg) : defaultPlayground();
+    elements.editTitle.textContent = pg ? `Edit ${data.name}` : "Add a playground";
+    elements.editEyebrow.textContent = pg ? "Field notes" : "New place";
+
+    setValue(form, "id", data.id);
+    setValue(form, "name", data.name);
+    setValue(form, "parkName", data.parkName);
+    setValue(form, "address", data.address);
+    setValue(form, "lat", data.coordinates.lat);
+    setValue(form, "lng", data.coordinates.lng);
+    setValue(form, "summary", data.summary);
+    setValue(form, "cityUrl", data.cityUrl);
+    setValue(form, "googleMapsUrl", data.googleMapsUrl);
+    setValue(form, "structures", data.equipment.structures);
+    setValue(form, "slides", data.equipment.slides);
+    setValue(form, "climbers", data.equipment.climbers);
+    setValue(form, "swingsFlat", data.equipment.swings.flat);
+    setValue(form, "swingsBucket", data.equipment.swings.bucket);
+    setValue(form, "swingsAdaptive", data.equipment.swings.adaptive);
+    setValue(form, "height", data.equipment.height);
+    setValue(form, "platforms", data.equipment.platforms);
+    setValue(form, "challenge", data.site.challenge);
+    setChecks(form, "ageBands", data.site.ageBands);
+    setChecks(form, "features", data.equipment.features);
+    setValue(form, "shadeEquipment", data.site.shadeEquipment);
+    setValue(form, "shadeSeating", data.site.shadeSeating);
+    setValue(form, "fencing", data.site.fencing);
+    setValue(form, "restroom", data.site.restroom);
+    setValue(form, "parking", data.site.parking);
+    setValue(form, "benches", data.site.benches);
+    setValue(form, "picnicTables", data.site.picnicTables);
+    setChecks(form, "surfaces", data.site.surfaces);
+    setValue(form, "drinkingFountain", triStateLabel(data.site.drinkingFountain));
+    setValue(form, "bikeRack", triStateLabel(data.site.bikeRack));
+    setValue(form, "gate", triStateLabel(data.site.gate));
+    setValue(form, "stepFree", data.accessibility.stepFree);
+    setValue(form, "accessibleSurface", data.accessibility.accessibleSurface);
+    setValue(form, "rampedStructure", data.accessibility.rampedStructure);
+    setValue(form, "transferPlatform", data.accessibility.transferPlatform);
+    setValue(form, "adaptiveSwing", data.accessibility.adaptiveSwing);
+    setValue(form, "groundLevelSensory", data.accessibility.groundLevelSensory);
+    setValue(form, "accessibleSeating", data.accessibility.accessibleSeating);
+    setValue(form, "privateNotes", data.privateNotes);
+    setValue(form, "photoUrls", data.photos.map((photo) => photo.url).join("\n"));
+    setValue(form, "observedAt", data.observedAt);
+
+    openDialog(elements.editDialog);
+  }
+
+  function checkboxValues(formData, name) {
+    return formData
+      .getAll(name)
+      .map(String)
+      .filter(Boolean);
+  }
+
+  function triStateLabel(value) {
+    if (value === true) return "yes";
+    if (value === false) return "no";
+    return "unknown";
+  }
+
+  function triStateValue(value) {
+    if (value === "yes") return true;
+    if (value === "no") return false;
+    return null;
+  }
+
+  function playgroundFromForm(form) {
+    const formData = new FormData(form);
+    const existingId = String(formData.get("id") || "");
+    const existing = existingId ? currentPlayground(existingId) : null;
+    const name = String(formData.get("name") || "").trim();
+    const id = existingId || uniqueCustomId(name);
+    const photoUrls = String(formData.get("photoUrls") || "")
+      .split(/\r?\n/)
+      .map((url) => safeUrl(url.trim()))
+      .filter(Boolean);
+
+    return normalizePlayground({
+      ...(existing || {}),
+      id,
+      name,
+      parkName: String(formData.get("parkName") || "").trim(),
+      address: String(formData.get("address") || "").trim(),
+      coordinates: {
+        lat: Number(formData.get("lat")),
+        lng: Number(formData.get("lng")),
+      },
+      summary: String(formData.get("summary") || "").trim(),
+      cityUrl: safeUrl(String(formData.get("cityUrl") || "")),
+      googleMapsUrl: safeUrl(String(formData.get("googleMapsUrl") || "")),
+      photos: photoUrls.map((url) => ({ url, alt: `Photo of ${name}`, attribution: "Owner-supplied URL" })),
+      equipment: {
+        structures: nullableNumber(formData.get("structures")),
+        slides: nullableNumber(formData.get("slides")),
+        climbers: nullableNumber(formData.get("climbers")),
+        height: String(formData.get("height") || "unknown"),
+        platforms: String(formData.get("platforms") || "unknown"),
+        swings: {
+          flat: nullableNumber(formData.get("swingsFlat")),
+          bucket: nullableNumber(formData.get("swingsBucket")),
+          adaptive: nullableNumber(formData.get("swingsAdaptive")),
+        },
+        features: checkboxValues(formData, "features"),
+      },
+      site: {
+        ageBands: checkboxValues(formData, "ageBands"),
+        challenge: String(formData.get("challenge") || "unknown"),
+        surfaces: checkboxValues(formData, "surfaces"),
+        fencing: String(formData.get("fencing") || "unknown"),
+        gate: triStateValue(formData.get("gate")),
+        shadeEquipment: String(formData.get("shadeEquipment") || "unknown"),
+        shadeSeating: String(formData.get("shadeSeating") || "unknown"),
+        restroom: String(formData.get("restroom") || "unknown"),
+        drinkingFountain: triStateValue(formData.get("drinkingFountain")),
+        benches: nullableNumber(formData.get("benches")),
+        picnicTables: nullableNumber(formData.get("picnicTables")),
+        parking: String(formData.get("parking") || "unknown"),
+        bikeRack: triStateValue(formData.get("bikeRack")),
+      },
+      accessibility: {
+        stepFree: String(formData.get("stepFree") || "unknown"),
+        accessibleSurface: String(formData.get("accessibleSurface") || "unknown"),
+        rampedStructure: String(formData.get("rampedStructure") || "unknown"),
+        transferPlatform: String(formData.get("transferPlatform") || "unknown"),
+        adaptiveSwing: String(formData.get("adaptiveSwing") || "unknown"),
+        groundLevelSensory: String(formData.get("groundLevelSensory") || "unknown"),
+        accessibleSeating: String(formData.get("accessibleSeating") || "unknown"),
+      },
+      privateNotes: String(formData.get("privateNotes") || "").trim(),
+      observedAt: String(formData.get("observedAt") || ""),
+      source: existing ? existing.source : { label: "Owner-added", url: "" },
+      isCustom: existing ? existing.isCustom : true,
+    });
+  }
+
+  function uniqueCustomId(name) {
+    const slug = String(name || "playground")
+      .toLocaleLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 50);
+    const existing = new Set(getPlaygrounds().map((pg) => pg.id));
+    let candidate = `custom-${slug || "playground"}`;
+    let counter = 2;
+    while (existing.has(candidate)) {
+      candidate = `custom-${slug || "playground"}-${counter}`;
+      counter += 1;
+    }
+    return candidate;
+  }
+
+  function persistPlayground(pg) {
+    const customIndex = store.added.findIndex((item) => item && item.id === pg.id);
+    if (pg.isCustom || customIndex >= 0) {
+      pg.isCustom = true;
+      if (customIndex >= 0) store.added[customIndex] = pg;
+      else store.added.push(pg);
+    } else {
+      store.overrides[pg.id] = pg;
+    }
+    saveStore();
+  }
+
+  function openReview(pg) {
+    const form = elements.reviewForm;
+    form.reset();
+    setValue(form, "playgroundId", pg.id);
+    setValue(form, "visitedAt", localDateValue());
+    elements.reviewPlaceName.textContent = pg.name;
+    openDialog(elements.reviewDialog);
+  }
+
+  function localDateValue() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Date not noted";
+    const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(date);
+  }
+
+  function openDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    document.body.classList.add("dialog-open");
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
+    if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
+  }
+
+  function showToast(message) {
+    let toast = document.querySelector("#toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "toast";
+      toast.className = "toast";
+      toast.setAttribute("role", "status");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(showToast.timeoutId);
+    showToast.timeoutId = window.setTimeout(() => toast.classList.remove("is-visible"), 2600);
+  }
+
+  function updateDataStatus() {
+    const changeCount = Object.keys(store.overrides).length + store.added.length + store.reviews.length;
+    if (!changeCount) {
+      elements.dataStatus.textContent = "Your changes stay in this browser.";
+      return;
+    }
+    const time = store.updatedAt
+      ? new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
+          new Date(store.updatedAt),
+        )
+      : "recently";
+    elements.dataStatus.textContent = `${pluralize(changeCount, "saved item")} · Updated ${time}`;
+  }
+
+  function exportBackup() {
+    const snapshot = {
+      app: "Davis Playground Guide",
+      version: DATA_VERSION,
+      exportedAt: new Date().toISOString(),
+      seedVersion: seedBundle.version || 1,
+      data: store,
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = downloadUrl;
+    anchor.download = `davis-playgrounds-backup-${localDateValue()}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    showToast("Backup downloaded.");
+  }
+
+  async function importBackup(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const imported = parsed && parsed.data ? parsed.data : parsed;
+      if (!imported || typeof imported !== "object") throw new Error("The file does not contain playground data.");
+      const normalized = normalizeStore(imported);
+      const itemCount = Object.keys(normalized.overrides).length + normalized.added.length + normalized.reviews.length;
+      if (!window.confirm(`Replace the local notebook with ${pluralize(itemCount, "saved item")} from this backup?`)) return;
+      store = normalized;
+      saveStore();
+      closeDetail();
+      renderAll();
+      closeDialog(document.querySelector("#data-dialog"));
+      showToast("Backup restored.");
+    } catch (error) {
+      console.error("Could not import backup.", error);
+      showToast("That file is not a valid playground backup.");
+    } finally {
+      elements.importInput.value = "";
+    }
+  }
+
+  function resetData() {
+    const hasChanges = Object.keys(store.overrides).length || store.added.length || store.reviews.length || store.favorites.length;
+    if (!hasChanges) {
+      showToast("There are no local changes to reset.");
+      return;
+    }
+    if (!window.confirm("Remove all local profiles, favorites, and visit notes? Export a backup first if you may want them later.")) return;
+    store = emptyStore();
+    localStorage.removeItem(STORAGE_KEY);
+    closeDetail();
+    renderAll();
+    updateDataStatus();
+    closeDialog(document.querySelector("#data-dialog"));
+    showToast("Local changes reset.");
+  }
+
+  function clearFilters() {
+    elements.search.value = "";
+    elements.ageFilter.value = "all";
+    elements.featureFilter.value = "all";
+    elements.statusFilter.value = "all";
+    renderDirectoryAndMap();
+    fitVisibleMarkers();
+  }
+
+  function bindEvents() {
+    [elements.search, elements.ageFilter, elements.featureFilter, elements.statusFilter].forEach((control) => {
+      control.addEventListener(control === elements.search ? "input" : "change", renderDirectoryAndMap);
+    });
+
+    elements.clearFilters.addEventListener("click", clearFilters);
+    elements.fitMap.addEventListener("click", fitVisibleMarkers);
+    elements.detailClose.addEventListener("click", () => closeDetail());
+    elements.addPlayground.addEventListener("click", () => openEditor());
+
+    elements.list.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-playground-id]");
+      if (card) selectPlayground(card.dataset.playgroundId);
+    });
+
+    elements.detailContent.addEventListener("click", (event) => {
+      const action = event.target.closest("[data-detail-action]");
+      if (!action || !selectedId) return;
+      const pg = currentPlayground(selectedId);
+      if (!pg) return;
+      if (action.dataset.detailAction === "favorite") {
+        const index = store.favorites.indexOf(pg.id);
+        if (index >= 0) store.favorites.splice(index, 1);
+        else store.favorites.push(pg.id);
+        saveStore();
+        renderAll();
+        showToast(index >= 0 ? "Removed from favorites." : "Added to favorites.");
+      }
+      if (action.dataset.detailAction === "edit") openEditor(pg);
+      if (action.dataset.detailAction === "review") openReview(pg);
+    });
+
+    elements.playgroundForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!elements.playgroundForm.reportValidity()) return;
+      const pg = playgroundFromForm(elements.playgroundForm);
+      if (!pg.name || !Number.isFinite(pg.coordinates.lat) || !Number.isFinite(pg.coordinates.lng)) {
+        showToast("Add a name and valid map coordinates.");
+        return;
+      }
+      persistPlayground(pg);
+      closeDialog(elements.editDialog);
+      renderAll();
+      selectPlayground(pg.id, { fly: false });
+      showToast("Playground profile saved.");
+    });
+
+    elements.reviewForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!elements.reviewForm.reportValidity()) return;
+      const formData = new FormData(elements.reviewForm);
+      const playgroundId = String(formData.get("playgroundId") || "");
+      if (!currentPlayground(playgroundId)) return;
+      store.reviews.push({
+        id: `visit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        playgroundId,
+        visitedAt: String(formData.get("visitedAt") || ""),
+        overall: nullableNumber(formData.get("overall")),
+        fun: nullableNumber(formData.get("fun")),
+        condition: nullableNumber(formData.get("condition")),
+        shade: nullableNumber(formData.get("shade")),
+        crowding: String(formData.get("crowding") || "unknown"),
+        childAges: checkboxValues(formData, "childAges"),
+        comment: String(formData.get("comment") || "").trim(),
+        visibility: "private",
+        createdAt: new Date().toISOString(),
+      });
+      saveStore();
+      closeDialog(elements.reviewDialog);
+      renderAll();
+      showToast("Visit note saved.");
+    });
+
+    document.querySelectorAll("[data-open-dialog]").forEach((button) => {
+      button.addEventListener("click", () => openDialog(document.querySelector(`#${button.dataset.openDialog}`)));
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+      button.addEventListener("click", () => closeDialog(button.closest("dialog")));
+    });
+
+    document.querySelectorAll("dialog").forEach((dialog) => {
+      dialog.addEventListener("close", () => {
+        if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
+      });
+      dialog.addEventListener("click", (event) => {
+        const rect = dialog.getBoundingClientRect();
+        const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+        if (outside) closeDialog(dialog);
+      });
+    });
+
+    elements.exportButton.addEventListener("click", exportBackup);
+    elements.importButton.addEventListener("click", () => elements.importInput.click());
+    elements.importInput.addEventListener("change", () => {
+      const [file] = elements.importInput.files;
+      if (file) importBackup(file);
+    });
+    elements.resetButton.addEventListener("click", resetData);
+
+    document.addEventListener("keydown", (event) => {
+      const target = event.target;
+      const typing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
+      if (event.key === "/" && !typing && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        elements.search.focus();
+      }
+    });
+
+    window.addEventListener("hashchange", selectFromHash);
+  }
+
+  function selectFromHash() {
+    const match = window.location.hash.match(/^#playground=(.+)$/);
+    if (!match) return;
+    try {
+      const id = decodeURIComponent(match[1]);
+      if (currentPlayground(id)) selectPlayground(id, { fly: false, updateHash: false });
+    } catch (_error) {
+      // Ignore malformed hashes.
+    }
+  }
+
+  function initialize() {
+    initMap();
+    bindEvents();
+    renderAll();
+    updateDataStatus();
+    if (map) {
+      const all = getPlaygrounds();
+      if (all.length) {
+        const bounds = L.latLngBounds(pointCoordinates(all));
+        map.fitBounds(bounds, { padding: [28, 28], maxZoom: 13, animate: false });
+      } else {
+        map.fitBounds(DAVIS_BOUNDS, { animate: false });
+      }
+    }
+    selectFromHash();
+  }
+
+  initialize();
+})();

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A private-first field guide to playgrounds in Davis, California."
+    />
+    <meta name="theme-color" content="#183c36" />
+    <title>Davis Playground Guide</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#playground-list">Skip to playground list</a>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Davis Playground Guide home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" role="img">
+            <path d="M10 31c4-1 6-4 7-9l2-10h4l2 10c1 5 3 8 7 9" />
+            <path d="M13 17h16M15 25h12" />
+            <circle cx="21" cy="8" r="3" />
+          </svg>
+        </span>
+        <span>
+          <strong>Davis Playgrounds</strong>
+          <small>Find your next favorite</small>
+        </span>
+      </a>
+
+      <nav class="header-actions" aria-label="Primary navigation">
+        <button class="text-button" type="button" data-open-dialog="about-dialog">About</button>
+        <button class="button button-secondary" type="button" data-open-dialog="data-dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+          Manage data
+        </button>
+        <button class="button button-primary" id="add-playground-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          Add playground
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow">A field guide for curious families</p>
+          <h1 id="intro-title">Every playground has<br /><em>its own kind of magic.</em></h1>
+          <p class="intro-lede">
+            Compare equipment, shade, age fit, and accessibility observations across Davis—then keep notes from every adventure.
+          </p>
+        </div>
+
+        <dl class="stats" aria-label="Playground guide summary">
+          <div>
+            <dt id="stat-playgrounds">—</dt>
+            <dd>named sites mapped</dd>
+          </div>
+          <div>
+            <dt id="stat-profiled">—</dt>
+            <dd>profiles started</dd>
+          </div>
+          <div>
+            <dt id="stat-visits">—</dt>
+            <dd>visit notes</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="explorer" aria-label="Playground explorer">
+        <aside class="directory" aria-label="Playground directory">
+          <div class="directory-toolbar">
+            <label class="search-control" for="search-input">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+              <span class="sr-only">Search playgrounds</span>
+              <input id="search-input" type="search" placeholder="Search name or address" autocomplete="off" />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+
+            <div class="filter-row" aria-label="Filter playgrounds">
+              <label class="select-control">
+                <span class="sr-only">Age fit</span>
+                <select id="age-filter">
+                  <option value="all">Any age</option>
+                  <option value="2–5">Ages 2–5</option>
+                  <option value="5–12">Ages 5–12</option>
+                </select>
+              </label>
+              <label class="select-control">
+                <span class="sr-only">Feature</span>
+                <select id="feature-filter">
+                  <option value="all">Any feature</option>
+                  <option value="swings">Has swings</option>
+                  <option value="shade">Some shade</option>
+                  <option value="fenced">Fully fenced</option>
+                  <option value="restroom">Restroom nearby</option>
+                  <option value="accessible">Access feature</option>
+                </select>
+              </label>
+              <label class="select-control">
+                <span class="sr-only">Profile status</span>
+                <select id="status-filter">
+                  <option value="all">Any status</option>
+                  <option value="started">Profile started</option>
+                  <option value="needs-visit">Needs a visit</option>
+                  <option value="favorites">Favorites</option>
+                </select>
+              </label>
+              <button class="icon-button" id="clear-filters-button" type="button" title="Clear filters" aria-label="Clear filters">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <div class="results-heading">
+              <p><strong id="result-count">0</strong> places</p>
+              <button class="text-button locate-button" id="fit-map-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+                Fit map
+              </button>
+            </div>
+          </div>
+
+          <div id="playground-list" class="playground-list" tabindex="-1" aria-live="polite"></div>
+        </aside>
+
+        <div class="map-wrap">
+          <div id="map" aria-label="Interactive map of playgrounds in Davis, California"></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="legend-dot legend-profiled"></i>Profile started</span>
+            <span><i class="legend-dot legend-unprofiled"></i>Needs a visit</span>
+          </div>
+          <div class="map-unavailable" id="map-unavailable" hidden>
+            <strong>The map couldn’t load.</strong>
+            <span>The directory still works. Check your connection to restore map tiles.</span>
+          </div>
+        </div>
+
+        <aside class="detail-panel" id="detail-panel" aria-label="Playground details" aria-hidden="true">
+          <button class="detail-close icon-button" id="detail-close-button" type="button" aria-label="Close playground details">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+          <div id="detail-content"></div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog id="edit-dialog" class="app-dialog edit-dialog">
+      <form id="playground-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow" id="edit-dialog-eyebrow">Field notes</p>
+            <h2 id="edit-dialog-title">Edit playground</h2>
+          </div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close without saving">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="dialog-body form-sections">
+          <input type="hidden" name="id" />
+
+          <fieldset>
+            <legend><span>01</span> Place</legend>
+            <div class="form-grid two-columns">
+              <label>Name <input name="name" required maxlength="100" /></label>
+              <label>Park name <input name="parkName" maxlength="100" /></label>
+              <label class="wide">Address <input name="address" maxlength="180" /></label>
+              <label>Latitude <input name="lat" type="number" min="38" max="39" step="any" required /></label>
+              <label>Longitude <input name="lng" type="number" min="-123" max="-121" step="any" required /></label>
+              <label class="wide">One-line summary <textarea name="summary" rows="2" maxlength="240"></textarea></label>
+              <label class="wide">City or source page URL <input name="cityUrl" type="url" placeholder="https://…" /></label>
+              <label class="wide">Google Maps URL <input name="googleMapsUrl" type="url" placeholder="https://maps.google.com/…" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>02</span> Equipment</legend>
+            <p class="field-help">Leave a count blank if you haven’t checked it. A zero means you verified that none are present.</p>
+            <div class="form-grid count-grid">
+              <label>Structures <input name="structures" type="number" min="0" max="30" /></label>
+              <label>Slides <input name="slides" type="number" min="0" max="50" /></label>
+              <label>Climbers <input name="climbers" type="number" min="0" max="50" /></label>
+              <label>Flat swings <input name="swingsFlat" type="number" min="0" max="30" /></label>
+              <label>Bucket swings <input name="swingsBucket" type="number" min="0" max="30" /></label>
+              <label>Adaptive swings <input name="swingsAdaptive" type="number" min="0" max="30" /></label>
+            </div>
+            <div class="form-grid two-columns">
+              <label>Structure height
+                <select name="height">
+                  <option value="unknown">Not checked</option>
+                  <option value="short">Short</option>
+                  <option value="average">Average</option>
+                  <option value="tall">Tall</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </label>
+              <label>Platforms
+                <select name="platforms">
+                  <option value="unknown">Not checked</option>
+                  <option value="sparse">Sparse</option>
+                  <option value="average">Average</option>
+                  <option value="abundant">Abundant</option>
+                </select>
+              </label>
+              <label>Challenge level
+                <select name="challenge">
+                  <option value="unknown">Not checked</option>
+                  <option value="gentle">Gentle</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="adventurous">Adventurous</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </label>
+            </div>
+            <div class="checkbox-fieldset">
+              <span>Posted age bands</span>
+              <label><input type="checkbox" name="ageBands" value="2–5" /> Ages 2–5</label>
+              <label><input type="checkbox" name="ageBands" value="5–12" /> Ages 5–12</label>
+              <label><input type="checkbox" name="ageBands" value="not_posted" /> Not posted</label>
+            </div>
+            <div class="checkbox-fieldset feature-options">
+              <span>Other features</span>
+              <label><input type="checkbox" name="features" value="monkey bars" /> Monkey bars</label>
+              <label><input type="checkbox" name="features" value="climbing wall" /> Climbing wall</label>
+              <label><input type="checkbox" name="features" value="rope/net" /> Rope or net</label>
+              <label><input type="checkbox" name="features" value="spinner" /> Spinner</label>
+              <label><input type="checkbox" name="features" value="seesaw" /> Seesaw</label>
+              <label><input type="checkbox" name="features" value="zip line" /> Zip line</label>
+              <label><input type="checkbox" name="features" value="balance play" /> Balance play</label>
+              <label><input type="checkbox" name="features" value="sensory panels" /> Sensory panels</label>
+              <label><input type="checkbox" name="features" value="sand play" /> Sand play</label>
+              <label><input type="checkbox" name="features" value="water play" /> Water play</label>
+              <label><input type="checkbox" name="features" value="imaginative play" /> Imaginative play</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>03</span> Comfort & amenities</legend>
+            <div class="form-grid three-columns">
+              <label>Equipment shade
+                <select name="shadeEquipment">
+                  <option value="unknown">Not checked</option>
+                  <option value="none">None</option>
+                  <option value="some">Some</option>
+                  <option value="mostly">Mostly</option>
+                  <option value="full">Full</option>
+                </select>
+              </label>
+              <label>Seating shade
+                <select name="shadeSeating">
+                  <option value="unknown">Not checked</option>
+                  <option value="none">None</option>
+                  <option value="some">Some</option>
+                  <option value="mostly">Mostly</option>
+                  <option value="full">Full</option>
+                </select>
+              </label>
+              <label>Fencing
+                <select name="fencing">
+                  <option value="unknown">Not checked</option>
+                  <option value="none">None</option>
+                  <option value="partial">Partial</option>
+                  <option value="full">Full</option>
+                </select>
+              </label>
+              <label>Restroom
+                <select name="restroom">
+                  <option value="unknown">Not checked</option>
+                  <option value="on_site">On site</option>
+                  <option value="nearby">Nearby</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+              <label>Parking
+                <select name="parking">
+                  <option value="unknown">Not checked</option>
+                  <option value="lot">Lot</option>
+                  <option value="street">Street</option>
+                  <option value="both">Lot + street</option>
+                  <option value="none">None</option>
+                </select>
+              </label>
+              <label>Benches <input name="benches" type="number" min="0" max="100" /></label>
+              <label>Picnic tables <input name="picnicTables" type="number" min="0" max="100" /></label>
+            </div>
+            <div class="checkbox-fieldset">
+              <span>Surface types</span>
+              <label><input type="checkbox" name="surfaces" value="wood fiber" /> Wood fiber</label>
+              <label><input type="checkbox" name="surfaces" value="rubber" /> Poured rubber</label>
+              <label><input type="checkbox" name="surfaces" value="turf" /> Turf</label>
+              <label><input type="checkbox" name="surfaces" value="sand" /> Sand</label>
+              <label><input type="checkbox" name="surfaces" value="grass" /> Grass</label>
+            </div>
+            <div class="form-grid three-columns">
+              <label>Drinking fountain
+                <select name="drinkingFountain"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="no">No</option></select>
+              </label>
+              <label>Bike rack
+                <select name="bikeRack"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="no">No</option></select>
+              </label>
+              <label>Gate
+                <select name="gate"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="no">No</option></select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>04</span> Accessibility features observed</legend>
+            <p class="field-help">These are field observations, not a determination of ADA compliance.</p>
+            <div class="form-grid two-columns accessibility-grid">
+              <label>Step-free route <select name="stepFree"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Accessible surfacing <select name="accessibleSurface"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Ramped structure <select name="rampedStructure"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Transfer platform <select name="transferPlatform"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Adaptive swing <select name="adaptiveSwing"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Ground-level sensory play <select name="groundLevelSensory"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+              <label>Accessible seating/table <select name="accessibleSeating"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>05</span> Notes & photos</legend>
+            <div class="form-grid">
+              <label>Private field notes <textarea name="privateNotes" rows="4" maxlength="2000" placeholder="Things to remember on the next visit…"></textarea></label>
+              <label>Photo URLs <textarea name="photoUrls" rows="4" placeholder="One direct image URL per line"></textarea></label>
+              <p class="field-help">Use photos you own or have permission to reuse. Google Maps photos should be linked to, not copied.</p>
+              <label>Observed on <input name="observedAt" type="date" /></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="dialog-footer">
+          <p><span class="privacy-dot"></span> Saved only in this browser</p>
+          <div>
+            <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
+            <button class="button button-primary" type="submit">Save profile</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="review-dialog" class="app-dialog review-dialog">
+      <form id="review-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Visit journal</p>
+            <h2>Add a visit note</h2>
+            <p id="review-place-name" class="dialog-subtitle"></p>
+          </div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close without saving">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <input name="playgroundId" type="hidden" />
+          <div class="form-grid two-columns">
+            <label>Visited on <input name="visitedAt" type="date" required /></label>
+            <label>Overall rating
+              <select name="overall" required>
+                <option value="">Choose…</option>
+                <option value="5">5 — A new favorite</option>
+                <option value="4">4 — Really good</option>
+                <option value="3">3 — Worth a visit</option>
+                <option value="2">2 — A few drawbacks</option>
+                <option value="1">1 — Not for us</option>
+              </select>
+            </label>
+            <label>Fun / play value <select name="fun"><option value="">Not rated</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
+            <label>Equipment condition <select name="condition"><option value="">Not rated</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
+            <label>Shade & comfort <select name="shade"><option value="">Not rated</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
+            <label>Crowding
+              <select name="crowding">
+                <option value="unknown">Not noted</option>
+                <option value="quiet">Quiet</option>
+                <option value="comfortable">Comfortable</option>
+                <option value="busy">Busy</option>
+                <option value="packed">Packed</option>
+              </select>
+            </label>
+          </div>
+          <div class="checkbox-fieldset">
+            <span>Kids’ ages this visit</span>
+            <label><input type="checkbox" name="childAges" value="0–2" /> 0–2</label>
+            <label><input type="checkbox" name="childAges" value="2–5" /> 2–5</label>
+            <label><input type="checkbox" name="childAges" value="5–8" /> 5–8</label>
+            <label><input type="checkbox" name="childAges" value="9–12" /> 9–12</label>
+          </div>
+          <label class="standalone-label">Comment
+            <textarea name="comment" rows="5" maxlength="1500" placeholder="What worked, what didn’t, and what should we remember?"></textarea>
+          </label>
+        </div>
+        <div class="dialog-footer">
+          <p><span class="privacy-dot"></span> Private on this device</p>
+          <div>
+            <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
+            <button class="button button-primary" type="submit">Save visit</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="data-dialog" class="app-dialog compact-dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Your field notebook</p>
+          <h2>Manage data</h2>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="dialog-body data-actions">
+        <div class="data-status">
+          <span class="data-status-icon" aria-hidden="true">✓</span>
+          <div>
+            <strong>Saved locally</strong>
+            <p id="data-status-copy">Your changes stay in this browser.</p>
+          </div>
+        </div>
+        <button class="data-action" id="export-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+          <span><strong>Export a backup</strong><small>Download your profiles and visit notes as JSON</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button class="data-action" id="import-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 5h14" /></svg>
+          <span><strong>Import a backup</strong><small>Restore a previously exported JSON file</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <input id="import-file-input" type="file" accept="application/json,.json" hidden />
+        <button class="data-action danger-action" id="reset-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 14h8l1-14M10 11v6m4-6v6" /></svg>
+          <span><strong>Reset local changes</strong><small>Return to the starter playground catalog</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="about-dialog" class="app-dialog compact-dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">About this guide</p>
+          <h2>A better answer to “where should we play?”</h2>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="dialog-body prose">
+        <p>This private-first guide starts with <strong>42 locally reviewed playground destinations</strong>, using City records and corrected by local field knowledge. Walnut Park’s north and south playgrounds remain separate map pins, while closely grouped structures at Chestnut, La Playa, and Willow Creek share one profile each.</p>
+        <h3>What “not checked” means</h3>
+        <p>An empty count or “not checked” is intentionally different from zero. It means the feature still needs a field visit.</p>
+        <h3>Photos and Google Maps</h3>
+        <p>Only add photos you own or have permission to reuse. This guide links out to Google Maps instead of copying Google-contributed imagery. Map tiles are provided by OpenStreetMap contributors.</p>
+        <h3>Private for now</h3>
+        <p>Profiles, favorites, and visit notes are stored in your browser, not uploaded. Export a backup before clearing browser storage or moving to another device. Accounts, shared reviews, and moderation can be added when you’re ready to publish.</p>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="data/playgrounds.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

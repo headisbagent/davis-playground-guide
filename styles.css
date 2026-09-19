@@ -230,6 +230,13 @@ a {
   box-shadow: 0 7px 22px rgba(12, 32, 27, 0.22);
 }
 
+.button:disabled,
+.button:disabled:hover {
+  cursor: wait;
+  opacity: 0.58;
+  box-shadow: none;
+}
+
 .button-secondary {
   color: inherit;
   background: rgba(255, 255, 255, 0.07);
@@ -287,12 +294,12 @@ textarea:focus-visible {
 
 .intro {
   position: relative;
-  min-height: 274px;
+  min-height: 230px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: clamp(30px, 8vw, 130px);
-  padding: 46px clamp(24px, 6vw, 96px) 48px;
+  padding: 32px clamp(24px, 6vw, 96px) 34px;
   overflow: hidden;
   color: var(--white);
   background: var(--forest);
@@ -346,7 +353,7 @@ textarea:focus-visible {
 .intro h1 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(39px, 5vw, 68px);
+  font-size: clamp(36px, 4.6vw, 60px);
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.045em;
@@ -359,10 +366,10 @@ textarea:focus-visible {
 
 .intro-lede {
   max-width: 650px;
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   color: rgba(255, 255, 255, 0.7);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .stats {
@@ -370,7 +377,7 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
-  padding: 0 0 12px;
+  padding: 0 0 6px;
 }
 
 .stats div {
@@ -917,6 +924,8 @@ textarea:focus-visible {
 }
 
 .detail-hero img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -941,6 +950,7 @@ textarea:focus-visible {
 
 .photo-count {
   position: absolute;
+  z-index: 2;
   right: 14px;
   bottom: 12px;
   padding: 6px 9px;
@@ -950,6 +960,66 @@ textarea:focus-visible {
   font-size: 10px;
   font-weight: 750;
   backdrop-filter: blur(4px);
+}
+
+.detail-photo-strip {
+  display: flex;
+  gap: 7px;
+  padding: 9px 12px;
+  overflow-x: auto;
+  background: #eeece3;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.detail-photo-thumbnail {
+  width: 58px;
+  height: 46px;
+  flex: 0 0 auto;
+  padding: 2px;
+  overflow: hidden;
+  background: var(--white);
+  border: 2px solid transparent;
+  border-radius: 7px;
+  opacity: 0.7;
+  transition: border-color 140ms ease, opacity 140ms ease, transform 140ms ease;
+}
+
+.detail-photo-thumbnail:hover,
+.detail-photo-thumbnail.is-active {
+  border-color: var(--coral);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.detail-photo-thumbnail:focus-visible {
+  outline: 3px solid rgba(237, 120, 92, 0.4);
+  outline-offset: 1px;
+}
+
+.detail-photo-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.detail-photo-thumbnail.has-image-error {
+  position: relative;
+  background: #dedfd7;
+  border-color: #c4c8bd;
+}
+
+.detail-photo-thumbnail.has-image-error::after {
+  content: "Unavailable";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .detail-body {
@@ -1365,6 +1435,11 @@ textarea:focus-visible {
   box-shadow: var(--shadow-lg);
 }
 
+.edit-dialog {
+  height: min(880px, calc(100vh - 32px));
+  height: min(880px, calc(100dvh - 32px));
+}
+
 .app-dialog[open] {
   animation: dialog-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1383,6 +1458,7 @@ textarea:focus-visible {
 
 .app-dialog form {
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -1428,8 +1504,12 @@ textarea:focus-visible {
 
 .dialog-body {
   flex: 1 1 auto;
+  min-height: 0;
   padding: 24px 28px 30px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
 }
 
 .form-sections {
@@ -1559,6 +1639,180 @@ textarea:focus-visible {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
+}
+
+.photo-editor {
+  display: grid;
+  gap: 10px;
+}
+
+.photo-upload-control {
+  display: grid;
+  gap: 7px;
+}
+
+.photo-upload-control input[type="file"] {
+  height: auto;
+  min-height: 46px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.photo-upload-control input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: 10px;
+  padding: 7px 12px;
+  color: var(--white);
+  background: var(--forest);
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.photo-upload-control input[type="file"]:disabled,
+.photo-upload-control input[type="file"]:disabled::file-selector-button {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.photo-editor .field-help,
+.photo-rights-copy {
+  margin: 0;
+}
+
+.photo-upload-status {
+  margin: 0;
+  color: #52725f;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.photo-upload-status:empty {
+  display: none;
+}
+
+.photo-upload-status.is-error {
+  color: #a34836;
+}
+
+.photo-manager {
+  display: grid;
+  gap: 10px;
+}
+
+.photo-manager-empty {
+  display: grid;
+  gap: 3px;
+  padding: 17px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px dashed #c5cabf;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.photo-manager-empty strong {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.photo-manager-empty span {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.photo-editor-card {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 13px;
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.photo-editor-card > img {
+  width: 124px;
+  height: 108px;
+  object-fit: cover;
+  background: #e7e7df;
+  border-radius: 8px;
+}
+
+.photo-editor-copy {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.photo-editor-heading,
+.photo-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.photo-editor-heading strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.photo-editor-heading span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.form-grid .photo-alt-control {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.form-grid .photo-alt-control input {
+  height: 34px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.form-grid .cover-photo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.form-grid .cover-photo-control input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--forest);
+}
+
+.photo-editor-actions button {
+  padding: 4px 2px;
+  color: #a34836;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.photo-editor-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .checkbox-fieldset {
@@ -1856,21 +2110,21 @@ textarea:focus-visible {
   .intro {
     min-height: auto;
     display: block;
-    padding: 36px 22px 30px;
+    padding: 26px 22px 24px;
   }
 
   .intro h1 {
-    font-size: clamp(36px, 11vw, 50px);
+    font-size: clamp(34px, 10vw, 46px);
   }
 
   .intro-lede {
-    margin-top: 16px;
+    margin-top: 12px;
     font-size: 13px;
   }
 
   .stats {
     min-width: 0;
-    margin-top: 27px;
+    margin-top: 20px;
     padding-bottom: 0;
   }
 
@@ -1966,8 +2220,14 @@ textarea:focus-visible {
     width: 100vw;
     max-width: none;
     max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
     margin: auto 0 0;
     border-radius: 22px 22px 0 0;
+  }
+
+  .edit-dialog {
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
   }
 
   .dialog-header {
@@ -1984,6 +2244,7 @@ textarea:focus-visible {
 
   .dialog-footer {
     padding: 12px 20px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .dialog-footer p {
@@ -1997,9 +2258,27 @@ textarea:focus-visible {
   .dialog-footer .button {
     flex: 1;
   }
+
+  .photo-editor-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .photo-editor-card > img {
+    width: 96px;
+    height: 104px;
+  }
 }
 
 @media (max-width: 520px) {
+  .photo-editor-card {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-editor-card > img {
+    width: 100%;
+    height: 150px;
+  }
+
   .directory-toolbar {
     padding: 16px 13px 10px;
   }

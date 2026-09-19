@@ -152,7 +152,7 @@
       </section>
     </main>
 
-    <dialog id="edit-dialog" class="app-dialog edit-dialog">
+    <dialog id="edit-dialog" class="app-dialog edit-dialog" aria-labelledby="edit-dialog-title">
       <form id="playground-form" method="dialog">
         <div class="dialog-header">
           <div>
@@ -330,8 +330,16 @@
             <legend><span>05</span> Notes & photos</legend>
             <div class="form-grid">
               <label>Private field notes <textarea name="privateNotes" rows="4" maxlength="2000" placeholder="Things to remember on the next visit…"></textarea></label>
-              <label>Photo URLs <textarea name="photoUrls" rows="4" placeholder="One direct image URL per line"></textarea></label>
-              <p class="field-help">Use photos you own or have permission to reuse. Google Maps photos should be linked to, not copied.</p>
+              <div class="photo-editor">
+                <label class="photo-upload-control" for="photo-upload-input">
+                  <span>Upload photos</span>
+                  <input id="photo-upload-input" type="file" accept="image/*" aria-describedby="photo-upload-help photo-upload-status" multiple />
+                </label>
+                <p class="field-help" id="photo-upload-help">Choose up to 8 photos. They are resized, stripped of embedded metadata, and kept only in this browser.</p>
+                <p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p>
+                <div id="photo-manager" class="photo-manager" aria-live="polite"></div>
+              </div>
+              <p class="field-help photo-rights-copy">Only upload photos you own or have permission to reuse. Google Maps photos should be viewed there, not copied.</p>
               <label>Observed on <input name="observedAt" type="date" /></label>
             </div>
           </fieldset>
@@ -341,7 +349,7 @@
           <p><span class="privacy-dot"></span> Saved only in this browser</p>
           <div>
             <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
-            <button class="button button-primary" type="submit">Save profile</button>
+            <button class="button button-primary" id="save-playground-button" type="submit">Save profile</button>
           </div>
         </div>
       </form>
@@ -427,7 +435,7 @@
         </div>
         <button class="data-action" id="export-button" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
-          <span><strong>Export a backup</strong><small>Download your profiles and visit notes as JSON</small></span>
+          <span><strong>Export a backup</strong><small>Download profiles, uploaded photos, and visit notes as JSON</small></span>
           <span aria-hidden="true">→</span>
         </button>
         <button class="data-action" id="import-button" type="button">
@@ -459,9 +467,9 @@
         <h3>What “not checked” means</h3>
         <p>An empty count or “not checked” is intentionally different from zero. It means the feature still needs a field visit.</p>
         <h3>Photos and Google Maps</h3>
-        <p>Only add photos you own or have permission to reuse. This guide links out to Google Maps instead of copying Google-contributed imagery. Map tiles are provided by OpenStreetMap contributors.</p>
+        <p>Upload photos you own or have permission to reuse, then choose which one appears as the playground cover. Photos are resized in your browser and included in data backups. This guide links out to Google Maps instead of copying Google-contributed imagery. Map tiles are provided by OpenStreetMap contributors.</p>
         <h3>Private for now</h3>
-        <p>Profiles, favorites, and visit notes are stored in your browser, not uploaded. Export a backup before clearing browser storage or moving to another device. Accounts, shared reviews, and moderation can be added when you’re ready to publish.</p>
+        <p>Profiles, uploaded photos, favorites, and visit notes are stored in your browser, not uploaded. Export a backup before clearing browser storage or moving to another device. Accounts, shared reviews, and moderation can be added when you’re ready to publish.</p>
       </div>
     </dialog>
 

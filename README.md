@@ -11,8 +11,8 @@ A private-first field guide for comparing playgrounds around Davis, California. 
 - Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
 - Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
 - Add and edit playgrounds directly in the app
-- Add licensed/owned photo URLs and open each location in Google Maps for directions and Google-hosted photos
-- Browser-local persistence plus JSON export/import
+- Upload owned/licensed photos, choose a cover image, and open each location in Google Maps for directions and Google-hosted photos
+- Browser-local persistence plus JSON export/import, including compressed uploaded photos
 - Responsive map/list/detail UI with no build step
 
 ## Run it locally
@@ -35,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-data.ps1
 
 ## Data and privacy
 
-The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s `localStorage`; they do not modify the seed file or sync to another device. Use **Manage data → Export a backup** regularly.
+The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s `localStorage`; they do not modify the seed file or sync to another device. Uploaded photos are resized and re-encoded in the browser, which strips embedded metadata and keeps backups manageable. A playground can hold up to eight photos, subject to the browser’s local-storage quota. Use **Manage data → Export a backup** regularly; uploaded photos are embedded in that JSON backup.
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
 
@@ -61,7 +61,7 @@ The current local-only version is deliberately safe to test before inviting cont
 
 1. Supabase/PostgreSQL authentication and storage, with owner/editor/contributor/moderator roles.
 2. Row-level security separating playground facts, public reviews, pending submissions, and permanently private notes.
-3. Photo uploads with attribution, rights confirmation, EXIF stripping, moderation, and a takedown path.
+3. Hosted photo storage with editable attribution, rights confirmation, moderation, and a takedown path.
 4. Revision history and a moderation queue for public corrections, reviews, and photos.
 5. A normalized `parks → play areas` relationship as more of Davis’s small or unnamed play areas are field-verified.
 

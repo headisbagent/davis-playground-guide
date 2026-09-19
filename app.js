@@ -4,6 +4,12 @@
   const STORAGE_KEY = "davis-playground-guide:v1";
   const DATA_VERSION = 1;
   const DAVIS_CENTER = [38.5449, -121.7405];
+  const MAX_PHOTOS = 8;
+  const MAX_SOURCE_PHOTO_BYTES = 15 * 1024 * 1024;
+  const TARGET_PHOTO_BYTES = 280 * 1024;
+  const MAX_PHOTO_DATA_URL_CHARS = 430_000;
+  const MAX_EDITOR_PHOTO_CHARS = 3_300_000;
+  const MAX_STORED_DATA_CHARS = 4_200_000;
   const DAVIS_BOUNDS = [
     [38.505, -121.805],
     [38.585, -121.675],
@@ -29,6 +35,10 @@
     editTitle: document.querySelector("#edit-dialog-title"),
     editEyebrow: document.querySelector("#edit-dialog-eyebrow"),
     playgroundForm: document.querySelector("#playground-form"),
+    photoInput: document.querySelector("#photo-upload-input"),
+    photoManager: document.querySelector("#photo-manager"),
+    photoStatus: document.querySelector("#photo-upload-status"),
+    savePlayground: document.querySelector("#save-playground-button"),
     reviewDialog: document.querySelector("#review-dialog"),
     reviewForm: document.querySelector("#review-form"),
     reviewPlaceName: document.querySelector("#review-place-name"),
@@ -49,6 +59,9 @@
   let map = null;
   let markerLayer = null;
   let tileErrorCount = 0;
+  let editorPhotos = [];
+  let photoUploadsPending = false;
+  let editorSession = 0;
   const markers = new Map();
 
   function emptyStore() {
@@ -91,11 +104,17 @@
   function saveStore() {
     store.updatedAt = new Date().toISOString();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      const serialized = JSON.stringify(store);
+      if (serialized.length > MAX_STORED_DATA_CHARS) {
+        throw new Error("The local notebook has reached its photo storage limit.");
+      }
+      localStorage.setItem(STORAGE_KEY, serialized);
       updateDataStatus();
+      return true;
     } catch (error) {
       console.error("Could not save playground data.", error);
-      showToast("This browser could not save your changes.");
+      showToast("Browser storage is full. Remove a photo or export a backup before trying again.");
+      return false;
     }
   }
 
@@ -187,9 +206,10 @@
     pg.photos = Array.isArray(pg.photos)
       ? pg.photos
           .map((photo) => (typeof photo === "string" ? { url: photo } : photo))
-          .filter((photo) => photo && safeUrl(photo.url))
-          .map((photo) => ({
-            url: safeUrl(photo.url),
+          .filter((photo) => photo && safeImageUrl(photo.url))
+          .map((photo, index) => ({
+            id: String(photo.id || `${pg.id || "playground"}-photo-${index + 1}`),
+            url: safeImageUrl(photo.url),
             alt: String(photo.alt || `Photo of ${pg.name}`),
             attribution: String(photo.attribution || ""),
           }))
@@ -248,6 +268,14 @@
     } catch (_error) {
       return "";
     }
+  }
+
+  function safeImageUrl(value) {
+    if (!value || typeof value !== "string") return "";
+    if (/^data:image\/(?:jpeg|png|webp);base64,/i.test(value)) {
+      return value.length <= MAX_PHOTO_DATA_URL_CHARS ? value : "";
+    }
+    return safeUrl(value);
   }
 
   function escapeHtml(value) {
@@ -453,7 +481,7 @@
     });
 
     L.control.zoom({ position: "topright" }).addTo(map);
-    const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
     });
@@ -703,6 +731,20 @@
         }
         ${pg.photos.length ? `<span class="photo-count">${pluralize(pg.photos.length, "photo")}</span>` : ""}
       </div>
+      ${
+        pg.photos.length > 1
+          ? `<div class="detail-photo-strip" role="group" aria-label="Playground photos">
+              ${pg.photos
+                .map(
+                  (item, index) => `
+                    <button class="detail-photo-thumbnail ${index === 0 ? "is-active" : ""}" type="button" data-detail-photo="${index}" aria-label="Show photo ${index + 1}" aria-pressed="${index === 0 ? "true" : "false"}">
+                      <img src="${escapeHtml(item.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                    </button>`,
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
       <div class="detail-body">
         <p class="detail-kicker">${escapeHtml(pg.parkName || "Davis playground")}</p>
         <div class="detail-title-row">
@@ -768,11 +810,41 @@
 
     const heroImage = elements.detailContent.querySelector(".detail-hero img");
     if (heroImage) {
+      heroImage.addEventListener("load", () => {
+        heroImage.hidden = false;
+        heroImage.parentElement.querySelector(".detail-hero-placeholder")?.remove();
+      });
       heroImage.addEventListener("error", () => {
-        heroImage.parentElement.insertAdjacentHTML("afterbegin", `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`);
-        heroImage.remove();
+        heroImage.hidden = true;
+        if (!heroImage.parentElement.querySelector(".detail-hero-placeholder")) {
+          heroImage.parentElement.insertAdjacentHTML("afterbegin", `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`);
+        }
       });
     }
+    elements.detailContent.querySelectorAll(".detail-photo-thumbnail img").forEach((thumbnail) => {
+      thumbnail.addEventListener("error", () => {
+        const button = thumbnail.closest(".detail-photo-thumbnail");
+        button.classList.add("has-image-error");
+        button.setAttribute("aria-label", `${button.getAttribute("aria-label")} (image unavailable)`);
+        thumbnail.remove();
+      });
+    });
+  }
+
+  function showDetailPhoto(pg, index) {
+    const photo = pg.photos[index];
+    const heroImage = elements.detailContent.querySelector(".detail-hero img");
+    if (!photo || !heroImage) return;
+    heroImage.parentElement.querySelector(".detail-hero-placeholder")?.remove();
+    heroImage.hidden = false;
+    heroImage.alt = photo.alt;
+    heroImage.removeAttribute("src");
+    heroImage.src = photo.url;
+    elements.detailContent.querySelectorAll("[data-detail-photo]").forEach((button, buttonIndex) => {
+      const active = buttonIndex === index;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function renderDirectoryAndMap() {
@@ -810,10 +882,216 @@
     });
   }
 
+  function createPhotoId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return `photo-${window.crypto.randomUUID()}`;
+    return `photo-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  function setPhotoStatus(message, isError = false) {
+    if (!elements.photoStatus) return;
+    elements.photoStatus.textContent = message;
+    elements.photoStatus.classList.toggle("is-error", isError);
+  }
+
+  function setPhotoProcessing(isPending) {
+    photoUploadsPending = isPending;
+    if (elements.photoInput) elements.photoInput.disabled = isPending;
+    if (elements.savePlayground) {
+      elements.savePlayground.disabled = isPending;
+      elements.savePlayground.textContent = isPending ? "Preparing photos…" : "Save profile";
+    }
+  }
+
+  function photoSizeLabel(photo) {
+    if (!photo.url.startsWith("data:")) return "Linked image";
+    const encoded = photo.url.slice(photo.url.indexOf(",") + 1).length;
+    return `${Math.max(1, Math.round((encoded * 0.75) / 1024))} KB stored`;
+  }
+
+  function renderPhotoManager() {
+    if (!elements.photoManager) return;
+    if (!editorPhotos.length) {
+      elements.photoManager.innerHTML = `
+        <div class="photo-manager-empty">
+          <strong>No photos yet</strong>
+          <span>Uploaded photos will appear here so you can choose a cover.</span>
+        </div>`;
+      return;
+    }
+
+    elements.photoManager.innerHTML = editorPhotos
+      .map(
+        (photo, index) => `
+          <article class="photo-editor-card">
+            <img src="${escapeHtml(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <div class="photo-editor-copy">
+              <div class="photo-editor-heading">
+                <strong>${index === 0 ? "Cover photo" : `Photo ${index + 1}`}</strong>
+                <span>${escapeHtml(photoSizeLabel(photo))}</span>
+              </div>
+              <label class="photo-alt-control">
+                <span>Image description</span>
+                <input type="text" maxlength="180" value="${escapeHtml(photo.alt)}" data-photo-alt="${escapeHtml(photo.id)}" />
+              </label>
+              <div class="photo-editor-actions">
+                <label class="cover-photo-control">
+                  <input type="radio" name="editorCoverPhoto" value="${escapeHtml(photo.id)}" data-cover-photo="${escapeHtml(photo.id)}" ${index === 0 ? "checked" : ""} />
+                  Use as cover
+                </label>
+                <button type="button" data-remove-photo="${escapeHtml(photo.id)}" aria-label="Remove photo ${index + 1}">Remove</button>
+              </div>
+            </div>
+          </article>`,
+      )
+      .join("");
+  }
+
+  function loadImageElement(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("This browser could not read the image."));
+      image.src = url;
+    });
+  }
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The image could not be prepared."))), type, quality);
+    });
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("The prepared image could not be saved."));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function photoFromFile(file) {
+    if (!file || (file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml") {
+      throw new Error("Choose a JPEG, PNG, WebP, or another browser-supported photo format.");
+    }
+    if (file.size > MAX_SOURCE_PHOTO_BYTES) {
+      throw new Error("The original file is over 15 MB.");
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = await loadImageElement(objectUrl);
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error("The image has no readable dimensions.");
+
+      const sourceMax = Math.max(image.naturalWidth, image.naturalHeight);
+      let maxDimension = Math.min(1600, sourceMax);
+      let compressedBlob = null;
+
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const scale = Math.min(1, maxDimension / sourceMax);
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image processing is unavailable in this browser.");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, width, height);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(image, 0, 0, width, height);
+
+        for (const quality of [0.82, 0.72, 0.62]) {
+          compressedBlob = await canvasToBlob(canvas, "image/jpeg", quality);
+          if (compressedBlob.size <= TARGET_PHOTO_BYTES) break;
+        }
+        if (compressedBlob && compressedBlob.size <= TARGET_PHOTO_BYTES) break;
+        if (maxDimension <= 720) break;
+        maxDimension = Math.max(720, Math.floor(maxDimension * 0.78));
+      }
+
+      if (!compressedBlob) throw new Error("The image could not be compressed.");
+      const url = await blobToDataUrl(compressedBlob);
+      if (!safeImageUrl(url)) throw new Error("The prepared image is still too large for browser storage.");
+      const playgroundName = String(elements.playgroundForm.elements.namedItem("name")?.value || "this playground").trim();
+      return {
+        id: createPhotoId(),
+        url,
+        alt: `Photo of ${playgroundName || "this playground"}`,
+        attribution: "Uploaded by catalog owner",
+        autoAlt: true,
+      };
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async function handlePhotoSelection() {
+    const files = Array.from(elements.photoInput?.files || []);
+    if (elements.photoInput) elements.photoInput.value = "";
+    if (!files.length) return;
+
+    const available = Math.max(0, MAX_PHOTOS - editorPhotos.length);
+    if (!available) {
+      setPhotoStatus(`A playground can have up to ${MAX_PHOTOS} photos.`, true);
+      return;
+    }
+
+    const session = editorSession;
+    const selectedFiles = files.slice(0, available);
+    const skippedForCount = Math.max(0, files.length - selectedFiles.length);
+    const failures = [];
+    let uploaded = 0;
+    setPhotoProcessing(true);
+
+    try {
+      for (let index = 0; index < selectedFiles.length; index += 1) {
+        if (session !== editorSession) return;
+        const file = selectedFiles[index];
+        setPhotoStatus(`Preparing photo ${index + 1} of ${selectedFiles.length}…`);
+        try {
+          const photo = await photoFromFile(file);
+          if (session !== editorSession) return;
+          const storedCharacters = editorPhotos.reduce(
+            (total, item) => total + (item.url.startsWith("data:") ? item.url.length : 0),
+            photo.url.length,
+          );
+          if (storedCharacters > MAX_EDITOR_PHOTO_CHARS) {
+            throw new Error("These photos exceed this profile’s browser-storage allowance.");
+          }
+          editorPhotos.push(photo);
+          uploaded += 1;
+          renderPhotoManager();
+        } catch (error) {
+          console.warn(`Could not add ${file.name}.`, error);
+          failures.push({ name: file.name || `photo ${index + 1}`, message: error.message });
+        }
+      }
+
+      if (session !== editorSession) return;
+      if (skippedForCount) failures.push({ name: `${skippedForCount} extra photo${skippedForCount === 1 ? "" : "s"}`, message: "Eight photos is the limit." });
+      if (failures.length) {
+        const addedCopy = uploaded ? `${uploaded} ${uploaded === 1 ? "photo" : "photos"} added. ` : "";
+        setPhotoStatus(`${addedCopy}Couldn’t add ${failures.map((item) => item.name).join(", ")}. ${failures[0].message}`, true);
+      } else {
+        setPhotoStatus(`${uploaded} ${uploaded === 1 ? "photo" : "photos"} ready to save.`);
+      }
+    } finally {
+      if (session === editorSession) setPhotoProcessing(false);
+    }
+  }
+
   function openEditor(pg = null) {
     const form = elements.playgroundForm;
     form.reset();
+    editorSession += 1;
     const data = pg ? normalizePlayground(pg) : defaultPlayground();
+    editorPhotos = clone(data.photos);
+    setPhotoProcessing(false);
+    setPhotoStatus("");
+    if (elements.photoInput) elements.photoInput.value = "";
+    renderPhotoManager();
     elements.editTitle.textContent = pg ? `Edit ${data.name}` : "Add a playground";
     elements.editEyebrow.textContent = pg ? "Field notes" : "New place";
 
@@ -856,10 +1134,11 @@
     setValue(form, "groundLevelSensory", data.accessibility.groundLevelSensory);
     setValue(form, "accessibleSeating", data.accessibility.accessibleSeating);
     setValue(form, "privateNotes", data.privateNotes);
-    setValue(form, "photoUrls", data.photos.map((photo) => photo.url).join("\n"));
     setValue(form, "observedAt", data.observedAt);
 
     openDialog(elements.editDialog);
+    const dialogBody = elements.editDialog.querySelector(".dialog-body");
+    if (dialogBody) dialogBody.scrollTop = 0;
   }
 
   function checkboxValues(formData, name) {
@@ -887,10 +1166,6 @@
     const existing = existingId ? currentPlayground(existingId) : null;
     const name = String(formData.get("name") || "").trim();
     const id = existingId || uniqueCustomId(name);
-    const photoUrls = String(formData.get("photoUrls") || "")
-      .split(/\r?\n/)
-      .map((url) => safeUrl(url.trim()))
-      .filter(Boolean);
 
     return normalizePlayground({
       ...(existing || {}),
@@ -905,7 +1180,10 @@
       summary: String(formData.get("summary") || "").trim(),
       cityUrl: safeUrl(String(formData.get("cityUrl") || "")),
       googleMapsUrl: safeUrl(String(formData.get("googleMapsUrl") || "")),
-      photos: photoUrls.map((url) => ({ url, alt: `Photo of ${name}`, attribution: "Owner-supplied URL" })),
+      photos: editorPhotos.map((photo) => ({
+        ...photo,
+        alt: photo.autoAlt || !photo.alt ? `Photo of ${name}` : String(photo.alt),
+      })),
       equipment: {
         structures: nullableNumber(formData.get("structures")),
         slides: nullableNumber(formData.get("slides")),
@@ -969,6 +1247,7 @@
   }
 
   function persistPlayground(pg) {
+    const previousStore = clone(store);
     const customIndex = store.added.findIndex((item) => item && item.id === pg.id);
     if (pg.isCustom || customIndex >= 0) {
       pg.isCustom = true;
@@ -977,7 +1256,11 @@
     } else {
       store.overrides[pg.id] = pg;
     }
-    saveStore();
+    if (!saveStore()) {
+      store = previousStore;
+      return false;
+    }
+    return true;
   }
 
   function openReview(pg) {
@@ -1074,8 +1357,12 @@
       const normalized = normalizeStore(imported);
       const itemCount = Object.keys(normalized.overrides).length + normalized.added.length + normalized.reviews.length;
       if (!window.confirm(`Replace the local notebook with ${pluralize(itemCount, "saved item")} from this backup?`)) return;
+      const previousStore = store;
       store = normalized;
-      saveStore();
+      if (!saveStore()) {
+        store = previousStore;
+        return;
+      }
       closeDetail();
       renderAll();
       closeDialog(document.querySelector("#data-dialog"));
@@ -1129,15 +1416,25 @@
     });
 
     elements.detailContent.addEventListener("click", (event) => {
-      const action = event.target.closest("[data-detail-action]");
-      if (!action || !selectedId) return;
+      if (!selectedId) return;
       const pg = currentPlayground(selectedId);
       if (!pg) return;
+      const photoButton = event.target.closest("[data-detail-photo]");
+      if (photoButton) {
+        showDetailPhoto(pg, Number(photoButton.dataset.detailPhoto));
+        return;
+      }
+      const action = event.target.closest("[data-detail-action]");
+      if (!action) return;
       if (action.dataset.detailAction === "favorite") {
+        const previousFavorites = [...store.favorites];
         const index = store.favorites.indexOf(pg.id);
         if (index >= 0) store.favorites.splice(index, 1);
         else store.favorites.push(pg.id);
-        saveStore();
+        if (!saveStore()) {
+          store.favorites = previousFavorites;
+          return;
+        }
         renderAll();
         showToast(index >= 0 ? "Removed from favorites." : "Added to favorites.");
       }
@@ -1145,15 +1442,54 @@
       if (action.dataset.detailAction === "review") openReview(pg);
     });
 
+    elements.photoInput.addEventListener("change", () => {
+      handlePhotoSelection();
+    });
+
+    elements.photoManager.addEventListener("input", (event) => {
+      const input = event.target.closest("[data-photo-alt]");
+      if (!input) return;
+      const photo = editorPhotos.find((item) => item.id === input.dataset.photoAlt);
+      if (photo) {
+        photo.alt = input.value.slice(0, 180);
+        photo.autoAlt = false;
+      }
+    });
+
+    elements.photoManager.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-cover-photo]");
+      if (!input) return;
+      const index = editorPhotos.findIndex((item) => item.id === input.dataset.coverPhoto);
+      if (index <= 0) return;
+      const [cover] = editorPhotos.splice(index, 1);
+      editorPhotos.unshift(cover);
+      renderPhotoManager();
+      setPhotoStatus("Cover photo updated. Save the profile to keep this choice.");
+    });
+
+    elements.photoManager.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-photo]");
+      if (!button) return;
+      const index = editorPhotos.findIndex((item) => item.id === button.dataset.removePhoto);
+      if (index < 0) return;
+      editorPhotos.splice(index, 1);
+      renderPhotoManager();
+      setPhotoStatus(editorPhotos.length ? "Photo removed. The first photo is the cover." : "Photo removed.");
+    });
+
     elements.playgroundForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (photoUploadsPending) {
+        showToast("Wait for the photos to finish preparing.");
+        return;
+      }
       if (!elements.playgroundForm.reportValidity()) return;
       const pg = playgroundFromForm(elements.playgroundForm);
       if (!pg.name || !Number.isFinite(pg.coordinates.lat) || !Number.isFinite(pg.coordinates.lng)) {
         showToast("Add a name and valid map coordinates.");
         return;
       }
-      persistPlayground(pg);
+      if (!persistPlayground(pg)) return;
       closeDialog(elements.editDialog);
       renderAll();
       selectPlayground(pg.id, { fly: false });
@@ -1180,7 +1516,10 @@
         visibility: "private",
         createdAt: new Date().toISOString(),
       });
-      saveStore();
+      if (!saveStore()) {
+        store.reviews.pop();
+        return;
+      }
       closeDialog(elements.reviewDialog);
       renderAll();
       showToast("Visit note saved.");
@@ -1196,6 +1535,10 @@
 
     document.querySelectorAll("dialog").forEach((dialog) => {
       dialog.addEventListener("close", () => {
+        if (dialog === elements.editDialog) {
+          editorSession += 1;
+          setPhotoProcessing(false);
+        }
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
       });
       dialog.addEventListener("click", (event) => {

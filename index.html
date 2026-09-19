@@ -23,7 +23,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20260918-2" />
+    <link rel="stylesheet" href="styles.css?v=20260919-1" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -160,13 +160,13 @@
     </main>
 
     <dialog id="edit-dialog" class="app-dialog edit-dialog" aria-labelledby="edit-dialog-title">
-      <form id="playground-form" method="dialog">
+      <form id="playground-form" method="dialog" novalidate>
         <div class="dialog-header">
           <div>
             <p class="eyebrow" id="edit-dialog-eyebrow">Field notes</p>
             <h2 id="edit-dialog-title">Edit playground</h2>
           </div>
-          <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close without saving">
+          <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close editor">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </div>
@@ -352,6 +352,8 @@
           </fieldset>
         </div>
 
+        <p class="edit-dialog-status" id="edit-dialog-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+
         <div class="dialog-footer">
           <p><span class="privacy-dot"></span> Saved only in this browser</p>
           <div>
@@ -498,6 +500,6 @@
       crossorigin="anonymous"
     ></script>
     <script src="data/playgrounds.js?v=20260918-2"></script>
-    <script src="app.js?v=20260918-2"></script>
+    <script src="app.js?v=20260919-1"></script>
   </body>
 </html>

@@ -2,6 +2,10 @@
   "use strict";
 
   const STORAGE_KEY = "davis-playground-guide:v1";
+  const STORAGE_DB_NAME = "davis-playground-guide";
+  const STORAGE_DB_VERSION = 1;
+  const STORAGE_OBJECT_STORE = "app-state";
+  const STORAGE_RECORD_KEY = "notebook";
   const DATA_VERSION = 1;
   const DAVIS_CENTER = [38.5449, -121.7405];
   const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -11,7 +15,7 @@
   const TARGET_PHOTO_BYTES = 280 * 1024;
   const MAX_PHOTO_DATA_URL_CHARS = 430_000;
   const MAX_EDITOR_PHOTO_CHARS = 3_300_000;
-  const MAX_STORED_DATA_CHARS = 4_200_000;
+  const MAX_LEGACY_STORED_DATA_CHARS = 4_200_000;
   const DAVIS_BOUNDS = [
     [38.505, -121.805],
     [38.585, -121.675],
@@ -40,6 +44,7 @@
     photoInput: document.querySelector("#photo-upload-input"),
     photoManager: document.querySelector("#photo-manager"),
     photoStatus: document.querySelector("#photo-upload-status"),
+    editStatus: document.querySelector("#edit-dialog-status"),
     savePlayground: document.querySelector("#save-playground-button"),
     reviewDialog: document.querySelector("#review-dialog"),
     reviewForm: document.querySelector("#review-form"),
@@ -55,14 +60,21 @@
     statVisits: document.querySelector("#stat-visits"),
   };
 
-  let store = loadStore();
+  let store = emptyStore();
   let selectedId = null;
   let filteredPlaygrounds = [];
   let map = null;
   let markerLayer = null;
   let editorPhotos = [];
   let photoUploadsPending = false;
+  let profileSavePending = false;
+  let reviewSavePending = false;
   let editorSession = 0;
+  let editorBaseline = null;
+  let lastSaveError = "";
+  let storageBackend = "memory";
+  let indexedDbReadFailed = false;
+  let storageWriteQueue = Promise.resolve();
   const markers = new Map();
 
   function emptyStore() {
@@ -77,16 +89,146 @@
     };
   }
 
-  function loadStore() {
+  function readLegacyStore() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return emptyStore();
+      if (!raw) return null;
       const parsed = JSON.parse(raw);
       return normalizeStore(parsed);
     } catch (error) {
       console.warn("Could not read saved playground data.", error);
-      return emptyStore();
+      return null;
     }
+  }
+
+  function openStorageDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB is unavailable."));
+        return;
+      }
+
+      let request;
+      try {
+        request = window.indexedDB.open(STORAGE_DB_NAME, STORAGE_DB_VERSION);
+      } catch (error) {
+        reject(error);
+        return;
+      }
+
+      let settled = false;
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(STORAGE_OBJECT_STORE)) {
+          database.createObjectStore(STORAGE_OBJECT_STORE);
+        }
+      };
+      request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
+        settled = true;
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(request.error || new Error("Browser storage could not be opened."));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Browser storage is open in another tab and could not be upgraded."));
+      };
+    });
+  }
+
+  async function runStorageTransaction(mode, operation) {
+    const database = await openStorageDatabase();
+    try {
+      return await new Promise((resolve, reject) => {
+        let request;
+        let result;
+        let transaction;
+        try {
+          transaction = database.transaction(STORAGE_OBJECT_STORE, mode);
+          request = operation(transaction.objectStore(STORAGE_OBJECT_STORE));
+        } catch (error) {
+          reject(error);
+          return;
+        }
+        if (request) {
+          request.onsuccess = () => {
+            result = request.result;
+          };
+          request.onerror = () => reject(request.error || new Error("The browser storage request failed."));
+        }
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error || new Error("The browser storage transaction failed."));
+        transaction.onabort = () => reject(transaction.error || new Error("The browser storage transaction was cancelled."));
+      });
+    } finally {
+      database.close();
+    }
+  }
+
+  function readIndexedStore() {
+    return runStorageTransaction("readonly", (objectStore) => objectStore.get(STORAGE_RECORD_KEY));
+  }
+
+  function writeIndexedStore(value) {
+    return runStorageTransaction("readwrite", (objectStore) => objectStore.put(value, STORAGE_RECORD_KEY));
+  }
+
+  function queueStorageOperation(operation) {
+    const pending = storageWriteQueue.then(operation);
+    storageWriteQueue = pending.catch(() => {});
+    return pending;
+  }
+
+  async function loadStore() {
+    const legacyStore = readLegacyStore();
+    if (!("indexedDB" in window)) {
+      storageBackend = "localstorage";
+      return legacyStore || emptyStore();
+    }
+
+    let indexedStore;
+    try {
+      indexedStore = await readIndexedStore();
+    } catch (error) {
+      console.warn("IndexedDB could not be read; saving is disabled for this session to protect existing data.", error);
+      indexedDbReadFailed = true;
+      storageBackend = "localstorage";
+      return legacyStore || emptyStore();
+    }
+
+    storageBackend = "indexeddb";
+    if (indexedStore) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.warn("Could not remove the legacy local-storage copy.", error);
+      }
+      return normalizeStore(indexedStore);
+    }
+    if (legacyStore) {
+      try {
+        await writeIndexedStore(legacyStore);
+      } catch (error) {
+        console.warn("Could not migrate the legacy notebook; continuing with limited local storage.", error);
+        storageBackend = "localstorage";
+        return legacyStore;
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.warn("Could not remove the migrated local-storage copy.", error);
+      }
+      return legacyStore;
+    }
+    return emptyStore();
   }
 
   function normalizeStore(value) {
@@ -102,19 +244,63 @@
     };
   }
 
-  function saveStore() {
-    store.updatedAt = new Date().toISOString();
-    try {
-      const serialized = JSON.stringify(store);
-      if (serialized.length > MAX_STORED_DATA_CHARS) {
-        throw new Error("The local notebook has reached its photo storage limit.");
+  async function writeStoredStore(value) {
+    if (indexedDbReadFailed) {
+      const error = new Error("Existing browser data could not be read safely.");
+      error.name = "StorageReadError";
+      throw error;
+    }
+    if ("indexedDB" in window && !indexedDbReadFailed) {
+      try {
+        await writeIndexedStore(value);
+        storageBackend = "indexeddb";
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          console.warn("Could not remove the legacy local-storage copy.", error);
+        }
+        return;
+      } catch (error) {
+        if (storageBackend === "indexeddb") throw error;
+        console.warn("Could not use IndexedDB; trying limited local storage.", error);
       }
-      localStorage.setItem(STORAGE_KEY, serialized);
+    }
+
+    const serialized = JSON.stringify(value);
+    if (serialized.length > MAX_LEGACY_STORED_DATA_CHARS) {
+      const error = new Error("The fallback local notebook has reached its photo storage limit.");
+      error.name = "QuotaExceededError";
+      throw error;
+    }
+    localStorage.setItem(STORAGE_KEY, serialized);
+    storageBackend = "localstorage";
+  }
+
+  function storageFailureMessage(error) {
+    if (error && error.name === "StorageReadError") {
+      return "Saved browser data couldn't be opened safely, so saving is paused. Keep this editor open and reload the site in another tab before trying again.";
+    }
+    const quotaFailure = error && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED");
+    if (quotaFailure) {
+      return "This browser's private storage is full. Export a backup, then remove an older photo and try again.";
+    }
+    return "This browser couldn't save your changes. Export a backup before closing, then check that private browser storage is allowed.";
+  }
+
+  async function saveStore() {
+    const previousUpdatedAt = store.updatedAt;
+    store.updatedAt = new Date().toISOString();
+    lastSaveError = "";
+    const snapshot = clone(store);
+    try {
+      await queueStorageOperation(() => writeStoredStore(snapshot));
       updateDataStatus();
       return true;
     } catch (error) {
+      store.updatedAt = previousUpdatedAt;
+      lastSaveError = storageFailureMessage(error);
       console.error("Could not save playground data.", error);
-      showToast("Browser storage is full. Remove a photo or export a backup before trying again.");
+      showToast(lastSaveError);
       return false;
     }
   }
@@ -917,13 +1103,121 @@
     elements.photoStatus.classList.toggle("is-error", isError);
   }
 
+  function setEditorStatus(message, isError = false, shouldFocus = false) {
+    if (!elements.editStatus) return;
+    elements.editStatus.textContent = message;
+    elements.editStatus.hidden = !message;
+    elements.editStatus.classList.toggle("is-error", Boolean(message) && isError);
+    if (message && shouldFocus) {
+      window.requestAnimationFrame(() => elements.editStatus.focus({ preventScroll: true }));
+    }
+  }
+
+  function updateEditorSaveButton() {
+    if (!elements.savePlayground) return;
+    elements.savePlayground.disabled = photoUploadsPending || profileSavePending;
+    if (photoUploadsPending) elements.savePlayground.textContent = "Preparing photos…";
+    else if (profileSavePending) elements.savePlayground.textContent = "Saving…";
+    else elements.savePlayground.textContent = "Save profile";
+  }
+
   function setPhotoProcessing(isPending) {
     photoUploadsPending = isPending;
     if (elements.photoInput) elements.photoInput.disabled = isPending;
-    if (elements.savePlayground) {
-      elements.savePlayground.disabled = isPending;
-      elements.savePlayground.textContent = isPending ? "Preparing photos…" : "Save profile";
+    updateEditorSaveButton();
+  }
+
+  function setProfileSaving(isPending) {
+    profileSavePending = isPending;
+    elements.playgroundForm.querySelectorAll("input, select, textarea, button").forEach((control) => {
+      if (isPending) {
+        if (!control.hasAttribute("data-save-was-disabled")) {
+          control.dataset.saveWasDisabled = control.disabled ? "true" : "false";
+        }
+        control.disabled = true;
+      } else if (control.hasAttribute("data-save-was-disabled")) {
+        control.disabled = control.dataset.saveWasDisabled === "true";
+        delete control.dataset.saveWasDisabled;
+      }
+    });
+    if (isPending) elements.playgroundForm.setAttribute("aria-busy", "true");
+    else elements.playgroundForm.removeAttribute("aria-busy");
+    updateEditorSaveButton();
+  }
+
+  function setReviewSaving(isPending) {
+    reviewSavePending = isPending;
+    elements.reviewForm.querySelectorAll("input, select, textarea, button").forEach((control) => {
+      if (isPending) {
+        if (!control.hasAttribute("data-review-was-disabled")) {
+          control.dataset.reviewWasDisabled = control.disabled ? "true" : "false";
+        }
+        control.disabled = true;
+      } else if (control.hasAttribute("data-review-was-disabled")) {
+        control.disabled = control.dataset.reviewWasDisabled === "true";
+        delete control.dataset.reviewWasDisabled;
+      }
+    });
+    const submitButton = elements.reviewForm.querySelector("button[type='submit']");
+    if (submitButton) submitButton.textContent = isPending ? "Saving…" : "Save visit";
+    if (isPending) elements.reviewForm.setAttribute("aria-busy", "true");
+    else elements.reviewForm.removeAttribute("aria-busy");
+  }
+
+  function editorSnapshot() {
+    const fields = [];
+    new FormData(elements.playgroundForm).forEach((value, name) => {
+      if (name !== "editorCoverPhoto" && typeof value === "string") fields.push([name, value]);
+    });
+    const photos = editorPhotos.map((photo) => ({
+      id: String(photo.id || ""),
+      urlLength: String(photo.url || "").length,
+      urlTail: String(photo.url || "").slice(-32),
+      alt: String(photo.alt || ""),
+      attribution: String(photo.attribution || ""),
+      autoAlt: Boolean(photo.autoAlt),
+    }));
+    return JSON.stringify({ fields, photos });
+  }
+
+  function editorIsDirty() {
+    if (!elements.editDialog || !elements.editDialog.open || editorBaseline === null) return false;
+    return photoUploadsPending || editorSnapshot() !== editorBaseline;
+  }
+
+  function fieldLabel(field) {
+    const label = field.closest("label");
+    if (label) {
+      const text = Array.from(label.childNodes)
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent.trim())
+        .filter(Boolean)
+        .join(" ");
+      if (text) return text;
     }
+    return String(field.name || "this field")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/^./, (character) => character.toUpperCase());
+  }
+
+  function validateEditor() {
+    const form = elements.playgroundForm;
+    form.classList.add("was-validated");
+    form.querySelectorAll("[aria-invalid='true']").forEach((field) => field.removeAttribute("aria-invalid"));
+    const invalidField = form.querySelector("input:invalid, select:invalid, textarea:invalid");
+    if (!invalidField) return true;
+
+    invalidField.setAttribute("aria-invalid", "true");
+    let guidance = invalidField.validationMessage || "Correct this field before saving.";
+    if (invalidField.validity && invalidField.validity.typeMismatch && invalidField.type === "url") {
+      guidance = "Enter a complete web address beginning with https://, or leave this field blank.";
+    }
+    setEditorStatus(`Check ${fieldLabel(invalidField)}. ${guidance}`, true);
+    invalidField.scrollIntoView({ block: "center", behavior: "smooth" });
+    window.requestAnimationFrame(() => {
+      invalidField.focus({ preventScroll: true });
+    });
+    return false;
   }
 
   function photoSizeLabel(photo) {
@@ -973,8 +1267,18 @@
   function loadImageElement(url) {
     return new Promise((resolve, reject) => {
       const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("This browser could not read the image."));
+      const timeoutId = window.setTimeout(() => {
+        image.src = "";
+        reject(new Error("The image took too long to prepare. Try a smaller JPEG, PNG, or WebP file."));
+      }, 15_000);
+      image.onload = () => {
+        window.clearTimeout(timeoutId);
+        resolve(image);
+      };
+      image.onerror = () => {
+        window.clearTimeout(timeoutId);
+        reject(new Error("This browser could not read the image."));
+      };
       image.src = url;
     });
   }
@@ -1109,11 +1413,15 @@
   function openEditor(pg = null) {
     const form = elements.playgroundForm;
     form.reset();
+    form.classList.remove("was-validated");
+    form.querySelectorAll("[aria-invalid='true']").forEach((field) => field.removeAttribute("aria-invalid"));
     editorSession += 1;
     const data = pg ? normalizePlayground(pg) : defaultPlayground();
     editorPhotos = clone(data.photos);
     setPhotoProcessing(false);
+    setProfileSaving(false);
     setPhotoStatus("");
+    setEditorStatus("");
     if (elements.photoInput) elements.photoInput.value = "";
     renderPhotoManager();
     elements.editTitle.textContent = pg ? `Edit ${data.name}` : "Add a playground";
@@ -1160,6 +1468,7 @@
     setValue(form, "privateNotes", data.privateNotes);
     setValue(form, "observedAt", data.observedAt);
 
+    editorBaseline = editorSnapshot();
     openDialog(elements.editDialog);
     const dialogBody = elements.editDialog.querySelector(".dialog-body");
     if (dialogBody) dialogBody.scrollTop = 0;
@@ -1270,7 +1579,7 @@
     return candidate;
   }
 
-  function persistPlayground(pg) {
+  async function persistPlayground(pg) {
     const previousStore = clone(store);
     const customIndex = store.added.findIndex((item) => item && item.id === pg.id);
     if (pg.isCustom || customIndex >= 0) {
@@ -1280,7 +1589,7 @@
     } else {
       store.overrides[pg.id] = pg;
     }
-    if (!saveStore()) {
+    if (!(await saveStore())) {
       store = previousStore;
       return false;
     }
@@ -1290,6 +1599,7 @@
   function openReview(pg) {
     const form = elements.reviewForm;
     form.reset();
+    setReviewSaving(false);
     setValue(form, "playgroundId", pg.id);
     setValue(form, "visitedAt", localDateValue());
     elements.reviewPlaceName.textContent = pg.name;
@@ -1323,6 +1633,23 @@
     if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
   }
 
+  function requestDialogClose(dialog) {
+    if (!dialog) return false;
+    if (dialog === elements.editDialog) {
+      if (profileSavePending) {
+        setEditorStatus("The profile is still saving. Please wait a moment.");
+        return false;
+      }
+      if (editorIsDirty() && !window.confirm("Discard unsaved changes to this playground profile?")) {
+        setEditorStatus("Your changes are still here. Choose Save profile when you're ready.");
+        return false;
+      }
+    }
+    if (dialog === elements.reviewDialog && reviewSavePending) return false;
+    closeDialog(dialog);
+    return true;
+  }
+
   function showToast(message) {
     let toast = document.querySelector("#toast");
     if (!toast) {
@@ -1332,6 +1659,9 @@
       toast.setAttribute("role", "status");
       document.body.appendChild(toast);
     }
+    const openDialog = document.querySelector("dialog[open]");
+    const toastContainer = openDialog || document.body;
+    if (toast.parentElement !== toastContainer) toastContainer.appendChild(toast);
     toast.textContent = message;
     toast.classList.add("is-visible");
     window.clearTimeout(showToast.timeoutId);
@@ -1383,7 +1713,7 @@
       if (!window.confirm(`Replace the local notebook with ${pluralize(itemCount, "saved item")} from this backup?`)) return;
       const previousStore = store;
       store = normalized;
-      if (!saveStore()) {
+      if (!(await saveStore())) {
         store = previousStore;
         return;
       }
@@ -1399,15 +1729,45 @@
     }
   }
 
-  function resetData() {
+  async function clearStoredStore() {
+    const blankStore = emptyStore();
+    await queueStorageOperation(async () => {
+      if ("indexedDB" in window) {
+        try {
+          await writeIndexedStore(blankStore);
+          storageBackend = "indexeddb";
+          indexedDbReadFailed = false;
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (error) {
+            console.warn("Could not remove the old local-storage copy after reset.", error);
+          }
+          return;
+        } catch (error) {
+          if (storageBackend === "indexeddb" || indexedDbReadFailed) throw error;
+          console.warn("Could not reset IndexedDB; clearing fallback local storage.", error);
+        }
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      storageBackend = "localstorage";
+    });
+  }
+
+  async function resetData() {
     const hasChanges = Object.keys(store.overrides).length || store.added.length || store.reviews.length || store.favorites.length;
     if (!hasChanges) {
       showToast("There are no local changes to reset.");
       return;
     }
     if (!window.confirm("Remove all local profiles, favorites, and visit notes? Export a backup first if you may want them later.")) return;
+    try {
+      await clearStoredStore();
+    } catch (error) {
+      console.error("Could not reset saved playground data.", error);
+      showToast("This browser couldn't clear its saved data. Try again after closing other tabs with this site open.");
+      return;
+    }
     store = emptyStore();
-    localStorage.removeItem(STORAGE_KEY);
     closeDetail();
     renderAll();
     updateDataStatus();
@@ -1439,7 +1799,7 @@
       if (card) selectPlayground(card.dataset.playgroundId);
     });
 
-    elements.detailContent.addEventListener("click", (event) => {
+    elements.detailContent.addEventListener("click", async (event) => {
       if (!selectedId) return;
       const pg = currentPlayground(selectedId);
       if (!pg) return;
@@ -1455,7 +1815,7 @@
         const index = store.favorites.indexOf(pg.id);
         if (index >= 0) store.favorites.splice(index, 1);
         else store.favorites.push(pg.id);
-        if (!saveStore()) {
+        if (!(await saveStore())) {
           store.favorites = previousFavorites;
           return;
         }
@@ -1466,67 +1826,91 @@
       if (action.dataset.detailAction === "review") openReview(pg);
     });
 
-    elements.photoInput.addEventListener("change", () => {
-      handlePhotoSelection();
-    });
+    if (elements.photoInput) {
+      elements.photoInput.addEventListener("change", () => {
+        handlePhotoSelection();
+      });
+    }
 
-    elements.photoManager.addEventListener("input", (event) => {
-      const input = event.target.closest("[data-photo-alt]");
-      if (!input) return;
-      const photo = editorPhotos.find((item) => item.id === input.dataset.photoAlt);
-      if (photo) {
-        photo.alt = input.value.slice(0, 180);
-        photo.autoAlt = false;
-      }
-    });
+    if (elements.photoManager) {
+      elements.photoManager.addEventListener("input", (event) => {
+        const input = event.target.closest("[data-photo-alt]");
+        if (!input) return;
+        const photo = editorPhotos.find((item) => item.id === input.dataset.photoAlt);
+        if (photo) {
+          photo.alt = input.value.slice(0, 180);
+          photo.autoAlt = false;
+        }
+      });
 
-    elements.photoManager.addEventListener("change", (event) => {
-      const input = event.target.closest("[data-cover-photo]");
-      if (!input) return;
-      const index = editorPhotos.findIndex((item) => item.id === input.dataset.coverPhoto);
-      if (index <= 0) return;
-      const [cover] = editorPhotos.splice(index, 1);
-      editorPhotos.unshift(cover);
-      renderPhotoManager();
-      setPhotoStatus("Cover photo updated. Save the profile to keep this choice.");
-    });
+      elements.photoManager.addEventListener("change", (event) => {
+        const input = event.target.closest("[data-cover-photo]");
+        if (!input) return;
+        const index = editorPhotos.findIndex((item) => item.id === input.dataset.coverPhoto);
+        if (index <= 0) return;
+        const [cover] = editorPhotos.splice(index, 1);
+        editorPhotos.unshift(cover);
+        renderPhotoManager();
+        setPhotoStatus("Cover photo updated. Save the profile to keep this choice.");
+      });
 
-    elements.photoManager.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-remove-photo]");
-      if (!button) return;
-      const index = editorPhotos.findIndex((item) => item.id === button.dataset.removePhoto);
-      if (index < 0) return;
-      editorPhotos.splice(index, 1);
-      renderPhotoManager();
-      setPhotoStatus(editorPhotos.length ? "Photo removed. The first photo is the cover." : "Photo removed.");
-    });
+      elements.photoManager.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-photo]");
+        if (!button) return;
+        const index = editorPhotos.findIndex((item) => item.id === button.dataset.removePhoto);
+        if (index < 0) return;
+        editorPhotos.splice(index, 1);
+        renderPhotoManager();
+        setPhotoStatus(editorPhotos.length ? "Photo removed. The first photo is the cover." : "Photo removed.");
+      });
+    }
 
-    elements.playgroundForm.addEventListener("submit", (event) => {
+    const clearEditorFeedback = (event) => {
+      const field = event.target.closest("input, select, textarea");
+      if (field) field.removeAttribute("aria-invalid");
+      if (!profileSavePending) setEditorStatus("");
+    };
+    elements.playgroundForm.addEventListener("input", clearEditorFeedback);
+    elements.playgroundForm.addEventListener("change", clearEditorFeedback);
+
+    elements.playgroundForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (photoUploadsPending) {
-        showToast("Wait for the photos to finish preparing.");
+        setEditorStatus("Wait for the photos to finish preparing before saving.", true, true);
         return;
       }
-      if (!elements.playgroundForm.reportValidity()) return;
+      if (profileSavePending || !validateEditor()) return;
       const pg = playgroundFromForm(elements.playgroundForm);
       if (!pg.name || !Number.isFinite(pg.coordinates.lat) || !Number.isFinite(pg.coordinates.lng)) {
-        showToast("Add a name and valid map coordinates.");
+        setEditorStatus("Add a name and valid map coordinates before saving.", true, true);
         return;
       }
-      if (!persistPlayground(pg)) return;
-      closeDialog(elements.editDialog);
-      renderAll();
-      selectPlayground(pg.id, { fly: false });
-      showToast("Playground profile saved.");
+      setProfileSaving(true);
+      setEditorStatus("Saving profile…");
+      try {
+        if (!(await persistPlayground(pg))) {
+          setEditorStatus(lastSaveError || "The profile couldn't be saved. Your edits are still here.", true, true);
+          return;
+        }
+        closeDialog(elements.editDialog);
+        renderAll();
+        selectPlayground(pg.id, { fly: false });
+        showToast("Playground profile saved.");
+      } catch (error) {
+        console.error("Could not save the playground profile.", error);
+        setEditorStatus("The profile couldn't be saved. Your edits are still here; export a backup before closing.", true, true);
+      } finally {
+        setProfileSaving(false);
+      }
     });
 
-    elements.reviewForm.addEventListener("submit", (event) => {
+    elements.reviewForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!elements.reviewForm.reportValidity()) return;
+      if (reviewSavePending || !elements.reviewForm.reportValidity()) return;
       const formData = new FormData(elements.reviewForm);
       const playgroundId = String(formData.get("playgroundId") || "");
       if (!currentPlayground(playgroundId)) return;
-      store.reviews.push({
+      const review = {
         id: `visit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         playgroundId,
         visitedAt: String(formData.get("visitedAt") || ""),
@@ -1539,14 +1923,21 @@
         comment: String(formData.get("comment") || "").trim(),
         visibility: "private",
         createdAt: new Date().toISOString(),
-      });
-      if (!saveStore()) {
-        store.reviews.pop();
-        return;
+      };
+      store.reviews.push(review);
+      setReviewSaving(true);
+      try {
+        if (!(await saveStore())) {
+          const reviewIndex = store.reviews.findIndex((item) => item && item.id === review.id);
+          if (reviewIndex >= 0) store.reviews.splice(reviewIndex, 1);
+          return;
+        }
+        closeDialog(elements.reviewDialog);
+        renderAll();
+        showToast("Visit note saved.");
+      } finally {
+        setReviewSaving(false);
       }
-      closeDialog(elements.reviewDialog);
-      renderAll();
-      showToast("Visit note saved.");
     });
 
     document.querySelectorAll("[data-open-dialog]").forEach((button) => {
@@ -1554,21 +1945,30 @@
     });
 
     document.querySelectorAll("[data-close-dialog]").forEach((button) => {
-      button.addEventListener("click", () => closeDialog(button.closest("dialog")));
+      button.addEventListener("click", () => requestDialogClose(button.closest("dialog")));
     });
 
     document.querySelectorAll("dialog").forEach((dialog) => {
+      dialog.addEventListener("cancel", (event) => {
+        if (dialog === elements.editDialog && (profileSavePending || editorIsDirty())) {
+          event.preventDefault();
+          requestDialogClose(dialog);
+        }
+        if (dialog === elements.reviewDialog && reviewSavePending) event.preventDefault();
+      });
       dialog.addEventListener("close", () => {
         if (dialog === elements.editDialog) {
           editorSession += 1;
           setPhotoProcessing(false);
+          setProfileSaving(false);
+          editorBaseline = null;
         }
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
       });
       dialog.addEventListener("click", (event) => {
         const rect = dialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-        if (outside) closeDialog(dialog);
+        if (outside) requestDialogClose(dialog);
       });
     });
 
@@ -1578,7 +1978,7 @@
       const [file] = elements.importInput.files;
       if (file) importBackup(file);
     });
-    elements.resetButton.addEventListener("click", resetData);
+    elements.resetButton.addEventListener("click", () => resetData());
 
     document.addEventListener("keydown", (event) => {
       const target = event.target;
@@ -1590,6 +1990,11 @@
     });
 
     window.addEventListener("hashchange", selectFromHash);
+    window.addEventListener("beforeunload", (event) => {
+      if (!editorIsDirty()) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
   }
 
   function selectFromHash() {
@@ -1603,7 +2008,8 @@
     }
   }
 
-  function initialize() {
+  async function initialize() {
+    store = await loadStore();
     initMap();
     bindEvents();
     renderAll();
@@ -1620,5 +2026,8 @@
     selectFromHash();
   }
 
-  initialize();
+  initialize().catch((error) => {
+    console.error("Could not initialize the playground guide.", error);
+    showToast("The guide couldn't open its saved data. Refresh the page to try again.");
+  });
 })();

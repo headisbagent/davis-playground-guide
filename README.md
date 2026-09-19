@@ -35,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-data.ps1
 
 ## Data and privacy
 
-The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s `localStorage`; they do not modify the seed file or sync to another device. Uploaded photos are resized and re-encoded in the browser, which strips embedded metadata and keeps backups manageable. A playground can hold up to eight photos, subject to the browser’s local-storage quota. Use **Manage data → Export a backup** regularly; uploaded photos are embedded in that JSON backup.
+The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s private IndexedDB storage; they do not modify the seed file or sync to another device. Existing data from older versions is migrated automatically from `localStorage`. Uploaded photos are resized and re-encoded in the browser, which strips embedded metadata and keeps backups manageable. A playground can hold up to eight photos, subject to the browser’s storage quota. Use **Manage data → Export a backup** regularly; uploaded photos are embedded in that JSON backup.
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
 

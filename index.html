@@ -10,13 +10,20 @@
     <meta name="theme-color" content="#183c36" />
     <title>Davis Playground Guide</title>
     <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" />
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css"
+      integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="styles.css?v=20260918-2" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -138,8 +145,8 @@
             <span><i class="legend-dot legend-unprofiled"></i>Needs a visit</span>
           </div>
           <div class="map-unavailable" id="map-unavailable" hidden>
-            <strong>The map couldn’t load.</strong>
-            <span>The directory still works. Check your connection to restore map tiles.</span>
+            <strong>The basemap couldn’t load.</strong>
+            <span>Playground pins and the directory still work. Check your connection or WebGL settings.</span>
           </div>
         </div>
 
@@ -467,7 +474,7 @@
         <h3>What “not checked” means</h3>
         <p>An empty count or “not checked” is intentionally different from zero. It means the feature still needs a field visit.</p>
         <h3>Photos and Google Maps</h3>
-        <p>Upload photos you own or have permission to reuse, then choose which one appears as the playground cover. Photos are resized in your browser and included in data backups. This guide links out to Google Maps instead of copying Google-contributed imagery. Map tiles are provided by OpenStreetMap contributors.</p>
+        <p>Upload photos you own or have permission to reuse, then choose which one appears as the playground cover. Photos are resized in your browser and included in data backups. This guide links out to Google Maps instead of copying Google-contributed imagery. The basemap is displayed with OpenFreeMap using OpenStreetMap data.</p>
         <h3>Private for now</h3>
         <p>Profiles, uploaded photos, favorites, and visit notes are stored in your browser, not uploaded. Export a backup before clearing browser storage or moving to another device. Accounts, shared reviews, and moderation can be added when you’re ready to publish.</p>
       </div>
@@ -480,7 +487,17 @@
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-    <script src="data/playgrounds.js"></script>
-    <script src="app.js"></script>
+    <script
+      src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"
+      integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"
+      integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB"
+      crossorigin="anonymous"
+    ></script>
+    <script src="data/playgrounds.js?v=20260918-2"></script>
+    <script src="app.js?v=20260918-2"></script>
   </body>
 </html>

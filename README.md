@@ -25,7 +25,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Then open <http://127.0.0.1:8765>.
 
-Opening `index.html` directly also works for most features, but a local server is more reliable for map resources.
+Opening `index.html` directly also works, including the map. A local server remains the most consistent way to preview browser behavior before publishing.
 
 Validate catalog IDs, coordinates, removed names, and marker counts with:
 
@@ -39,7 +39,7 @@ The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes 
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
 
-The map uses [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles. The app links to Google Maps but does not scrape or rehost Google user photos. In-app photos should be owned, commissioned, or individually licensed with the required attribution.
+The map uses [Leaflet](https://leafletjs.com/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) to display an [OpenFreeMap](https://openfreemap.org/) vector basemap built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data. The app links to Google Maps but does not scrape or rehost Google user photos. In-app photos should be owned, commissioned, or individually licensed with the required attribution.
 
 ## Project layout
 

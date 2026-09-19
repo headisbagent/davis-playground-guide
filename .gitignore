@@ -1,5 +1,5 @@
 # Browser QA artifacts
-.edge-*/
+.edge-*
 edge-*.log
 qa-*.png
 

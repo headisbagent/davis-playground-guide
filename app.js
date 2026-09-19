@@ -4,6 +4,8 @@
   const STORAGE_KEY = "davis-playground-guide:v1";
   const DATA_VERSION = 1;
   const DAVIS_CENTER = [38.5449, -121.7405];
+  const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+  const MAP_LOAD_TIMEOUT_MS = 12_000;
   const MAX_PHOTOS = 8;
   const MAX_SOURCE_PHOTO_BYTES = 15 * 1024 * 1024;
   const TARGET_PHOTO_BYTES = 280 * 1024;
@@ -58,7 +60,6 @@
   let filteredPlaygrounds = [];
   let map = null;
   let markerLayer = null;
-  let tileErrorCount = 0;
   let editorPhotos = [];
   let photoUploadsPending = false;
   let editorSession = 0;
@@ -481,19 +482,42 @@
     });
 
     L.control.zoom({ position: "topright" }).addTo(map);
-    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    });
-    tiles.on("tileerror", () => {
-      tileErrorCount += 1;
-      if (tileErrorCount > 5) elements.mapUnavailable.hidden = false;
-    });
-    tiles.on("tileload", () => {
-      elements.mapUnavailable.hidden = true;
-    });
-    tiles.addTo(map);
     markerLayer = L.layerGroup().addTo(map);
+
+    if (!window.maplibregl || typeof L.maplibreGL !== "function") {
+      elements.mapUnavailable.hidden = false;
+      return;
+    }
+
+    if (typeof window.maplibregl.supported === "function" && !window.maplibregl.supported()) {
+      elements.mapUnavailable.hidden = false;
+      return;
+    }
+
+    try {
+      const baseLayer = L.maplibreGL({
+        style: OPENFREEMAP_STYLE,
+        attributionControl: {
+          customAttribution:
+            '<a href="https://openfreemap.org/">OpenFreeMap</a> &middot; &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &middot; Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        },
+      }).addTo(map);
+      const vectorMap = baseLayer.getMaplibreMap();
+      const loadTimeout = window.setTimeout(() => {
+        elements.mapUnavailable.hidden = false;
+      }, MAP_LOAD_TIMEOUT_MS);
+
+      vectorMap.once("load", () => {
+        window.clearTimeout(loadTimeout);
+        elements.mapUnavailable.hidden = true;
+      });
+      vectorMap.on("error", (event) => {
+        console.warn("The OpenFreeMap basemap reported an error.", event && event.error ? event.error : event);
+      });
+    } catch (error) {
+      elements.mapUnavailable.hidden = false;
+      console.warn("Could not initialize the OpenFreeMap basemap.", error);
+    }
   }
 
   function renderMarkers(playgrounds) {

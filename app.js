@@ -46,6 +46,14 @@
     photoInput: document.querySelector("#photo-upload-input"),
     photoManager: document.querySelector("#photo-manager"),
     photoStatus: document.querySelector("#photo-upload-status"),
+    photoViewerDialog: document.querySelector("#photo-viewer-dialog"),
+    photoViewerTitle: document.querySelector("#photo-viewer-title"),
+    photoViewerCount: document.querySelector("#photo-viewer-count"),
+    photoViewerImage: document.querySelector("#photo-viewer-image"),
+    photoViewerError: document.querySelector("#photo-viewer-error"),
+    photoViewerCaption: document.querySelector("#photo-viewer-caption"),
+    photoViewerPrevious: document.querySelector("#photo-viewer-previous"),
+    photoViewerNext: document.querySelector("#photo-viewer-next"),
     editStatus: document.querySelector("#edit-dialog-status"),
     savePlayground: document.querySelector("#save-playground-button"),
     reviewDialog: document.querySelector("#review-dialog"),
@@ -68,6 +76,10 @@
   let map = null;
   let markerLayer = null;
   let editorPhotos = [];
+  let activeDetailPhotoIndex = 0;
+  let photoViewerPhotos = [];
+  let photoViewerIndex = 0;
+  let photoViewerOpener = null;
   let photoUploadsPending = false;
   let profileSavePending = false;
   let reviewSavePending = false;
@@ -926,6 +938,7 @@
   }
 
   function renderDetail(pg) {
+    activeDetailPhotoIndex = 0;
     const photo = pg.photos[0];
     const mapsUrl = pg.googleMapsUrl || generatedMapsUrl(pg);
     const score = completionScore(pg);
@@ -942,6 +955,7 @@
             ? `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.alt)}" referrerpolicy="no-referrer" />`
             : `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`
         }
+        ${photo ? `<button class="detail-photo-expand" type="button" data-open-detail-photo aria-label="View photo 1 of ${pg.photos.length} larger"><span>View larger</span></button>` : ""}
         ${pg.photos.length ? `<span class="photo-count">${pluralize(pg.photos.length, "photo")}</span>` : ""}
       </div>
       ${
@@ -1026,9 +1040,13 @@
       heroImage.addEventListener("load", () => {
         heroImage.hidden = false;
         heroImage.parentElement.querySelector(".detail-hero-placeholder")?.remove();
+        const expandButton = elements.detailContent.querySelector("[data-open-detail-photo]");
+        if (expandButton) expandButton.disabled = false;
       });
       heroImage.addEventListener("error", () => {
         heroImage.hidden = true;
+        const expandButton = elements.detailContent.querySelector("[data-open-detail-photo]");
+        if (expandButton) expandButton.disabled = true;
         if (!heroImage.parentElement.querySelector(".detail-hero-placeholder")) {
           heroImage.parentElement.insertAdjacentHTML("afterbegin", `<div class="detail-hero-placeholder">${placeholderSvg()}</div>`);
         }
@@ -1048,8 +1066,14 @@
     const photo = pg.photos[index];
     const heroImage = elements.detailContent.querySelector(".detail-hero img");
     if (!photo || !heroImage) return;
+    activeDetailPhotoIndex = index;
     heroImage.parentElement.querySelector(".detail-hero-placeholder")?.remove();
     heroImage.hidden = false;
+    const expandButton = elements.detailContent.querySelector("[data-open-detail-photo]");
+    if (expandButton) {
+      expandButton.disabled = false;
+      expandButton.setAttribute("aria-label", `View photo ${index + 1} of ${pg.photos.length} larger`);
+    }
     heroImage.alt = photo.alt;
     heroImage.removeAttribute("src");
     heroImage.src = photo.url;
@@ -1244,7 +1268,10 @@
       .map(
         (photo, index) => `
           <article class="photo-editor-card">
-            <img src="${escapeHtml(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <button class="photo-editor-preview" type="button" data-view-editor-photo="${escapeHtml(photo.id)}" aria-label="View photo ${index + 1} larger">
+              <img src="${escapeHtml(photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <span>View larger</span>
+            </button>
             <div class="photo-editor-copy">
               <div class="photo-editor-heading">
                 <strong>${index === 0 ? "Cover photo" : `Photo ${index + 1}`}</strong>
@@ -1741,6 +1768,37 @@
     if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
   }
 
+  function renderPhotoViewer() {
+    const photo = photoViewerPhotos[photoViewerIndex];
+    if (!photo) return;
+    elements.photoViewerCount.textContent = `Photo ${photoViewerIndex + 1} of ${photoViewerPhotos.length}`;
+    elements.photoViewerCaption.textContent = photo.alt || "No image description added.";
+    elements.photoViewerImage.alt = photo.alt || `Playground photo ${photoViewerIndex + 1}`;
+    elements.photoViewerImage.hidden = false;
+    elements.photoViewerError.hidden = true;
+    elements.photoViewerImage.src = photo.url;
+    const hasMultiple = photoViewerPhotos.length > 1;
+    elements.photoViewerPrevious.hidden = !hasMultiple;
+    elements.photoViewerNext.hidden = !hasMultiple;
+  }
+
+  function openPhotoViewer(photos, index, title, opener) {
+    if (!photos[index] || !elements.photoViewerDialog) return;
+    photoViewerPhotos = photos;
+    photoViewerIndex = index;
+    photoViewerOpener = opener;
+    elements.photoViewerTitle.textContent = title;
+    renderPhotoViewer();
+    openDialog(elements.photoViewerDialog);
+    elements.photoViewerDialog.querySelector("[data-close-dialog]").focus();
+  }
+
+  function changePhotoViewer(direction) {
+    if (photoViewerPhotos.length < 2) return;
+    photoViewerIndex = (photoViewerIndex + direction + photoViewerPhotos.length) % photoViewerPhotos.length;
+    renderPhotoViewer();
+  }
+
   function requestDialogClose(dialog) {
     if (!dialog) return false;
     if (dialog === elements.editDialog) {
@@ -1911,6 +1969,11 @@
       if (!selectedId) return;
       const pg = currentPlayground(selectedId);
       if (!pg) return;
+      const expandButton = event.target.closest("[data-open-detail-photo]");
+      if (expandButton) {
+        openPhotoViewer(pg.photos, activeDetailPhotoIndex, pg.name, expandButton);
+        return;
+      }
       const photoButton = event.target.closest("[data-detail-photo]");
       if (photoButton) {
         showDetailPhoto(pg, Number(photoButton.dataset.detailPhoto));
@@ -1963,6 +2026,12 @@
       });
 
       elements.photoManager.addEventListener("click", (event) => {
+        const previewButton = event.target.closest("[data-view-editor-photo]");
+        if (previewButton) {
+          const index = editorPhotos.findIndex((item) => item.id === previewButton.dataset.viewEditorPhoto);
+          openPhotoViewer(editorPhotos, index, elements.editTitle.textContent, previewButton);
+          return;
+        }
         const button = event.target.closest("[data-remove-photo]");
         if (!button) return;
         const index = editorPhotos.findIndex((item) => item.id === button.dataset.removePhoto);
@@ -2056,6 +2125,23 @@
       button.addEventListener("click", () => requestDialogClose(button.closest("dialog")));
     });
 
+    elements.photoViewerImage.addEventListener("load", () => {
+      elements.photoViewerImage.hidden = false;
+      elements.photoViewerError.hidden = true;
+    });
+    elements.photoViewerImage.addEventListener("error", () => {
+      elements.photoViewerImage.hidden = true;
+      elements.photoViewerError.hidden = false;
+    });
+    elements.photoViewerPrevious.addEventListener("click", () => changePhotoViewer(-1));
+    elements.photoViewerNext.addEventListener("click", () => changePhotoViewer(1));
+    elements.photoViewerDialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        changePhotoViewer(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+
     document.querySelectorAll("dialog").forEach((dialog) => {
       dialog.addEventListener("cancel", (event) => {
         if (dialog === elements.editDialog && (profileSavePending || editorIsDirty())) {
@@ -2065,6 +2151,11 @@
         if (dialog === elements.reviewDialog && reviewSavePending) event.preventDefault();
       });
       dialog.addEventListener("close", () => {
+        if (dialog === elements.photoViewerDialog) {
+          if (photoViewerOpener?.isConnected) photoViewerOpener.focus({ preventScroll: true });
+          photoViewerOpener = null;
+          photoViewerPhotos = [];
+        }
         if (dialog === elements.editDialog) {
           editorSession += 1;
           setPhotoProcessing(false);

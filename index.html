@@ -23,7 +23,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20260921-1" />
+    <link rel="stylesheet" href="styles.css?v=20260921-2" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -482,6 +482,33 @@
       </div>
     </dialog>
 
+    <dialog id="photo-viewer-dialog" class="app-dialog photo-viewer-dialog" aria-labelledby="photo-viewer-title" aria-describedby="photo-viewer-caption">
+      <div class="photo-viewer-shell">
+        <div class="photo-viewer-header">
+          <div>
+            <h2 id="photo-viewer-title">Playground photo</h2>
+            <p id="photo-viewer-count" aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <button class="icon-button photo-viewer-close" type="button" data-close-dialog aria-label="Close photo viewer">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="photo-viewer-stage">
+          <button class="photo-viewer-nav" id="photo-viewer-previous" type="button" aria-label="Previous photo" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+          </button>
+          <div class="photo-viewer-frame">
+            <img id="photo-viewer-image" alt="" referrerpolicy="no-referrer" />
+            <p id="photo-viewer-error" hidden>This photo could not be loaded.</p>
+          </div>
+          <button class="photo-viewer-nav" id="photo-viewer-next" type="button" aria-label="Next photo" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+        <p class="photo-viewer-caption" id="photo-viewer-caption"></p>
+      </div>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script
@@ -500,6 +527,6 @@
       crossorigin="anonymous"
     ></script>
     <script src="data/playgrounds.js?v=20260918-2"></script>
-    <script src="app.js?v=20260921-1"></script>
+    <script src="app.js?v=20260921-2"></script>
   </body>
 </html>

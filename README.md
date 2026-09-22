@@ -11,7 +11,7 @@ A private-first field guide for comparing playgrounds around Davis, California. 
 - Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
 - Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
 - Add and edit playgrounds directly in the app
-- Upload owned/licensed JPEG, PNG, WebP, HEIC, or HEIF photos, choose a cover image, and open each location in Google Maps for directions and Google-hosted photos
+- Upload owned/licensed JPEG, PNG, WebP, HEIC, or HEIF photos, choose a cover image, and view saved photos larger without cropping; each location also links to Google Maps for directions and Google-hosted photos
 - Browser-local persistence plus JSON export/import, including compressed uploaded photos
 - Responsive map/list/detail UI with no build step
 

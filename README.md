@@ -6,7 +6,7 @@ A private-first field guide for comparing playgrounds around Davis, California. 
 
 ## What works now
 
-- 42 locally reviewed playground destinations and 43 map pins
+- 43 locally reviewed playground destinations and 43 map pins, including separate Walnut Park North and South profiles
 - Search and filters for age bands, swings, shade, fencing, restrooms, accessibility observations, profile status, and favorites
 - Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
 - Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
@@ -40,6 +40,8 @@ The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes 
 HEIC/HEIF files are decoded natively when the browser supports them. Otherwise, the app loads a version-pinned [heic-to](https://github.com/hoppergee/heic-to) converter ([LGPL-3.0](https://github.com/hoppergee/heic-to/blob/main/LICENSE)) when needed and converts the photo to JPEG locally; the original is not sent to the converter's CDN. This fallback may require internet access if the converter is not cached. The pinned converter bundles libheif 1.22.2, which predates [later upstream security fixes](https://github.com/strukturag/libheif/releases), so use it only with photos you trust and review/update it before enabling public photo submissions.
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
+
+Walnut Park now has separate North and South profiles. Any photos, equipment observations, favorites, and visit notes previously saved on the combined Walnut Park profile remain with North, which was the original profile's main pin. Review those entries and add any South-specific observations to the new South profile.
 
 The map uses [Leaflet](https://leafletjs.com/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) to display an [OpenFreeMap](https://openfreemap.org/) vector basemap built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data. The app links to Google Maps but does not scrape or rehost Google user photos. In-app photos should be owned, commissioned, or individually licensed with the required attribution.
 

@@ -19,6 +19,16 @@ if ($duplicates.Count -gt 0) {
   throw "Duplicate playground IDs: $names"
 }
 
+if ($ids -notcontains 'walnut-park-playgrounds' -or $ids -notcontains 'walnut-park-south-playground') {
+  throw "Walnut Park North and South must each have a top-level playground profile"
+}
+if (-not $content.Contains('name: "Walnut Park North Playground"') -or -not $content.Contains('name: "Walnut Park South Playground"')) {
+  throw "Walnut Park profile names are missing"
+}
+if ($content.Contains('id: "walnut-north"') -or $content.Contains('id: "walnut-south"')) {
+  throw "Walnut Park still has child play-area pins instead of separate profiles"
+}
+
 $coordinateMatches = [regex]::Matches(
   $content,
   'coordinates:\s*\{\s*lat:\s*(-?\d+(?:\.\d+)?),\s*lng:\s*(-?\d+(?:\.\d+)?)\s*\}'

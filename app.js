@@ -249,9 +249,25 @@
   function normalizeStore(value) {
     const fresh = emptyStore();
     if (!value || typeof value !== "object") return fresh;
+    const overrides = isPlainObject(value.overrides) ? { ...value.overrides } : {};
+    const combinedWalnut = overrides["walnut-park-playgrounds"];
+    if (isPlainObject(combinedWalnut)) {
+      // Keep the old ID so existing photos, visit notes, favorites, and links stay with North.
+      const wasCombined = Array.isArray(combinedWalnut.playAreas) && combinedWalnut.playAreas.length > 0;
+      const north = { ...combinedWalnut, playAreas: [] };
+      if (wasCombined || north.name === "Walnut Park Playgrounds") north.name = "Walnut Park North Playground";
+      if (north.summary === "The City maps separate north and south play areas at Walnut Park.") {
+        north.summary = "The northern playground at Walnut Park, with its own profile for equipment, photos, and visit notes.";
+      }
+      if (north.address === "2700 Lillard Dr, Davis, CA") north.address = "2700 Lillard Dr, Davis, CA 95618";
+      if (isPlainObject(north.source) && north.source.label === "City facility directory, repair tracker + GIS park centroid") {
+        north.source = { ...north.source, label: "City facility directory, repair tracker + owner-verified pin" };
+      }
+      overrides["walnut-park-playgrounds"] = north;
+    }
     return {
       ...fresh,
-      overrides: isPlainObject(value.overrides) ? value.overrides : {},
+      overrides,
       added: Array.isArray(value.added) ? value.added : [],
       reviews: Array.isArray(value.reviews) ? value.reviews : [],
       favorites: Array.isArray(value.favorites) ? value.favorites.filter((id) => typeof id === "string") : [],

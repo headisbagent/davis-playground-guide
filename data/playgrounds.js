@@ -1,11 +1,11 @@
 window.PLAYGROUND_DATA = {
-  version: 2,
-  updatedAt: "2026-09-08",
+  version: 3,
+  updatedAt: "2026-09-21",
   source: {
     name: "City of Davis Facility Directory and PLAY AREA GIS",
     url: "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
     gisUrl: "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer",
-    note: "This starter catalog maps 42 locally reviewed playground destinations. One unnamed Saratoga Place playground is intentionally retained, and Walnut Park keeps separate north/south pins. The catalog can be refined as additional sites are field-verified.",
+    note: "This starter catalog maps 43 locally reviewed playground destinations. One unnamed Saratoga Place playground is intentionally retained, and Walnut Park has separate north and south profiles. The catalog can be refined as additional sites are field-verified.",
   },
   playgrounds: [
     {
@@ -358,18 +358,25 @@ window.PLAYGROUND_DATA = {
     },
     {
       id: "walnut-park-playgrounds",
-      name: "Walnut Park Playgrounds",
+      name: "Walnut Park North Playground",
       parkName: "Walnut Park",
-      address: "2700 Lillard Dr, Davis, CA",
+      address: "2700 Lillard Dr, Davis, CA 95618",
       coordinates: { lat: 38.54037441618957, lng: -121.720428265831 },
       coordinatePrecision: "owner_verified",
-      playAreas: [
-        { id: "walnut-north", label: "North playground", coordinates: { lat: 38.54037441618957, lng: -121.720428265831 } },
-        { id: "walnut-south", label: "South play area", coordinates: { lat: 38.537393, lng: -121.719682 } },
-      ],
-      summary: "The City maps separate north and south play areas at Walnut Park.",
+      summary: "The northern playground at Walnut Park, with its own profile for equipment, photos, and visit notes.",
       cityUrl: "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects",
-      source: { label: "City facility directory, repair tracker + GIS park centroid", url: "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects" },
+      source: { label: "City facility directory, repair tracker + owner-verified pin", url: "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects" },
+    },
+    {
+      id: "walnut-park-south-playground",
+      name: "Walnut Park South Playground",
+      parkName: "Walnut Park",
+      address: "2700 Lillard Dr, Davis, CA 95618",
+      coordinates: { lat: 38.537393, lng: -121.719682 },
+      coordinatePrecision: "approximate",
+      summary: "The southern playground at Walnut Park, with a separate profile from the northern playground. Pin position should be confirmed on a visit.",
+      cityUrl: "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects",
+      source: { label: "City facility directory + approximate play-area pin", url: "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects" },
     },
     {
       id: "west-manor-park-playground",

@@ -11,7 +11,7 @@ A private-first field guide for comparing playgrounds around Davis, California. 
 - Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
 - Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
 - Add and edit playgrounds directly in the app
-- Upload owned/licensed photos, choose a cover image, and open each location in Google Maps for directions and Google-hosted photos
+- Upload owned/licensed JPEG, PNG, WebP, HEIC, or HEIF photos, choose a cover image, and open each location in Google Maps for directions and Google-hosted photos
 - Browser-local persistence plus JSON export/import, including compressed uploaded photos
 - Responsive map/list/detail UI with no build step
 
@@ -36,6 +36,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-data.ps1
 ## Data and privacy
 
 The seed catalog lives in [`data/playgrounds.js`](data/playgrounds.js). Changes made through the UI are intentionally saved only to the current browser’s private IndexedDB storage; they do not modify the seed file or sync to another device. Existing data from older versions is migrated automatically from `localStorage`. Uploaded photos are resized and re-encoded in the browser, which strips embedded metadata and keeps backups manageable. A playground can hold up to eight photos, subject to the browser’s storage quota. Use **Manage data → Export a backup** regularly; uploaded photos are embedded in that JSON backup.
+
+HEIC/HEIF files are decoded natively when the browser supports them. Otherwise, the app loads a version-pinned [heic-to](https://github.com/hoppergee/heic-to) converter ([LGPL-3.0](https://github.com/hoppergee/heic-to/blob/main/LICENSE)) when needed and converts the photo to JPEG locally; the original is not sent to the converter's CDN. This fallback may require internet access if the converter is not cached. The pinned converter bundles libheif 1.22.2, which predates [later upstream security fixes](https://github.com/strukturag/libheif/releases), so use it only with photos you trust and review/update it before enabling public photo submissions.
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
 

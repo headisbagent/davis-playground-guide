@@ -16,6 +16,8 @@
   const MAX_PHOTO_DATA_URL_CHARS = 430_000;
   const MAX_EDITOR_PHOTO_CHARS = 3_300_000;
   const MAX_LEGACY_STORED_DATA_CHARS = 4_200_000;
+  const HEIC_CONVERTER_URL = "https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/iife/heic-to.js";
+  const HEIC_CONVERTER_INTEGRITY = "sha384-cVm8gaWQ5+URpoh6ACKXpm8TuyoHkfIDDBkxvDoUdIZ18w8nV5en0lVQvWMwO/6S";
   const DAVIS_BOUNDS = [
     [38.505, -121.805],
     [38.585, -121.675],
@@ -75,6 +77,7 @@
   let storageBackend = "memory";
   let indexedDbReadFailed = false;
   let storageWriteQueue = Promise.resolve();
+  let heicConverterPromise = null;
   const markers = new Map();
 
   function emptyStore() {
@@ -1283,6 +1286,111 @@
     });
   }
 
+  function isHeicFile(file) {
+    const mime = String(file.type || "").toLowerCase();
+    return /\.hei[cf]$/i.test(String(file.name || "")) || /^image\/(?:x-)?hei[cf](?:-sequence)?$/.test(mime);
+  }
+
+  function loadHeicConverter() {
+    if (typeof window.HeicTo === "function") return Promise.resolve(window.HeicTo);
+    if (!heicConverterPromise) {
+      heicConverterPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        let settled = false;
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          if (error) {
+            script.remove();
+            reject(error);
+          } else {
+            resolve(window.HeicTo);
+          }
+        };
+        const timeoutId = window.setTimeout(
+          () => finish(new Error("The HEIC converter took too long to load. Check your internet connection and try again.")),
+          30_000,
+        );
+        script.src = HEIC_CONVERTER_URL;
+        script.integrity = HEIC_CONVERTER_INTEGRITY;
+        script.crossOrigin = "anonymous";
+        script.referrerPolicy = "no-referrer";
+        script.async = true;
+        script.onload = () => {
+          if (typeof window.HeicTo !== "function") {
+            finish(new Error("The HEIC converter did not initialize. Try refreshing the page."));
+            return;
+          }
+          finish();
+        };
+        script.onerror = () => finish(new Error("The HEIC converter could not load. Check your internet connection and try again."));
+        document.head.appendChild(script);
+      }).catch((error) => {
+        heicConverterPromise = null;
+        throw error;
+      });
+    }
+    return heicConverterPromise;
+  }
+
+  function withHeicConversionTimeout(promise) {
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => {
+        const error = new Error("HEIC conversion took too long. Try exporting a JPEG from your phone.");
+        error.name = "HeicConversionTimeoutError";
+        reject(error);
+      }, 90_000);
+    });
+    return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
+  }
+
+  async function loadPhotoImage(file) {
+    let objectUrl = URL.createObjectURL(file);
+    try {
+      try {
+        const image = await loadImageElement(objectUrl);
+        return { image, objectUrl };
+      } catch (error) {
+        if (!isHeicFile(file)) throw error;
+      }
+
+      const converter = await loadHeicConverter();
+      let converted;
+      try {
+        converted = await withHeicConversionTimeout((async () => {
+          if (!(await converter.isHeic(file))) {
+            throw new Error("This file is not a readable HEIC or HEIF photo.");
+          }
+          return converter({ blob: file, type: "image/jpeg", quality: 0.9 });
+        })());
+      } catch (error) {
+        if (error.message === "This file is not a readable HEIC or HEIF photo." || error.name === "HeicConversionTimeoutError") {
+          throw error;
+        }
+        console.warn("The HEIC converter could not decode this photo.", error);
+        throw new Error("This HEIC/HEIF photo could not be converted. Try exporting it as JPEG from your phone.");
+      }
+
+      const jpeg = Array.isArray(converted) ? converted[0] : converted;
+      if (!(jpeg instanceof Blob) || !jpeg.size) {
+        throw new Error("This HEIC/HEIF photo did not produce a readable JPEG.");
+      }
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(jpeg);
+      try {
+        const image = await loadImageElement(objectUrl);
+        return { image, objectUrl };
+      } catch (error) {
+        throw new Error("The converted HEIC/HEIF photo could not be read. Try exporting it as JPEG from your phone.");
+      }
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      throw error;
+    }
+  }
+
   function canvasToBlob(canvas, type, quality) {
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The image could not be prepared."))), type, quality);
@@ -1299,16 +1407,15 @@
   }
 
   async function photoFromFile(file) {
-    if (!file || (file.type && !file.type.startsWith("image/")) || file.type === "image/svg+xml") {
-      throw new Error("Choose a JPEG, PNG, WebP, or another browser-supported photo format.");
+    if (!file || (file.type && !file.type.startsWith("image/") && !isHeicFile(file)) || file.type === "image/svg+xml") {
+      throw new Error("Choose a JPEG, PNG, WebP, HEIC, HEIF, or another browser-supported photo format.");
     }
     if (file.size > MAX_SOURCE_PHOTO_BYTES) {
       throw new Error("The original file is over 15 MB.");
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    const { image, objectUrl } = await loadPhotoImage(file);
     try {
-      const image = await loadImageElement(objectUrl);
       if (!image.naturalWidth || !image.naturalHeight) throw new Error("The image has no readable dimensions.");
 
       const sourceMax = Math.max(image.naturalWidth, image.naturalHeight);
@@ -1377,7 +1484,8 @@
       for (let index = 0; index < selectedFiles.length; index += 1) {
         if (session !== editorSession) return;
         const file = selectedFiles[index];
-        setPhotoStatus(`Preparing photo ${index + 1} of ${selectedFiles.length}…`);
+        const typeLabel = isHeicFile(file) ? "HEIC/HEIF photo" : "photo";
+        setPhotoStatus(`Preparing ${typeLabel} ${index + 1} of ${selectedFiles.length}…`);
         try {
           const photo = await photoFromFile(file);
           if (session !== editorSession) return;

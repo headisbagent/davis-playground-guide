@@ -7,6 +7,12 @@
   const STORAGE_OBJECT_STORE = "app-state";
   const STORAGE_RECORD_KEY = "notebook";
   const DATA_VERSION = 1;
+  const REMOVAL_REASONS = {
+    closed: "No longer exists / permanently closed",
+    duplicate: "Duplicate location",
+    incorrect: "Incorrect location",
+    other: "Other",
+  };
   const DAVIS_CENTER = [38.5449, -121.7405];
   const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
   const MAP_LOAD_TIMEOUT_MS = 12_000;
@@ -39,6 +45,15 @@
     detailContent: document.querySelector("#detail-content"),
     detailClose: document.querySelector("#detail-close-button"),
     addPlayground: document.querySelector("#add-playground-button"),
+    manageAddPlayground: document.querySelector("#manage-add-playground-button"),
+    removedLocationList: document.querySelector("#removed-location-list"),
+    removedLocationCount: document.querySelector("#removed-location-count"),
+    locationManagerStatus: document.querySelector("#location-manager-status"),
+    removeLocationDialog: document.querySelector("#remove-location-dialog"),
+    removeLocationForm: document.querySelector("#remove-location-form"),
+    removeLocationTitle: document.querySelector("#remove-location-title"),
+    removeLocationStatus: document.querySelector("#remove-location-status"),
+    removeLocationSubmit: document.querySelector("#remove-location-submit"),
     editDialog: document.querySelector("#edit-dialog"),
     editTitle: document.querySelector("#edit-dialog-title"),
     editEyebrow: document.querySelector("#edit-dialog-eyebrow"),
@@ -83,6 +98,7 @@
   let photoUploadsPending = false;
   let profileSavePending = false;
   let reviewSavePending = false;
+  let locationSavePending = false;
   let editorSession = 0;
   let editorBaseline = null;
   let lastSaveError = "";
@@ -406,6 +422,9 @@
       privateNotes: "",
       observedAt: "",
       catalogStatus: "active",
+      removalReason: "",
+      removalNotes: "",
+      removedAt: "",
       isCustom: false,
     };
   }
@@ -447,10 +466,14 @@
     pg.equipment.features = stringArray(pg.equipment.features);
     pg.site.ageBands = stringArray(pg.site.ageBands);
     pg.site.surfaces = stringArray(pg.site.surfaces);
+    pg.catalogStatus = pg.catalogStatus === "hidden" ? "hidden" : "active";
+    pg.removalReason = Object.hasOwn(REMOVAL_REASONS, pg.removalReason) ? pg.removalReason : "";
+    pg.removalNotes = String(pg.removalNotes || "").slice(0, 500);
+    pg.removedAt = String(pg.removedAt || "");
     return pg;
   }
 
-  function getPlaygrounds() {
+  function getAllPlaygrounds() {
     const starter = seedPlaygrounds.map((pg) => {
       const base = normalizePlayground(pg);
       const override = store.overrides[base.id];
@@ -460,7 +483,11 @@
     const custom = store.added
       .map(normalizePlayground)
       .filter((pg) => pg.id && !starterIds.has(pg.id));
-    return [...starter, ...custom].filter((pg) => pg.catalogStatus !== "hidden");
+    return [...starter, ...custom];
+  }
+
+  function getPlaygrounds() {
+    return getAllPlaygrounds().filter((pg) => pg.catalogStatus !== "hidden");
   }
 
   function stringArray(value) {
@@ -1011,6 +1038,9 @@
             Edit profile
           </button>
         </div>
+        <div class="detail-location-tools">
+          <button class="text-button danger-text" type="button" data-detail-action="remove">Remove location</button>
+        </div>
         <div class="profile-banner ${started ? "is-started" : ""}">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
           <span><strong>${started ? `${score}% profile complete` : "This place needs a field visit"}</strong><br />${pg.playAreas.length > 1 ? `${pg.playAreas.length} play areas mapped · ` : ""}${escapeHtml(observedCopy)}</span>
@@ -1116,6 +1146,7 @@
   function renderAll() {
     renderStats();
     renderDirectoryAndMap();
+    renderRemovedLocations();
     if (selectedId) {
       const pg = currentPlayground(selectedId);
       if (pg) renderDetail(pg);
@@ -1582,8 +1613,8 @@
     setValue(form, "name", data.name);
     setValue(form, "parkName", data.parkName);
     setValue(form, "address", data.address);
-    setValue(form, "lat", data.coordinates.lat);
-    setValue(form, "lng", data.coordinates.lng);
+    setValue(form, "lat", pg ? data.coordinates.lat : "");
+    setValue(form, "lng", pg ? data.coordinates.lng : "");
     setValue(form, "summary", data.summary);
     setValue(form, "cityUrl", data.cityUrl);
     setValue(form, "googleMapsUrl", data.googleMapsUrl);
@@ -1720,7 +1751,7 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 50);
-    const existing = new Set(getPlaygrounds().map((pg) => pg.id));
+    const existing = new Set(getAllPlaygrounds().map((pg) => pg.id));
     let candidate = `custom-${slug || "playground"}`;
     let counter = 2;
     while (existing.has(candidate)) {
@@ -1745,6 +1776,75 @@
       return false;
     }
     return true;
+  }
+
+  function setLocationFeedback(element, message, isError = false) {
+    element.textContent = message;
+    element.hidden = !message;
+    element.classList.toggle("is-error", isError);
+  }
+
+  function setLocationSaving(pending) {
+    locationSavePending = pending;
+    elements.removeLocationSubmit.disabled = pending;
+    elements.removeLocationSubmit.textContent = pending ? "Saving…" : "Remove from map";
+    elements.manageAddPlayground.disabled = pending;
+    [elements.importButton, elements.importInput, elements.resetButton, elements.exportButton].forEach((control) => {
+      control.disabled = pending;
+    });
+    elements.removedLocationList.querySelectorAll("button").forEach((button) => {
+      button.disabled = pending;
+    });
+  }
+
+  function renderRemovedLocations() {
+    const removed = getAllPlaygrounds()
+      .filter((pg) => pg.catalogStatus === "hidden")
+      .sort((a, b) => a.name.localeCompare(b.name));
+    elements.removedLocationCount.textContent = String(removed.length);
+    elements.removedLocationList.innerHTML = removed.length
+      ? removed.map((pg) => `
+          <article class="removed-location">
+            <div>
+              <strong>${escapeHtml(pg.name)}</strong>
+              <small>${escapeHtml(REMOVAL_REASONS[pg.removalReason] || "Removed from catalog")}${pg.removedAt ? ` · ${escapeHtml(formatDate(pg.removedAt))}` : ""}</small>
+              ${pg.removalNotes ? `<p>${escapeHtml(pg.removalNotes)}</p>` : ""}
+            </div>
+            <button class="button button-secondary" type="button" data-restore-location="${escapeHtml(pg.id)}" aria-label="Restore ${escapeHtml(pg.name)}" ${locationSavePending ? "disabled" : ""}>Restore</button>
+          </article>`).join("")
+      : '<p class="removed-location-empty">No removed locations.</p>';
+  }
+
+  function openLocationRemoval(pg) {
+    if (locationSavePending) return;
+    elements.removeLocationForm.reset();
+    setValue(elements.removeLocationForm, "playgroundId", pg.id);
+    elements.removeLocationTitle.textContent = `Remove ${pg.name}?`;
+    setLocationFeedback(elements.removeLocationStatus, "");
+    openDialog(elements.removeLocationDialog);
+  }
+
+  async function restoreLocation(id) {
+    if (locationSavePending) return;
+    const pg = getAllPlaygrounds().find((item) => item.id === id && item.catalogStatus === "hidden");
+    if (!pg) return;
+    setLocationSaving(true);
+    setLocationFeedback(elements.locationManagerStatus, `Restoring ${pg.name}…`);
+    try {
+      const restored = { ...pg, catalogStatus: "active", removalReason: "", removalNotes: "", removedAt: "" };
+      if (!(await persistPlayground(restored))) {
+        setLocationFeedback(elements.locationManagerStatus, lastSaveError || "The location couldn't be restored. Try again.", true);
+        return;
+      }
+      renderAll();
+      setLocationFeedback(elements.locationManagerStatus, `${pg.name} restored to the map and directory.`);
+      document.querySelector("#location-manager-title").focus({ preventScroll: true });
+    } catch (error) {
+      console.error("Could not restore the location.", error);
+      setLocationFeedback(elements.locationManagerStatus, "The location couldn't be restored. Try again.", true);
+    } finally {
+      setLocationSaving(false);
+    }
   }
 
   function openReview(pg) {
@@ -1828,6 +1928,7 @@
       }
     }
     if (dialog === elements.reviewDialog && reviewSavePending) return false;
+    if (locationSavePending && (dialog === elements.removeLocationDialog || dialog.id === "data-dialog")) return false;
     closeDialog(dialog);
     return true;
   }
@@ -1865,6 +1966,7 @@
   }
 
   function exportBackup() {
+    if (locationSavePending) return;
     const snapshot = {
       app: "Davis Playground Guide",
       version: DATA_VERSION,
@@ -1885,6 +1987,8 @@
   }
 
   async function importBackup(file) {
+    if (locationSavePending) return;
+    setLocationSaving(true);
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
@@ -1907,6 +2011,7 @@
       console.error("Could not import backup.", error);
       showToast("That file is not a valid playground backup.");
     } finally {
+      setLocationSaving(false);
       elements.importInput.value = "";
     }
   }
@@ -1936,18 +2041,22 @@
   }
 
   async function resetData() {
+    if (locationSavePending) return;
     const hasChanges = Object.keys(store.overrides).length || store.added.length || store.reviews.length || store.favorites.length;
     if (!hasChanges) {
       showToast("There are no local changes to reset.");
       return;
     }
     if (!window.confirm("Remove all local profiles, favorites, and visit notes? Export a backup first if you may want them later.")) return;
+    setLocationSaving(true);
     try {
       await clearStoredStore();
     } catch (error) {
       console.error("Could not reset saved playground data.", error);
       showToast("This browser couldn't clear its saved data. Try again after closing other tabs with this site open.");
       return;
+    } finally {
+      setLocationSaving(false);
     }
     store = emptyStore();
     closeDetail();
@@ -1975,6 +2084,47 @@
     elements.fitMap.addEventListener("click", fitVisibleMarkers);
     elements.detailClose.addEventListener("click", () => closeDetail());
     elements.addPlayground.addEventListener("click", () => openEditor());
+    elements.manageAddPlayground.addEventListener("click", () => {
+      if (locationSavePending) return;
+      closeDialog(document.querySelector("#data-dialog"));
+      openEditor();
+    });
+    elements.removedLocationList.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-restore-location]");
+      if (button) restoreLocation(button.dataset.restoreLocation);
+    });
+    elements.removeLocationForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (locationSavePending || !elements.removeLocationForm.reportValidity()) return;
+      const data = new FormData(elements.removeLocationForm);
+      const pg = currentPlayground(String(data.get("playgroundId") || ""));
+      const reason = String(data.get("removalReason") || "");
+      if (!pg || !Object.hasOwn(REMOVAL_REASONS, reason)) return;
+      setLocationSaving(true);
+      setLocationFeedback(elements.removeLocationStatus, "Saving removal…");
+      try {
+        const removed = {
+          ...pg,
+          catalogStatus: "hidden",
+          removalReason: reason,
+          removalNotes: String(data.get("removalNotes") || "").trim().slice(0, 500),
+          removedAt: new Date().toISOString(),
+        };
+        if (!(await persistPlayground(removed))) {
+          setLocationFeedback(elements.removeLocationStatus, lastSaveError || "The location couldn't be removed. Try again.", true);
+          return;
+        }
+        closeDialog(elements.removeLocationDialog);
+        renderAll();
+        elements.search.focus({ preventScroll: true });
+        showToast(`${pg.name} removed. Restore it in Manage data.`);
+      } catch (error) {
+        console.error("Could not remove the location.", error);
+        setLocationFeedback(elements.removeLocationStatus, "The location couldn't be removed. Try again.", true);
+      } finally {
+        setLocationSaving(false);
+      }
+    });
 
     elements.list.addEventListener("click", (event) => {
       const card = event.target.closest("[data-playground-id]");
@@ -2010,6 +2160,7 @@
         showToast(index >= 0 ? "Removed from favorites." : "Added to favorites.");
       }
       if (action.dataset.detailAction === "edit") openEditor(pg);
+      if (action.dataset.detailAction === "remove") openLocationRemoval(pg);
       if (action.dataset.detailAction === "review") openReview(pg);
     });
 
@@ -2165,6 +2316,7 @@
           requestDialogClose(dialog);
         }
         if (dialog === elements.reviewDialog && reviewSavePending) event.preventDefault();
+        if (locationSavePending && (dialog === elements.removeLocationDialog || dialog.id === "data-dialog")) event.preventDefault();
       });
       dialog.addEventListener("close", () => {
         if (dialog === elements.photoViewerDialog) {
@@ -2181,6 +2333,7 @@
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
       });
       dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
         const rect = dialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
         if (outside) requestDialogClose(dialog);

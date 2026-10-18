@@ -23,6 +23,7 @@ The static MVP keeps data in the browser. When the guide moves to a shared backe
 | `private_notes` | Owner, play-area FK, body, timestamps; always excluded from public APIs |
 | `favorites` | User and play-area pair |
 | `profile_revisions` | Snapshot/diff, editor, timestamp, and reason |
+| `location_submissions` | Proposed addition, edit, removal, or restoration; target play-area FK (optional for additions), proposed fields, reason, evidence, submitter, status, moderator, and decision timestamp |
 | `reports` | Reported entity, reason, status, and moderator action |
 | `audit_log` | Actor, action, entity, and timestamp |
 
@@ -60,5 +61,9 @@ Use `yes | partial | no | unknown` for step-free route, accessible surfacing, ra
 - Moderator: approve, reject, or hide submissions.
 - Public: read only approved content attached to public play areas.
 - Members: edit or delete their own pending submissions.
+
+Location additions, profile edits, removals, and restorations should all use the same approval flow. A contributor submits a proposal in `pending` status; a moderator approves or rejects it with an audit entry. Pending edits and removals do not change the published location. Approval of an addition creates a published play area; approval of a removal archives it and preserves its profiles, photos, and reviews. Only approved restorations return archived places to the public map. Enforce these transitions and roles on the server, including for direct API calls.
+
+The current browser-only app has a single owner and applies changes immediately. Its `catalogStatus: active | hidden`, removal reason, notes, and timestamp support reversible local removal and backup restoration; they do not implement public moderation or access control.
 
 Use row-level policies rather than UI-only checks. Strip photo EXIF metadata, require upload-rights confirmation, retain attribution, and provide reporting and takedown workflows before accepting public photos.

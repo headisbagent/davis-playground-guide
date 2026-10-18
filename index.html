@@ -23,7 +23,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20260921-2" />
+    <link rel="stylesheet" href="styles.css?v=20261018-1" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -45,11 +45,11 @@
 
       <nav class="header-actions" aria-label="Primary navigation">
         <button class="text-button" type="button" data-open-dialog="about-dialog">About</button>
-        <button class="button button-secondary" type="button" data-open-dialog="data-dialog">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+        <button class="button button-secondary" type="button" data-open-dialog="data-dialog" aria-label="Manage locations and data" title="Manage locations and data">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h10m4 0h2M11 3v6M6 9v6m8 0v6" /></svg>
           Manage data
         </button>
-        <button class="button button-primary" id="add-playground-button" type="button">
+        <button class="button button-primary" id="add-playground-button" type="button" aria-label="Add playground">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
           Add playground
         </button>
@@ -60,7 +60,7 @@
       <section class="intro" aria-labelledby="intro-title">
         <div class="intro-copy">
           <p class="eyebrow">A field guide for curious families</p>
-          <h1 id="intro-title">Every playground has<br /><em>its own kind of magic.</em></h1>
+          <h1 id="intro-title">Every playground has <br /><em>its own kind of magic.</em></h1>
           <p class="intro-lede">
             Compare equipment, shade, age fit, and accessibility observations across Davis—then keep notes from every adventure.
           </p>
@@ -186,6 +186,7 @@
               <label class="wide">City or source page URL <input name="cityUrl" type="url" placeholder="https://…" /></label>
               <label class="wide">Google Maps URL <input name="googleMapsUrl" type="url" placeholder="https://maps.google.com/…" /></label>
             </div>
+            <p class="field-help new-location-help">For a new location, enter its name and map coordinates (available from Google Maps); the other observations can be filled in later.</p>
           </fieldset>
 
           <fieldset>
@@ -435,6 +436,17 @@
         </button>
       </div>
       <div class="dialog-body data-actions">
+        <section class="location-manager" aria-labelledby="location-manager-title">
+          <div class="location-manager-heading">
+            <h3 id="location-manager-title" tabindex="-1">Manage locations</h3>
+            <button class="button button-secondary" id="manage-add-playground-button" type="button">Add playground</button>
+          </div>
+          <p class="field-help">Add a missing playground, or open a profile and choose “Remove location” for a closed, duplicate, or incorrect place. Changes apply to this browser.</p>
+          <h4>Removed locations <span id="removed-location-count">0</span></h4>
+          <p class="field-help">Saved photos and notes are kept. Restore a location to put it back on the map.</p>
+          <div id="removed-location-list" class="removed-location-list"></div>
+          <p id="location-manager-status" class="location-status" role="status" aria-live="polite" hidden></p>
+        </section>
         <div class="data-status">
           <span class="data-status-icon" aria-hidden="true">✓</span>
           <div>
@@ -459,6 +471,45 @@
           <span aria-hidden="true">→</span>
         </button>
       </div>
+    </dialog>
+
+    <dialog id="remove-location-dialog" class="app-dialog compact-dialog remove-location-dialog" aria-labelledby="remove-location-title" aria-describedby="remove-location-description">
+      <form id="remove-location-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Manage locations</p>
+            <h2 id="remove-location-title">Remove location</h2>
+          </div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Cancel removal">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <input name="playgroundId" type="hidden" />
+          <p id="remove-location-description">This removes the location from this browser’s map and directory. Its photos, profiles, favorites, and visit notes are kept. You can restore it in Manage data.</p>
+          <div class="form-grid">
+            <label>Reason
+              <select name="removalReason" required>
+                <option value="">Choose a reason</option>
+                <option value="closed">No longer exists / permanently closed</option>
+                <option value="duplicate">Duplicate location</option>
+                <option value="incorrect">Incorrect location</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Details (optional)
+              <textarea name="removalNotes" rows="3" maxlength="500" placeholder="What changed, or which location is the duplicate?"></textarea>
+            </label>
+          </div>
+          <p id="remove-location-status" class="location-status" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="dialog-footer">
+          <div>
+            <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
+            <button class="button button-danger" id="remove-location-submit" type="submit">Remove from map</button>
+          </div>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="about-dialog" class="app-dialog compact-dialog">
@@ -527,6 +578,6 @@
       crossorigin="anonymous"
     ></script>
     <script src="data/playgrounds.js?v=20260921-3"></script>
-    <script src="app.js?v=20260921-3"></script>
+    <script src="app.js?v=20261018-1"></script>
   </body>
 </html>

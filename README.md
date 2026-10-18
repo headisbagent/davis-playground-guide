@@ -10,7 +10,7 @@ A private-first field guide for comparing playgrounds around Davis, California. 
 - Search and filters for age bands, swings, shade, fencing, restrooms, accessibility observations, profile status, and favorites
 - Structured profiles for structures, slides, climbers, platform density, height, swing types, challenge level, surfaces, shade, fencing, amenities, and accessibility observations
 - Private visit journal with an overall rating, optional sub-ratings, crowding, child age context, and comments
-- Add and edit playgrounds directly in the app
+- Add and edit playgrounds directly in the app; remove closed, duplicate, or incorrect locations from the map and restore them in Manage data
 - Upload owned/licensed JPEG, PNG, WebP, HEIC, or HEIF photos, choose a cover image, and view saved photos larger without cropping; each location also links to Google Maps for directions and Google-hosted photos
 - Browser-local persistence plus JSON export/import, including compressed uploaded photos
 - Responsive map/list/detail UI with no build step
@@ -41,6 +41,8 @@ HEIC/HEIF files are decoded natively when the browser supports them. Otherwise, 
 
 Blank values mean “not checked.” A recorded `0` means the feature was checked and none were present. Accessibility fields are observations only and are not claims of ADA compliance.
 
+Use **Add playground** to enter a missing location's name and coordinates; equipment details and photos are optional. Open any location's profile and choose **Remove location** to record why it should leave the map. Removals preserve the profile, uploaded photos, favorites, and visit notes. **Manage data → Removed locations → Restore** brings it back. Both additions and removals are included in JSON backups and apply only to the current browser.
+
 Walnut Park now has separate North and South profiles. Any photos, equipment observations, favorites, and visit notes previously saved on the combined Walnut Park profile remain with North, which was the original profile's main pin. Review those entries and add any South-specific observations to the new South profile.
 
 The map uses [Leaflet](https://leafletjs.com/) and [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) to display an [OpenFreeMap](https://openfreemap.org/) vector basemap built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data. The app links to Google Maps but does not scrape or rehost Google user photos. In-app photos should be owned, commissioned, or individually licensed with the required attribution.
@@ -66,7 +68,7 @@ The current local-only version is deliberately safe to test before inviting cont
 1. Supabase/PostgreSQL authentication and storage, with owner/editor/contributor/moderator roles.
 2. Row-level security separating playground facts, public reviews, pending submissions, and permanently private notes.
 3. Hosted photo storage with editable attribution, rights confirmation, moderation, and a takedown path.
-4. Revision history and a moderation queue for public corrections, reviews, and photos.
+4. Revision history and a moderation queue for proposed locations, profile edits, removal requests, reviews, and photos. Public submissions stay pending until a moderator approves them; removals archive the approved location while preserving its history.
 5. A normalized `parks → play areas` relationship as more of Davis’s small or unnamed play areas are field-verified.
 
 See [`docs/data-model.md`](docs/data-model.md) for the proposed shared-data schema.

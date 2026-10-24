@@ -1,0 +1,20 @@
+{
+  "name": "davis-playground-guide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "build": "node scripts/build-public.mjs",
+    "export:public": "node scripts/export-public.mjs",
+    "seed:generate": "node scripts/seed-public.mjs",
+    "test": "node --test worker/tests/*.test.mjs",
+    "verify:public": "node scripts/verify-public.mjs",
+    "dev:public": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply davis-playgrounds --local",
+    "db:migrate:remote": "wrangler d1 migrations apply davis-playgrounds --remote"
+  },
+  "dependencies": { "jose": "6.2.13" },
+  "devDependencies": { "wrangler": "4.152.0" }
+}

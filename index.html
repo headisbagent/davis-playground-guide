@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A private-first field guide to playgrounds in Davis, California."
+      content="Explore playgrounds across Davis, California: photos, equipment, shade, age fit, and accessibility observations."
     />
     <meta name="theme-color" content="#183c36" />
     <title>Davis Playground Guide</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://unpkg.com" />
     <link rel="preconnect" href="https://tiles.openfreemap.org" />
     <link
@@ -23,7 +24,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20261018-1" />
+    <link rel="stylesheet" href="styles.css?v=20261023-2" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -133,6 +134,7 @@
                 Fit map
               </button>
             </div>
+            <p class="public-service-status" id="public-service-status" role="status" hidden></p>
           </div>
 
           <div id="playground-list" class="playground-list" tabindex="-1" aria-live="polite"></div>
@@ -337,8 +339,8 @@
           <fieldset>
             <legend><span>05</span> Notes & photos</legend>
             <div class="form-grid">
-              <label>Private field notes <textarea name="privateNotes" rows="4" maxlength="2000" placeholder="Things to remember on the next visit…"></textarea></label>
-              <div class="photo-editor">
+              <label data-local-only>Private field notes <textarea name="privateNotes" rows="4" maxlength="2000" placeholder="Things to remember on the next visit…"></textarea></label>
+              <div class="photo-editor" data-local-only>
                 <label class="photo-upload-control" for="photo-upload-input">
                   <span>Upload photos</span>
                   <input id="photo-upload-input" type="file" accept="image/*,.heic,.heif" aria-describedby="photo-upload-help photo-upload-status" multiple />
@@ -347,9 +349,17 @@
                 <p id="photo-upload-status" class="photo-upload-status" role="status" aria-live="polite"></p>
                 <div id="photo-manager" class="photo-manager" aria-live="polite"></div>
               </div>
-              <p class="field-help photo-rights-copy">Only upload photos you own or have permission to reuse. Google Maps photos should be viewed there, not copied.</p>
+              <p class="field-help photo-rights-copy" data-local-only>Only upload photos you own or have permission to reuse. Google Maps photos should be viewed there, not copied.</p>
               <label>Observed on <input name="observedAt" type="date" /></label>
             </div>
+          </fieldset>
+          <fieldset class="public-submission-fields" data-public-only hidden>
+            <legend>Submit for review</legend>
+            <p class="field-help">Your suggestion goes to the guide’s moderator. The published profile changes only after approval. Do not include personal information.</p>
+            <label>What changed? (optional) <textarea name="submissionNotes" rows="3" maxlength="1000" placeholder="A little context helps the moderator verify the change."></textarea></label>
+            <label class="submission-honeypot" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+            <div id="editor-turnstile" class="submission-verification" aria-label="Bot verification"></div>
+            <button id="editor-verification-retry" class="text-button" type="button" hidden>Retry verification</button>
           </fieldset>
         </div>
 
@@ -502,6 +512,11 @@
             </label>
           </div>
           <p id="remove-location-status" class="location-status" role="status" aria-live="polite" hidden></p>
+          <div data-public-only hidden>
+            <label class="submission-honeypot" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+            <div id="removal-turnstile" class="submission-verification" aria-label="Bot verification"></div>
+            <button id="removal-verification-retry" class="text-button" type="button" hidden>Retry verification</button>
+          </div>
         </div>
         <div class="dialog-footer">
           <div>
@@ -577,7 +592,8 @@
       integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB"
       crossorigin="anonymous"
     ></script>
-    <script src="data/playgrounds.js?v=20260921-3"></script>
-    <script src="app.js?v=20261023-1"></script>
+    <script src="config.js?v=20261023-2"></script>
+    <script src="data/playgrounds.js?v=20261023-2"></script>
+    <script src="app.js?v=20261023-2"></script>
   </body>
 </html>

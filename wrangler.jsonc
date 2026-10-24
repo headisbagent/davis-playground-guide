@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "davis-playgrounds",
+  "account_id": "2ce8a5e5402342a42c0524945df7e0b0",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".generated/site",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "davisplaygrounds.org", "custom_domain": true },
+    { "pattern": "www.davisplaygrounds.org", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "davis-playgrounds",
+      "database_id": "9bf1c31e-ceac-416d-b63d-f797186c8119",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TURNSTILE_HOSTNAMES": "davisplaygrounds.org,www.davisplaygrounds.org"
+  },
+  "observability": { "enabled": false }
+}

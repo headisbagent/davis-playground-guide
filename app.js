@@ -31,6 +31,18 @@
 
   const seedBundle = window.PLAYGROUND_DATA || { version: 1, source: {}, playgrounds: [] };
   const seedPlaygrounds = Array.isArray(seedBundle.playgrounds) ? seedBundle.playgrounds : [];
+  const IS_PUBLIC = window.PLAYGROUND_CONFIG?.mode === "public";
+  const PUBLIC_FIELDS = ["name", "parkName", "address", "coordinates", "summary", "cityUrl", "googleMapsUrl", "equipment", "site", "accessibility", "observedAt"];
+  let publicPlaygrounds = [];
+  let publicConfig = null;
+  let publicCatalogReady = false;
+  let editorPublicBaseline = null;
+  let removalPublicBaseline = null;
+  let turnstilePromise = null;
+  const verification = {
+    editor: { token: "", widgetId: null, generation: 0 },
+    removal: { token: "", widgetId: null, generation: 0 },
+  };
 
   const elements = {
     list: document.querySelector("#playground-list"),
@@ -118,6 +130,265 @@
       favorites: [],
       updatedAt: null,
     };
+  }
+
+  function publicFields(playground) {
+    return Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, clone(playground[field])]));
+  }
+
+  function publicRecord(input) {
+    const normalized = normalizePlayground(input);
+    return normalizePlayground({
+      ...publicFields(normalized),
+      id: normalized.id,
+      version: Number.isInteger(input.version) ? input.version : 1,
+      photos: normalized.photos,
+      playAreas: normalized.playAreas,
+      source: normalized.source,
+    });
+  }
+
+  function sparseChanges(before, after) {
+    const result = {};
+    Object.keys(after).forEach((key) => {
+      const previous = before?.[key];
+      const proposed = after[key];
+      if (JSON.stringify(previous) === JSON.stringify(proposed)) return;
+      if (Array.isArray(previous) && Array.isArray(proposed) && previous.length === proposed.length && proposed.every((value) => previous.includes(value))) return;
+      if (isPlainObject(proposed) && isPlainObject(previous)) {
+        const nested = sparseChanges(previous, proposed);
+        if (Object.keys(nested).length) result[key] = nested;
+      } else result[key] = proposed;
+    });
+    return result;
+  }
+
+  async function apiJson(url, options = {}) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20_000);
+    try {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        signal: controller.signal,
+        headers: { "Accept": "application/json", ...options.headers },
+      });
+      let value;
+      try { value = await response.json(); } catch (_error) { value = {}; }
+      if (!response.ok) throw new Error(typeof value.error === "string" ? value.error : "The server could not complete this request. Please try again.");
+      return value;
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("The request timed out. Please try sending again.");
+      throw error;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function suggestionsAvailable() {
+    return publicCatalogReady && publicConfig?.submissionsEnabled === true && Boolean(publicConfig.turnstileSiteKey);
+  }
+
+  async function loadPublicCatalog() {
+    publicPlaygrounds = seedPlaygrounds.map(publicRecord);
+    const [catalogResult, configResult] = await Promise.allSettled([
+      apiJson("/api/catalog"), apiJson("/api/config"),
+    ]);
+    if (catalogResult.status === "fulfilled" && Array.isArray(catalogResult.value.playgrounds)) {
+      publicPlaygrounds = catalogResult.value.playgrounds.map(publicRecord);
+      publicCatalogReady = true;
+    }
+    if (configResult.status === "fulfilled" && configResult.value.mode === "public") publicConfig = configResult.value;
+    const status = document.querySelector("#public-service-status");
+    if (!suggestionsAvailable()) {
+      status.textContent = publicCatalogReady
+        ? "The guide is available, but suggestions are temporarily unavailable. Please try again later."
+        : "Showing the launch catalog while the live guide is unavailable. Suggestions are disabled until it reconnects. Please refresh later.";
+      status.hidden = false;
+    }
+    elements.addPlayground.disabled = !suggestionsAvailable();
+  }
+
+  function configurePublicUI() {
+    document.body.classList.add("public-mode");
+    document.querySelectorAll("[data-local-only]").forEach((node) => {
+      node.hidden = true;
+      node.querySelectorAll("input, textarea, select, button").forEach((control) => { control.disabled = true; });
+    });
+    document.querySelectorAll("[data-public-only]").forEach((node) => { node.hidden = false; });
+    const manageButton = document.querySelector("[data-open-dialog='data-dialog']");
+    const moderatorLink = document.createElement("a");
+    moderatorLink.href = "/admin/";
+    moderatorLink.className = "button button-secondary";
+    moderatorLink.textContent = "Moderator";
+    manageButton.replaceWith(moderatorLink);
+    elements.addPlayground.lastChild.textContent = " Suggest a playground";
+    elements.addPlayground.setAttribute("aria-label", "Suggest a playground");
+    elements.statusFilter.querySelector("[value='favorites']")?.remove();
+    elements.statVisits.nextElementSibling.textContent = "playground photos";
+    document.querySelector(".intro-lede").textContent = "Explore equipment, shade, age fit, and accessibility observations across Davis. Help keep the guide current with a suggested update.";
+    document.querySelector("#playground-form .dialog-footer > p").textContent = "Published only after moderator approval";
+    document.querySelector("#playground-form fieldset:last-of-type").previousElementSibling.querySelector("legend").textContent = "05 Observations";
+    document.querySelector("#remove-location-description").textContent = "Report a closed, duplicate, or incorrect location for moderator review. The published map stays unchanged until the report is approved.";
+    document.querySelector("#about-dialog .prose").innerHTML = `<p>A local field guide to playgrounds across Davis, California, with equipment counts, photos, shade, age fit, and accessibility observations.</p><h3>Help keep the guide current</h3><p>Suggest a playground, update a profile, or report a closed or incorrect location. Suggestions go to a moderator before publication. Visitor sign-in is not required, and photo uploads are currently limited to the guide’s owner.</p><h3>What “not checked” means</h3><p>An empty count or “not checked” is different from zero: that feature has not yet been verified.</p><h3>Photos and map</h3><p>Photos were contributed by the guide’s owner. Google Maps links open separately. The basemap is displayed with OpenFreeMap using OpenStreetMap data.</p><h3>Personal information</h3><p>Suggestions are held privately for moderator review. Do not include personal information in your submission. Equipment and accessibility details are observations, not official safety or ADA assessments.</p>`;
+  }
+
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (turnstilePromise) return turnstilePromise;
+    turnstilePromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = window.setTimeout(() => reject(new Error("Verification did not load. Check your connection or browser blocker, then reopen the form.")), 15_000);
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () => {
+        window.clearTimeout(timer);
+        if (window.turnstile) resolve(window.turnstile);
+        else reject(new Error("Verification is unavailable. Reopen the form to try again."));
+      };
+      script.onerror = () => {
+        window.clearTimeout(timer);
+        script.remove();
+        reject(new Error("Verification could not load. Check your connection or browser blocker, then reopen the form."));
+      };
+      document.head.append(script);
+    }).catch((error) => { turnstilePromise = null; throw error; });
+    return turnstilePromise;
+  }
+
+  function verificationFeedback(kind, message, error = false) {
+    if (kind === "editor") setEditorStatus(message, error);
+    else setLocationFeedback(elements.removeLocationStatus, message, error);
+  }
+
+  function updateVerificationControls(kind) {
+    if (kind === "editor") updateEditorSaveButton();
+    else {
+      elements.removeLocationSubmit.disabled = locationSavePending || !suggestionsAvailable() || !verification.removal.token;
+      elements.removeLocationSubmit.textContent = locationSavePending ? "Sending…" : "Send report";
+    }
+  }
+
+  function clearVerification(kind) {
+    const state = verification[kind];
+    state.generation += 1;
+    state.token = "";
+    if (state.widgetId !== null && window.turnstile) window.turnstile.remove(state.widgetId);
+    state.widgetId = null;
+    updateVerificationControls(kind);
+  }
+
+  async function prepareVerification(kind) {
+    clearVerification(kind);
+    const state = verification[kind];
+    const generation = state.generation;
+    const retry = document.querySelector(`#${kind}-verification-retry`);
+    retry.hidden = true;
+    if (!suggestionsAvailable()) {
+      verificationFeedback(kind, "Suggestions are temporarily unavailable. Your form will not be saved locally.", true);
+      return;
+    }
+    verificationFeedback(kind, "Your suggestion will be reviewed before it appears in the guide.");
+    try {
+      const turnstile = await loadTurnstile();
+      if (generation !== state.generation) return;
+      state.widgetId = turnstile.render(kind === "editor" ? "#editor-turnstile" : "#removal-turnstile", {
+        sitekey: publicConfig.turnstileSiteKey,
+        action: "playground-suggestion",
+        "response-field": false,
+        callback: (token) => {
+          if (generation !== state.generation) return;
+          state.token = token;
+          retry.hidden = true;
+          updateVerificationControls(kind);
+        },
+        "expired-callback": () => {
+          if (generation !== state.generation) return;
+          state.token = "";
+          retry.hidden = false;
+          updateVerificationControls(kind);
+          verificationFeedback(kind, "Verification expired. Complete the check again before sending.", true);
+        },
+        "error-callback": () => {
+          if (generation !== state.generation) return;
+          state.token = "";
+          retry.hidden = false;
+          updateVerificationControls(kind);
+          verificationFeedback(kind, "Verification failed to load. Check your connection or browser blocker, then choose Retry verification. Your edits are still here.", true);
+        },
+      });
+    } catch (error) {
+      if (generation === state.generation) {
+        retry.hidden = false;
+        verificationFeedback(kind, "Verification did not load. Check your connection or browser blocker, then choose Retry verification. Your edits are still here.", true);
+      }
+    }
+  }
+
+  async function sendSuggestion(kind, payload) {
+    const state = verification[kind];
+    if (!suggestionsAvailable() || !state.token) throw new Error("Complete the verification check before sending.");
+    try {
+      return await apiJson("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, turnstileToken: state.token }),
+      });
+    } finally {
+      state.token = "";
+      if (state.widgetId !== null && window.turnstile) window.turnstile.reset(state.widgetId);
+      updateVerificationControls(kind);
+    }
+  }
+
+  async function submitEditorSuggestion(pg) {
+    const baseline = editorPublicBaseline;
+    const proposed = publicFields(pg);
+    const changes = baseline ? sparseChanges(publicFields(baseline), proposed) : proposed;
+    if (!Object.keys(changes).length) {
+      setEditorStatus("Change at least one field before sending an update.", true, true);
+      return;
+    }
+    const data = new FormData(elements.playgroundForm);
+    const payload = {
+      kind: baseline ? "edit" : "add", changes,
+      notes: String(data.get("submissionNotes") || "").trim(),
+      website: String(data.get("website") || ""),
+      ...(baseline ? { targetId: baseline.id, baseVersion: baseline.version } : {}),
+    };
+    setProfileSaving(true);
+    setEditorStatus("Sending for moderator review…");
+    try {
+      await sendSuggestion("editor", payload);
+      editorBaseline = null;
+      closeDialog(elements.editDialog);
+      showToast("Suggestion received. It will appear after moderator approval.");
+    } catch (error) {
+      setEditorStatus(`${error.message} Your edits are still here.`, true, true);
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function submitRemovalSuggestion(pg, data) {
+    const baseline = removalPublicBaseline || pg;
+    setLocationSaving(true);
+    setLocationFeedback(elements.removeLocationStatus, "Sending for moderator review…");
+    try {
+      await sendSuggestion("removal", {
+        kind: "remove", targetId: baseline.id, baseVersion: baseline.version,
+        reason: String(data.get("removalReason") || ""),
+        notes: String(data.get("removalNotes") || "").trim(),
+        website: String(data.get("website") || ""),
+      });
+      closeDialog(elements.removeLocationDialog);
+      showToast("Report received. The moderator will review it before changing the map.");
+    } catch (error) {
+      setLocationFeedback(elements.removeLocationStatus, `${error.message} Your report is still here.`, true);
+    } finally {
+      setLocationSaving(false);
+    }
   }
 
   function readLegacyStore() {
@@ -335,6 +606,7 @@
   }
 
   async function saveStore() {
+    if (IS_PUBLIC) return false;
     const previousUpdatedAt = store.updatedAt;
     store.updatedAt = new Date().toISOString();
     lastSaveError = "";
@@ -474,6 +746,7 @@
   }
 
   function getAllPlaygrounds() {
+    if (IS_PUBLIC) return publicPlaygrounds.map(normalizePlayground);
     const starter = seedPlaygrounds.map((pg) => {
       const base = normalizePlayground(pg);
       const override = store.overrides[base.id];
@@ -1019,9 +1292,9 @@
         <p class="detail-kicker">${escapeHtml(pg.parkName || "Davis playground")}</p>
         <div class="detail-title-row">
           <h2>${escapeHtml(pg.name)}</h2>
-          <button class="favorite-button ${favorite ? "is-favorite" : ""}" type="button" data-detail-action="favorite" aria-label="${favorite ? "Remove from" : "Add to"} favorites">
+          ${IS_PUBLIC ? "" : `<button class="favorite-button ${favorite ? "is-favorite" : ""}" type="button" data-detail-action="favorite" aria-label="${favorite ? "Remove from" : "Add to"} favorites">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-          </button>
+          </button>`}
         </div>
         <p class="detail-address">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -1033,13 +1306,13 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
             Maps & photos
           </a>
-          <button class="button button-secondary" type="button" data-detail-action="edit">
+          <button class="button button-secondary" type="button" data-detail-action="edit" ${IS_PUBLIC && !suggestionsAvailable() ? "disabled" : ""}>
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6L8 22H2v-6L14 4Zm-9 11 6 6M13 5l6 6"/></svg>
-            Edit profile
+            ${IS_PUBLIC ? "Suggest an update" : "Edit profile"}
           </button>
         </div>
         <div class="detail-location-tools">
-          <button class="text-button danger-text" type="button" data-detail-action="remove">Remove location</button>
+          <button class="text-button danger-text" type="button" data-detail-action="remove" ${IS_PUBLIC && !suggestionsAvailable() ? "disabled" : ""}>${IS_PUBLIC ? "Report closure / location issue" : "Remove location"}</button>
         </div>
         <div class="profile-banner ${started ? "is-started" : ""}">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
@@ -1062,19 +1335,19 @@
         </section>
 
         ${
-          pg.privateNotes
+          !IS_PUBLIC && pg.privateNotes
             ? `<section class="detail-section"><div class="section-heading"><h3>Private field notes</h3></div><div class="private-notes">${escapeHtml(pg.privateNotes)}</div></section>`
             : ""
         }
 
-        <section class="detail-section">
+        ${IS_PUBLIC ? "" : `<section class="detail-section">
           <div class="section-heading"><h3>Visit journal</h3><small>Private on this device</small></div>
           ${reviewMarkup(pg)}
           <button class="button button-secondary add-review-button" type="button" data-detail-action="review">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
             Add a visit note
           </button>
-        </section>
+        </section>`}
 
         <p class="detail-source">Catalog source: ${
           sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceLabel)}</a>` : escapeHtml(sourceLabel)
@@ -1140,7 +1413,7 @@
     const playgrounds = getPlaygrounds();
     elements.statPlaygrounds.textContent = String(playgrounds.length);
     elements.statProfiled.textContent = String(playgrounds.filter(profileStarted).length);
-    elements.statVisits.textContent = String(store.reviews.length);
+    elements.statVisits.textContent = String(IS_PUBLIC ? playgrounds.reduce((total, pg) => total + pg.photos.length, 0) : store.reviews.length);
   }
 
   function renderAll() {
@@ -1189,10 +1462,10 @@
 
   function updateEditorSaveButton() {
     if (!elements.savePlayground) return;
-    elements.savePlayground.disabled = photoUploadsPending || profileSavePending;
+    elements.savePlayground.disabled = photoUploadsPending || profileSavePending || (IS_PUBLIC && (!suggestionsAvailable() || !verification.editor.token));
     if (photoUploadsPending) elements.savePlayground.textContent = "Preparing photos…";
     else if (profileSavePending) elements.savePlayground.textContent = "Saving…";
-    else elements.savePlayground.textContent = "Save profile";
+    else elements.savePlayground.textContent = IS_PUBLIC ? "Send suggestion" : "Save profile";
   }
 
   function setPhotoProcessing(isPending) {
@@ -1302,6 +1575,10 @@
 
   function renderPhotoManager() {
     if (!elements.photoManager) return;
+    if (IS_PUBLIC) {
+      elements.photoManager.replaceChildren();
+      return;
+    }
     if (!editorPhotos.length) {
       elements.photoManager.innerHTML = `
         <div class="photo-manager-empty">
@@ -1537,6 +1814,7 @@
   }
 
   async function handlePhotoSelection() {
+    if (IS_PUBLIC) return;
     const files = Array.from(elements.photoInput?.files || []);
     if (elements.photoInput) elements.photoInput.value = "";
     if (!files.length) return;
@@ -1606,8 +1884,9 @@
     setEditorStatus("");
     if (elements.photoInput) elements.photoInput.value = "";
     renderPhotoManager();
-    elements.editTitle.textContent = pg ? `Edit ${data.name}` : "Add a playground";
-    elements.editEyebrow.textContent = pg ? "Field notes" : "New place";
+    elements.editTitle.textContent = IS_PUBLIC ? (pg ? `Suggest updates to ${data.name}` : "Suggest a playground") : (pg ? `Edit ${data.name}` : "Add a playground");
+    elements.editEyebrow.textContent = IS_PUBLIC ? "Moderator review" : (pg ? "Field notes" : "New place");
+    editorPublicBaseline = IS_PUBLIC && pg ? clone(data) : null;
 
     setValue(form, "id", data.id);
     setValue(form, "name", data.name);
@@ -1652,6 +1931,7 @@
 
     editorBaseline = editorSnapshot();
     openDialog(elements.editDialog);
+    if (IS_PUBLIC) prepareVerification("editor");
     const dialogBody = elements.editDialog.querySelector(".dialog-body");
     if (dialogBody) dialogBody.scrollTop = 0;
   }
@@ -1762,6 +2042,7 @@
   }
 
   async function persistPlayground(pg) {
+    if (IS_PUBLIC) return false;
     const previousStore = clone(store);
     const customIndex = store.added.findIndex((item) => item && item.id === pg.id);
     if (pg.isCustom || customIndex >= 0) {
@@ -1786,8 +2067,8 @@
 
   function setLocationSaving(pending) {
     locationSavePending = pending;
-    elements.removeLocationSubmit.disabled = pending;
-    elements.removeLocationSubmit.textContent = pending ? "Saving…" : "Remove from map";
+    elements.removeLocationSubmit.disabled = pending || (IS_PUBLIC && (!suggestionsAvailable() || !verification.removal.token));
+    elements.removeLocationSubmit.textContent = pending ? (IS_PUBLIC ? "Sending…" : "Saving…") : (IS_PUBLIC ? "Send report" : "Remove from map");
     elements.manageAddPlayground.disabled = pending;
     [elements.importButton, elements.importInput, elements.resetButton, elements.exportButton].forEach((control) => {
       control.disabled = pending;
@@ -1819,9 +2100,11 @@
     if (locationSavePending) return;
     elements.removeLocationForm.reset();
     setValue(elements.removeLocationForm, "playgroundId", pg.id);
-    elements.removeLocationTitle.textContent = `Remove ${pg.name}?`;
+    elements.removeLocationTitle.textContent = IS_PUBLIC ? `Report an issue: ${pg.name}` : `Remove ${pg.name}?`;
+    removalPublicBaseline = IS_PUBLIC ? clone(pg) : null;
     setLocationFeedback(elements.removeLocationStatus, "");
     openDialog(elements.removeLocationDialog);
+    if (IS_PUBLIC) prepareVerification("removal");
   }
 
   async function restoreLocation(id) {
@@ -1923,7 +2206,7 @@
         return false;
       }
       if (editorIsDirty() && !window.confirm("Discard unsaved changes to this playground profile?")) {
-        setEditorStatus("Your changes are still here. Choose Save profile when you're ready.");
+        setEditorStatus(IS_PUBLIC ? "Your changes are still here. Choose Send suggestion when you're ready." : "Your changes are still here. Choose Save profile when you're ready.");
         return false;
       }
     }
@@ -1952,6 +2235,7 @@
   }
 
   function updateDataStatus() {
+    if (IS_PUBLIC) return;
     const changeCount = Object.keys(store.overrides).length + store.added.length + store.reviews.length;
     if (!changeCount) {
       elements.dataStatus.textContent = "Your changes stay in this browser.";
@@ -1966,6 +2250,7 @@
   }
 
   function exportBackup() {
+    if (IS_PUBLIC) return;
     if (locationSavePending) return;
     const snapshot = {
       app: "Davis Playground Guide",
@@ -1987,6 +2272,7 @@
   }
 
   async function importBackup(file) {
+    if (IS_PUBLIC) return;
     if (locationSavePending) return;
     setLocationSaving(true);
     try {
@@ -2017,6 +2303,7 @@
   }
 
   async function clearStoredStore() {
+    if (IS_PUBLIC) return;
     const blankStore = emptyStore();
     await queueStorageOperation(async () => {
       if ("indexedDB" in window) {
@@ -2041,6 +2328,7 @@
   }
 
   async function resetData() {
+    if (IS_PUBLIC) return;
     if (locationSavePending) return;
     const hasChanges = Object.keys(store.overrides).length || store.added.length || store.reviews.length || store.favorites.length;
     if (!hasChanges) {
@@ -2076,6 +2364,9 @@
   }
 
   function bindEvents() {
+    ["editor", "removal"].forEach((kind) => {
+      document.querySelector(`#${kind}-verification-retry`).addEventListener("click", () => prepareVerification(kind));
+    });
     [elements.search, elements.ageFilter, elements.featureFilter, elements.statusFilter].forEach((control) => {
       control.addEventListener(control === elements.search ? "input" : "change", renderDirectoryAndMap);
     });
@@ -2100,6 +2391,10 @@
       const pg = currentPlayground(String(data.get("playgroundId") || ""));
       const reason = String(data.get("removalReason") || "");
       if (!pg || !Object.hasOwn(REMOVAL_REASONS, reason)) return;
+      if (IS_PUBLIC) {
+        await submitRemovalSuggestion(pg, data);
+        return;
+      }
       setLocationSaving(true);
       setLocationFeedback(elements.removeLocationStatus, "Saving removal…");
       try {
@@ -2148,6 +2443,7 @@
       const action = event.target.closest("[data-detail-action]");
       if (!action) return;
       if (action.dataset.detailAction === "favorite") {
+        if (IS_PUBLIC) return;
         const previousFavorites = [...store.favorites];
         const index = store.favorites.indexOf(pg.id);
         if (index >= 0) store.favorites.splice(index, 1);
@@ -2161,7 +2457,7 @@
       }
       if (action.dataset.detailAction === "edit") openEditor(pg);
       if (action.dataset.detailAction === "remove") openLocationRemoval(pg);
-      if (action.dataset.detailAction === "review") openReview(pg);
+      if (action.dataset.detailAction === "review" && !IS_PUBLIC) openReview(pg);
     });
 
     if (elements.photoInput) {
@@ -2229,6 +2525,10 @@
         setEditorStatus("Add a name and valid map coordinates before saving.", true, true);
         return;
       }
+      if (IS_PUBLIC) {
+        await submitEditorSuggestion(pg);
+        return;
+      }
       setProfileSaving(true);
       setEditorStatus("Saving profile…");
       try {
@@ -2250,6 +2550,7 @@
 
     elements.reviewForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (IS_PUBLIC) return;
       if (reviewSavePending || !elements.reviewForm.reportValidity()) return;
       const formData = new FormData(elements.reviewForm);
       const playgroundId = String(formData.get("playgroundId") || "");
@@ -2285,7 +2586,10 @@
     });
 
     document.querySelectorAll("[data-open-dialog]").forEach((button) => {
-      button.addEventListener("click", () => openDialog(document.querySelector(`#${button.dataset.openDialog}`)));
+      button.addEventListener("click", () => {
+        if (IS_PUBLIC && ["data-dialog", "review-dialog"].includes(button.dataset.openDialog)) return;
+        openDialog(document.querySelector(`#${button.dataset.openDialog}`));
+      });
     });
 
     document.querySelectorAll("[data-close-dialog]").forEach((button) => {
@@ -2319,6 +2623,7 @@
         if (locationSavePending && (dialog === elements.removeLocationDialog || dialog.id === "data-dialog")) event.preventDefault();
       });
       dialog.addEventListener("close", () => {
+        if (dialog.open) return;
         if (dialog === elements.photoViewerDialog) {
           if (photoViewerOpener?.isConnected) photoViewerOpener.focus({ preventScroll: true });
           photoViewerOpener = null;
@@ -2329,7 +2634,9 @@
           setPhotoProcessing(false);
           setProfileSaving(false);
           editorBaseline = null;
+          if (IS_PUBLIC) clearVerification("editor");
         }
+        if (dialog === elements.removeLocationDialog && IS_PUBLIC) clearVerification("removal");
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
       });
       dialog.addEventListener("click", (event) => {
@@ -2377,7 +2684,10 @@
   }
 
   async function initialize() {
-    store = await loadStore();
+    if (IS_PUBLIC) {
+      configurePublicUI();
+      await loadPublicCatalog();
+    } else store = await loadStore();
     initMap();
     bindEvents();
     renderAll();

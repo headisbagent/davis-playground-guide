@@ -49,6 +49,63 @@ body.dialog-open {
   overflow: hidden;
 }
 
+[data-public-only][hidden],
+#editor-verification-retry[hidden],
+#removal-verification-retry[hidden],
+.public-mode [data-local-only] {
+  display: none !important;
+}
+
+.public-service-status {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #fff4d8;
+  border: 1px solid var(--sun);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.submission-honeypot {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.submission-verification {
+  min-height: 65px;
+  margin-top: 14px;
+  max-width: 100%;
+}
+
+.public-submission-fields > label {
+  display: grid;
+  gap: 7px;
+}
+
+.public-mode .header-actions > a {
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .public-mode .header-actions > a {
+    width: auto;
+    min-width: 42px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .public-service-status {
+    font-size: 12px;
+  }
+}
+
 button,
 input,
 select,

@@ -1,0 +1,4786 @@
+{
+  "version": 1,
+  "updatedAt": "2026-10-24T06:42:06.576Z",
+  "source": {
+    "name": "Davis Playgrounds field observations",
+    "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+    "gisUrl": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+  },
+  "playgrounds": [
+    {
+      "version": 1,
+      "id": "arroyo-park-playground",
+      "name": "Arroyo Park Playground",
+      "parkName": "Arroyo Park",
+      "address": "2000 Shasta Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.554613,
+        "lng": -121.774479
+      },
+      "summary": "A City of Davis neighborhood park playground. Equipment details are ready for a field visit.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/GkQZ4P8ZM9J6Rjh77",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 3,
+        "slides": 3,
+        "climbers": 4,
+        "height": "mixed",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "nearby",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 3,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-4bc05878-ccb9-4f79-bddd-eeb2b84281f4",
+          "url": "/photos/620e7040817acc0d99f5acc5dae99657fbf3d35d294e3b664a0b8bd4bb31dcdf.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-200ec379-75e0-47ae-9c21-26b78fcaa70e",
+          "url": "/photos/62e501813b3eb91b3674fbbb90304de2be077a82c2c71d7fa3acb98d794e2678.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-dd8d4878-e074-477c-a985-76bec76aeeed",
+          "url": "/photos/14c4dae147aef64a56043ee106e3daff3183c5dee3fd4084effca3b153d6757a.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-8278200c-2bfd-4a54-8e00-069830264d75",
+          "url": "/photos/4934b4e102bb885928f3d92cb0841fa5d0f8eab56ffdfb1d3dcd03e505aa3f1e.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6ec04586-64c9-4cf7-947a-b9479fd797a8",
+          "url": "/photos/b8308a54bfe13b86d60e4bb5b5c4009e37906a4afde3c15b7b2b6f74984c7c69.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-52a11dc4-51bf-45fd-bd33-97502f46f210",
+          "url": "/photos/903d4766249d35afec730d709b9e46d304a61f9d988ccd0dfc3225446e3acd3e.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-795c8e95-10e2-45a6-b702-b4f01e37e5e9",
+          "url": "/photos/1347a9f733702159a81698a4ea587985dd10805c680474121371ccfd1182dc56.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-f47c590b-60bd-4206-b4dc-591e9d0f1924",
+          "url": "/photos/17c64f9235adda2f76a7db7abc8cdc19b2ab0e4861922ea7a9ee6750047e330a.jpg",
+          "alt": "Photo of Arroyo Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "baja-mini-playground",
+      "name": "Baja Mini Playground",
+      "parkName": "Covell Greenbelt",
+      "address": "Baja Ave at the Covell Greenbelt, Davis, CA",
+      "coordinates": {
+        "lat": 38.562972,
+        "lng": -121.748294
+      },
+      "summary": "A small greenbelt playground named by the City. The pin is approximate and should be confirmed on a visit.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/volunteer-opportunities",
+      "googleMapsUrl": "https://maps.app.goo.gl/qj3hPMWdtVATomen8",
+      "source": {
+        "label": "City volunteer opportunities; approximate community-mapped pin",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/volunteer-opportunities"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 6,
+        "height": "tall",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "balance play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 3,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "partial"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-d17777e9-6fdb-4dfe-9c7a-0e0ad9097733",
+          "url": "/photos/c99e39df1d38a137fccb9b81d74b27a4e338ebfdaeec169b730bfce708128cca.jpg",
+          "alt": "Photo of Baja Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-974e7a41-1f18-4b61-bb3d-2add61e5261b",
+          "url": "/photos/d348ab3bde1a38bbf3a526ca496e299d6351495347b15e3154a676bce81627a3.jpg",
+          "alt": "Photo of Baja Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-325259a4-2907-44ad-a0ee-e85b4a11134e",
+          "url": "/photos/9fec48f3f69d8b71e16b2c180432ccf84997f548a5888c81ebc5a139b40d5420.jpg",
+          "alt": "Photo of Baja Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-89232541-31b9-4ac1-b516-a7d0a028542a",
+          "url": "/photos/c7c1706f3142526f3b7c218aa8a9c1ce9a71aa7fb22f2af2a4e6a0b9a7894a1d.jpg",
+          "alt": "Photo of Baja Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "approximate"
+    },
+    {
+      "version": 1,
+      "id": "barbera-playground",
+      "name": "Barbera Playground",
+      "parkName": "Covell Greenbelt",
+      "address": "West end of Barbera Pl, Davis, CA",
+      "coordinates": {
+        "lat": 38.562636,
+        "lng": -121.754937
+      },
+      "summary": "A Covell Greenbelt play area referenced in the City repair tracker. The pin is approximate.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects",
+      "googleMapsUrl": "https://maps.app.goo.gl/z6HUw5xGjUfTMBVN9",
+      "source": {
+        "label": "City minor projects tracker; approximate community-mapped pin",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 4,
+        "climbers": 3,
+        "height": "tall",
+        "platforms": "average",
+        "swings": {
+          "flat": 3,
+          "bucket": 3,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 4,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-41ecd514-0c33-49f0-bbde-784a0737c154",
+          "url": "/photos/a425511e5831225f95de5092ac545e18e9c687b95c3bc491ba57761b8492157a.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-2e70474a-b558-46b5-9d18-fdaca74e5aa3",
+          "url": "/photos/9e1abf55f883832c77c1be2757202b3cc17a7738ac12aad6035db5bd8791abd8.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-98d17046-e54e-48dd-8989-ef227e87836e",
+          "url": "/photos/e210478a5f71ecd3098fba0763309a07b897702d4c2526a3961bf80f4fa80ee5.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-19247a2a-3102-45ce-826e-bba73161d9f3",
+          "url": "/photos/f3a5c502f48e2255ca43bfa6b668a32b4fd91ea52e6040cdcbdfc0078d734f3a.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-1880d486-7f16-4e2d-9656-24a5208c1ecf",
+          "url": "/photos/9eb05ab98321747946cdae66196f8135bed646de20d13ce8566b960ad22dff92.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-10661a35-abef-48d3-a709-3ec4b4173cc1",
+          "url": "/photos/654f8b9c3fc89d8e0971abd12ccc51b6e69b96028b58fc6f8de68e5d0a872c4a.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-44047ab1-b4f4-41d0-a105-821dae08607a",
+          "url": "/photos/5ca5d7a454c68771136b98327741b24b9a785f12cf6b10a4983be5fdc459da92.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-796b99ac-42ed-4538-8981-c7c438cab597",
+          "url": "/photos/c3884e7030c76052bc9cf73238efdb02530741ee6fed1c680bf4b1e98488d250.jpg",
+          "alt": "Photo of Barbera Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "approximate"
+    },
+    {
+      "version": 1,
+      "id": "cedar-park-playground",
+      "name": "Cedar Park Playground",
+      "parkName": "Cedar Park",
+      "address": "626 K St, Davis, CA",
+      "coordinates": {
+        "lat": 38.550443,
+        "lng": -121.73604
+      },
+      "summary": "A compact neighborhood park playground near downtown Davis.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/MwyDLoyJ6h93mQig8",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 5,
+        "climbers": 3,
+        "height": "tall",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "spinner",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "full",
+        "gate": true,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 1,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "partial"
+      },
+      "observedAt": "2026-09-22",
+      "photos": [
+        {
+          "id": "photo-8b997180-16ea-40ee-a186-04248d5b2c7d",
+          "url": "/photos/0fe4f095d98dfca90d57247bcc398dd2deba1f9220c2dc75360b4b408957d03b.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-cb697e63-bd7b-439f-91e8-2c2187f8149b",
+          "url": "/photos/3296c2e0f4acee6068304dafc2ac8ef689722ce0d4dbcbad3897c870fa1e6d45.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5eca5cc1-3a1e-4694-a312-49b4c4e16222",
+          "url": "/photos/362f1c91e63375c9630cd7483b2edfacf06e44584c81a9a59684a5ba42e35c73.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-1ffddae6-3e65-454f-8931-ea248589862a",
+          "url": "/photos/1705f0fe6bb72be4ee924d6c1ae2710ccb93ab0e240f2f8a35f1bdd1285696f6.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-42531930-0231-438d-b273-91bc077b60e3",
+          "url": "/photos/a4af941331441f98de597c2abb7a82bac69bb61274a1c39519694675e9e40772.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-55cb3b68-c006-4050-a05e-10f0741a5439",
+          "url": "/photos/43480270b8297290ae7083a1eb15685ed8dee80c7a3689070d2a4212f15ee3c1.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-2ff48799-9dbf-4da9-bdb4-6183be2d80f2",
+          "url": "/photos/019cbba78eded72aeb58dfb9b2a5ac8281ccc34e473b762acd12ba0364e44fa8.jpg",
+          "alt": "Photo of Cedar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "central-park-playground",
+      "name": "Central Park Playground",
+      "parkName": "Central Park",
+      "address": "5th St & B St, Davis, CA",
+      "coordinates": {
+        "lat": 38.546146,
+        "lng": -121.744585
+      },
+      "summary": "The central-city play area at Davis Central Park. Add a field profile after your next visit.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/q7aVdVeY65HgisoT8",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 3,
+        "climbers": 5,
+        "height": "short",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 2
+        },
+        "features": [
+          "monkey bars",
+          "rope/net",
+          "spinner",
+          "seesaw",
+          "balance play",
+          "sensory panels",
+          "water play",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "rubber"
+        ],
+        "fencing": "full",
+        "gate": true,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 3,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "yes",
+        "rampedStructure": "yes",
+        "transferPlatform": "yes",
+        "adaptiveSwing": "yes",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-29cdd8a4-fa84-48c0-824c-6c5764ab3271",
+          "url": "/photos/647bac38e39dfe40f97924c46b075983613e25c5fab7168f233fe58247be8098.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e609f32d-590f-48a8-8944-a4914fe0cd09",
+          "url": "/photos/d0fc5491ce8227f81983196a8d841a85eecff03d66eafa15fb1c4ec2644d8b59.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-534bdcad-7cef-40b0-b4db-920db80d100a",
+          "url": "/photos/bc7665a3a5dc846cdf835608ec1a4718eea2278685dac23e533b03faa248ef2c.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-615b5eea-3416-432f-962b-0796114376a0",
+          "url": "/photos/aff5144fb6dfa25c67b31e0404416d94de061e3bf0eeb813e5219ee33082e700.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-28aeae07-3cb8-469a-818c-56c6348c70b6",
+          "url": "/photos/aa8653187f987a91100b3b36c4038f4f66d3ea7f6e922eecd12d3de7ea83cae9.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-10fab41d-c8f2-4150-bd55-29e5f0983afe",
+          "url": "/photos/8bfab2edfb55adc13b359fff0619f95fb211a793ea8e174b61f67dfb19e9e93a.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-de1c37b6-3953-4a78-96e2-7541fdfc6ecf",
+          "url": "/photos/609f8b6bd618d1ee9975119d2aae3dc553e9f9cf88637007d34e39da6103d060.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-2117ee7a-7930-44f0-91ce-4384cfed752f",
+          "url": "/photos/26ef5a25faf582412a275855bb4d040b3cfc9c3df38d5e08c4a54dc6d3475294.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c86b99ae-2b58-4034-b0c6-adf4788e9534",
+          "url": "/photos/e41322c55b33e2c9029fd1a4370b3dcb5465a8ea22a88a6d75be03753dbbae5c.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-8c72c7e7-17d9-426d-a6fb-42a7fead250d",
+          "url": "/photos/6f856cac161bedf5f9aaafea8c39702253265f5be5a13448d70f87c39f192b01.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e7c68297-ce75-4e29-864f-630e364de5ed",
+          "url": "/photos/6bdf7f7bb43bcfd99ee6ba73c8596d92642529fde1140c84b6da34b9b1036c9d.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9602904c-8dbc-49c7-9c1a-e03451eba4d5",
+          "url": "/photos/8b5a28e62730b4f05c761be00ed2b68926ba2ce91b2b466b91c5cdaeefb305fa.jpg",
+          "alt": "Photo of Central Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "chestnut-park-playground",
+      "name": "Chestnut Park Playground",
+      "parkName": "Chestnut Park",
+      "address": "1020 Chestnut Ln, Davis, CA",
+      "coordinates": {
+        "lat": 38.556722,
+        "lng": -121.730208
+      },
+      "summary": "One combined playground profile for the play equipment at Chestnut Park.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/u6zaUqPnq7kmbD319",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 8,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber",
+          "rubber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 4,
+        "picnicTables": 3,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "partial",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-43d80102-cef9-47b8-b126-40c2e15bbee9",
+          "url": "/photos/2dd8209e9a1e2f3edd1e74f994b387a978107a8a1ce9f73d2d971a379daa4255.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6110029c-6b6a-4429-aff1-d6f43b7aad8f",
+          "url": "/photos/ed0e84bc08c3d58183c8f8a4eb637e5e10ca6dc3566c3e98c9b624a2ddc333c8.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e87db308-ad35-41ba-99f9-5223a11c6d2a",
+          "url": "/photos/d489779daa7b1ba53040eaf28ffbf5985dcdefc498e72c28edf3263180e77be4.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c93cea33-dc72-4dcc-991c-6cf32fa7851e",
+          "url": "/photos/501950e5d954b0c7beb91a87d6c1ffd13f6dcf2a2fec55c981b9bd144df576cf.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-57a2e8df-3882-4979-8e1c-5114eabcb334",
+          "url": "/photos/2a65e40b6e97b75b803b3e819360670da9c8c27587d9cb85a92474882cfc7e89.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5f3644f6-5ba8-46c4-8c1b-9936363f2c71",
+          "url": "/photos/1943622c4a0d59fd76b73c6a6018deb06e1e4ca95aa2b9aa0b90426d52f1f532.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-745b10ae-4436-4fed-84b2-81d54367b701",
+          "url": "/photos/cb4de5c7cf375bed1a0c90685b9aa452ce624f115cbc1a88ef072c990ea6af5c.jpg",
+          "alt": "Photo of Chestnut Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "rainbow-city-playground",
+      "name": "Rainbow City Playground",
+      "parkName": "Community Park",
+      "address": "203 E 14th St, Davis, CA",
+      "coordinates": {
+        "lat": 38.55875,
+        "lng": -121.746492
+      },
+      "summary": "The named play area at Community Park. Counts, age fit, and access observations await a field profile.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/b7BDNG7xkXC3C1fP8",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 2,
+        "height": "average",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "rope/net",
+          "balance play",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "partial",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "nearby",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 13,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-50cfe6a4-8659-4cd1-998a-28b8eff2b12d",
+          "url": "/photos/8d3743c6e0eec5093495a7b0ad62f4b77375435bc5dfa4fa3e63be46e6fd1596.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5a1f87ac-7c63-4e2e-ba02-65f47edd8c18",
+          "url": "/photos/280f422a5a5a10728115263f8cdf2d6cc1e54eef0353febb418d089bff8a18f9.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3c2a492f-f6fd-4380-963f-faca1b1bc643",
+          "url": "/photos/402bcb585e484016b7838fb7ad585d3f2c2306aea077adcf17f30d2c65f77e60.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-d45767f9-122b-458a-915c-f8a872b01df8",
+          "url": "/photos/22d338ea7d4f6f8242dabc9c1ec9aeab6bc76e5d6994c1017af39c6a4ef22d4c.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-cd655e75-3dd4-452b-baaf-b992a95c7fa3",
+          "url": "/photos/e9b5e21a31cb6285a7c381be95cecf452ff371d023db576ef9bff0b611a6e5d9.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4d5c8934-4579-4cc0-9230-112fede78d9b",
+          "url": "/photos/b899d25db9b9cb95c6ee74d5d0140900a88c2a5aec78335c6201d9113e115e1c.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ee39f9c0-b1a3-4eb1-ba2a-befa238a2faa",
+          "url": "/photos/118307f077e85a6d2ff09316b3abbfdfa1adbb1b99a9fb0f8813f621b9944763.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-cdb55916-7bf5-49a1-a989-92b2122e7ee8",
+          "url": "/photos/3235944451d9f29dc95d138fcb6f124c2f6868a68f8da2d208c5fc34a2a32c48.jpg",
+          "alt": "Photo of Rainbow City Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "donato-mini-playground",
+      "name": "Donato Mini Playground",
+      "parkName": "Mace Ranch greenbelt",
+      "address": "West of Costa Verde St between Donato Ln & Eligio Ln, Davis, CA",
+      "coordinates": {
+        "lat": 38.560658,
+        "lng": -121.712422
+      },
+      "summary": "",
+      "cityUrl": "https://theaggie.org/2024/2/6/city-of-davis-opens-several-new-parks-for-the-community/",
+      "googleMapsUrl": "https://maps.app.goo.gl/nuG7Nk2Gm9nygqnM8",
+      "source": {
+        "label": "California Aggie opening report + official City PLAY AREA GIS point",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/Irrigation_Contract_2023/FeatureServer/1"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 1,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "partial",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-0c103601-6370-4e1f-84df-710e74e152d0",
+          "url": "/photos/2d03166806f6bfafd36826a6caaa2615b4a2d79007afdeaa698dccb20e382e06.jpg",
+          "alt": "Photo of Donato Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "official_play_area_point",
+      "verificationStatus": "needs_verification"
+    },
+    {
+      "version": 1,
+      "id": "rogers-mini-playground",
+      "name": "Rogers Mini Playground",
+      "parkName": "El Macero Estates",
+      "address": "5525 Rodgers St, Davis, CA",
+      "coordinates": {
+        "lat": 38.551101,
+        "lng": -121.679347
+      },
+      "summary": "The mini playground on Rodgers Street, locally identified as Rogers Mini Playground.",
+      "cityUrl": "https://www.cityofdavis.org/Home/Components/FacilityDirectory/FacilityDirectory/203/",
+      "googleMapsUrl": "https://maps.app.goo.gl/NMc9Kr2DvQHPLtYF6",
+      "source": {
+        "label": "Local field correction + City facility directory",
+        "url": "https://www.cityofdavis.org/Home/Components/FacilityDirectory/FacilityDirectory/203/"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 3,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "spinner",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 1,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-61ff21f1-55f7-4818-be3a-9ac6344a7457",
+          "url": "/photos/ed666271cbbc32b5bbd5187b80f583ccddae330a4be88cf65a551b7c798bf27a.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9d5cead7-901f-4dbe-8afe-f47cc3e55aed",
+          "url": "/photos/23ad064e2b70750b515e5a6ab833d911fa29bf61e60f4888430752942da72759.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-117ec265-2079-44c9-811d-88d820cc5bed",
+          "url": "/photos/a510e385376f529269fac0275ee27ac2321e5199b97bb743722e5afa50be5d35.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ba686d7c-2e2a-4824-bd1e-f90f36b5d61a",
+          "url": "/photos/6dc58907eef5a424022ca23f14a95a5087bbd9041bb333213070c0db46fc6f48.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6e5527cb-0cd6-477c-bea8-880dc5dd9232",
+          "url": "/photos/47868fea882a5c925fc51ac5aadb704efd96ff59a3e0e836c9732587252683be.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-25cf54c6-ca14-412a-a12a-e009754b9909",
+          "url": "/photos/d21949c9c042f99462fa89c3a7f287dd24dfce233bb1fda2a9919cbd8586f032.jpg",
+          "alt": "Photo of Rogers Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "white-sands-playground",
+      "name": "White Sands Playground",
+      "parkName": "West Davis greenbelt",
+      "address": "1507 Shasta Dr, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.55882099754694,
+        "lng": -121.77360094839199
+      },
+      "summary": "The White Sands Playground off Shasta Drive",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "",
+      "source": {
+        "label": "Local field correction",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 2,
+        "height": "short",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 1,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-f494d7e1-75d2-4ba9-b092-89ab9ba13d6a",
+          "url": "/photos/d366a832b9a37e260ee16be1d9159307624cdd12fde9d9eccac51ff88c96f5ea.jpg",
+          "alt": "Photo of White Sands Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-78ed9af0-bc89-4756-8865-b62944fdbf06",
+          "url": "/photos/fc4004d5cfed3565455e12486505c1d1010932d3acb9afdbbdcdd92683840df8.jpg",
+          "alt": "Photo of White Sands Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7a31477a-397d-4f39-9fa1-effc57f88b5d",
+          "url": "/photos/931d607128815c416a7454acbfbd7779de473f5cf41f042171c6bce143464110.jpg",
+          "alt": "Photo of White Sands Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6326560f-8eb5-485d-abac-eca75dce197e",
+          "url": "/photos/7f7f0098310d6f6657eb53bf104164508f96d1602ba168d8871cb08fd38c9938.jpg",
+          "alt": "Photo of White Sands Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "goldberry-playground",
+      "name": "Goldberry Playground",
+      "parkName": "West Davis greenbelt",
+      "address": "2300 Goldberry Ln, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.55297760431204,
+        "lng": -121.7810636853712
+      },
+      "summary": "A west Davis neighborhood playground on Goldberry Lane.",
+      "cityUrl": "",
+      "googleMapsUrl": "https://maps.app.goo.gl/ZaaFS5jsK2R5DFLf7",
+      "source": {
+        "label": "Local field correction",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 2,
+        "height": "average",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "not_posted"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "turf"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 3,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "no",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-0a57ccbe-cac8-46b9-98cc-78399e99c10b",
+          "url": "/photos/8217d0992453e82cad5ba980b4017e850a47ed2b07b2f5d626272f1de28b8245.jpg",
+          "alt": "Photo of Goldberry Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-319cb7ed-cf35-42f8-8d03-25a28f23fd72",
+          "url": "/photos/fb840b48c5dc3fe0813b6ed3a232056e325c0d718c4166c0d3e712fe41044cf8.jpg",
+          "alt": "Photo of Goldberry Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b9875d77-9dde-4fd6-a776-1495cea22bd4",
+          "url": "/photos/7d06cdd1096f60a2270932769f3ebd9a75f77235049aeeab69f608dda74591da.jpg",
+          "alt": "Photo of Goldberry Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "hacienda-park-playground",
+      "name": "Hacienda Park Playground",
+      "parkName": "Hacienda Park",
+      "address": "809 Hacienda Ave, Davis, CA",
+      "coordinates": {
+        "lat": 38.566028,
+        "lng": -121.760196
+      },
+      "summary": "A City of Davis neighborhood park playground. Equipment details are ready for a field visit.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/JD81DMpC1tFLCXeV8",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 3,
+        "climbers": 2,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 1,
+          "bucket": 1,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": null,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 3,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": null
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-652537ae-f7a5-4355-ab42-1d29e2417a33",
+          "url": "/photos/fb203a6067be844e27b79ebb292976b7f42e283cf1cfc4551f18827129c31832.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-a4ff0be7-78fa-4caf-8f82-eae271f4a00c",
+          "url": "/photos/c397f2bf51689e9d470274236bd1f47b3655cc9874a9a757f0c7dcbc0a1c1ae9.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4393af9d-ba9b-468d-af2b-0ed6fcb00f1a",
+          "url": "/photos/f1e802a788c02f1440498c50bde5d5b333596cec7d7511d96fc2677f05945eca.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-66bdd2fd-43ea-4aa8-83f0-710945765c2b",
+          "url": "/photos/66ab2875835bf5c487c534a696cabad1ee525b8b113c3e010956028d4c3296e0.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9768a904-80c0-4f55-a252-cc0918ac60c2",
+          "url": "/photos/c25496a96ccd3d27a58d395656adc95a27f26fa057b307146e28e0c017ad780f.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-d7cd3485-9af7-4afc-8542-9d06301d460b",
+          "url": "/photos/f40d240fa1cc30ce71f843a25176b3bd1d58714617ddddcb57edae10bf6114b6.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9452b024-0649-4f5b-bc7c-a0085f7a5ddb",
+          "url": "/photos/0fd62db2115e6c8d641ccceb5e4d67c81ab614de64923bd22bfb6aecf57a4e32.jpg",
+          "alt": "Photo of Hacienda Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "harvest-park-playground",
+      "name": "Harvest Park Playground",
+      "parkName": "Harvest Park",
+      "address": "1701 Harvest St, Davis, CA",
+      "coordinates": {
+        "lat": 38.565558609104734,
+        "lng": -121.7418935776088
+      },
+      "summary": "A neighborhood playground in The Cannery area, pinned to the play equipment.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/D7bq9219Zy1VFv3VA",
+      "source": {
+        "label": "Local field correction + City facility directory",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 2,
+        "height": "short",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "climbing wall",
+          "rope/net",
+          "balance play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber",
+          "rubber"
+        ],
+        "fencing": "partial",
+        "gate": false,
+        "shadeEquipment": "none",
+        "shadeSeating": "none",
+        "restroom": "nearby",
+        "drinkingFountain": false,
+        "benches": 4,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "yes",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-66869ebb-eedf-4028-a844-9eafc178d6bf",
+          "url": "/photos/6abc451606434b8ca444a36ca4c898a5d653a5d59d782164d70c238b0906c171.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c8130019-2a40-4cc5-ae14-1beabb461719",
+          "url": "/photos/d7092ad5214470e8713cc34cd75233a0ec417e3d457f70cb57f5ff9d22327eca.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-1141fb24-d9d3-4433-b638-1beb59a8d454",
+          "url": "/photos/dc6bdc9474cc301c06c666be3db35eaf7806f91d4d0e4bcda889a794c78fdc3c.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5838fe92-7e3d-4ac0-aa8b-adb1c50dddbd",
+          "url": "/photos/e5b6cea69a6da1f33ebdfe4166fbb211fd094be7de7a17c0926b623e5ef9717f.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6161b50d-1669-4cdd-8e7c-983132c83438",
+          "url": "/photos/5ba0599fbaa134fe6ff2dfc751f32970a7eae316d52f20999a51eef3baa4cf51.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-dd1f058a-4568-4d8d-bb29-8ff3fa96ef91",
+          "url": "/photos/92144f6cc4ea08056c287d4153ef9ab2796451a72337387f56f919d44ff81b1a.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-dae6fb02-474a-45c2-bd1f-6e3e1f666fff",
+          "url": "/photos/34c29324f24aff659a160aa8d8eafad4f2223092b48dd431ea8feb7656ac0476.jpg",
+          "alt": "Photo of Harvest Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "john-barovetto-park-playground",
+      "name": "John Barovetto Park Playground",
+      "parkName": "John Barovetto Park",
+      "address": "4400 Alhambra Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.556731,
+        "lng": -121.698283
+      },
+      "summary": "A City of Davis neighborhood park playground in east Davis.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/r2ngCb9UjpsgpCpr9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 2,
+        "climbers": 4,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "seesaw",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 3,
+        "picnicTables": 3,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-18",
+      "photos": [
+        {
+          "id": "photo-ea704b04-8f2e-42ab-8383-95a40a5aeedc",
+          "url": "/photos/35183f31941cef97c28706ee9210acf890d91a0a8dbc25e7f1aec7d6082fd67a.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-55d78a98-e269-45de-a05f-894e03ba01ce",
+          "url": "/photos/f2f79dca5b47a0b2f5522cad358bf5f8a1806707293a5faeb22ca588dbc2d0bc.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4cb1791d-16ea-4ee7-81ef-17f360d4076e",
+          "url": "/photos/fb604766e40965b8b2b9e725b0882eaef304e592844d42fac129df989a446991.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-813e7231-f87f-4035-aacb-d36f7413fcef",
+          "url": "/photos/97eb8236a3c666edfc39eefffb44aacce2ab80bb6b1e3f19bbe2e254c21c81c0.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-54c287f5-7b8d-4df3-aa10-d47bb87b1527",
+          "url": "/photos/4646f6b53d7431e9bc1002a85a9b2027decee3732df40768fb1c68417da712ef.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c855d1bd-0b53-40f7-b639-2ef51077dc7e",
+          "url": "/photos/19ff5ac11f194f4d305c4a7239545f0f4d2228b66e6c187e1cfec52cbd458b10.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9feae52f-d1a8-4c30-844d-220a7bd830ac",
+          "url": "/photos/765736807867dd13e6c004ab7c2d027a63ce03bd232530470f542e2a98292754.jpg",
+          "alt": "Photo of John Barovetto Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "la-playa-park-playground",
+      "name": "La Playa Park Playground",
+      "parkName": "La Playa Park",
+      "address": "3350 La Playa Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.561442,
+        "lng": -121.705392
+      },
+      "summary": "One combined playground profile for the play equipment at La Playa Park.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/q9oLNKFLjkCamPxC6",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 5,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 5,
+        "picnicTables": 7,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-18",
+      "photos": [
+        {
+          "id": "photo-93d1c0ba-ad59-4196-b65d-11d43475c68b",
+          "url": "/photos/7a8a203bdb19353768c6fea28c3deb67cddd117073dbbac18a0ff0d4e84c799f.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-25288724-66ef-4891-bd96-c73e64af7b08",
+          "url": "/photos/d49a9320802cb287d21720e964382e2c56bf42fa4e856060eafd6421787b95bd.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5700198f-2152-4dfa-9185-e357345cb18f",
+          "url": "/photos/9933a8b089de2ba4404a504538a788e5434c8a171309ad9e6368c551511f4945.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-fbbcef55-180b-4aa3-9440-8b8618a693c5",
+          "url": "/photos/d61afb3980992f3666dcb5e592c7b8e43f7eefe8a068f64dc511310e2c307f32.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-0366090b-2151-44dc-9a3f-0b4bd969aca7",
+          "url": "/photos/962ae22e68428fa2ef9be393e48ff988e957bbfdec3a118525755154b9df08b6.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-bf67168d-5833-4c65-b6d6-440997f6483e",
+          "url": "/photos/4b55a94ed23aacf021990bcbda316a5644d65e6e6c39f7691fc8e273134fbb3b.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6ff85238-dc7e-4983-99a0-245560d5c03b",
+          "url": "/photos/40ab94e3b0a0cd397d4157e051028bf30a7409ebe504c55926ecc05e988f2195.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5a66724b-b31b-4f58-be4c-a3f32c17af65",
+          "url": "/photos/cab501950684e8a54bf7ec946f2fe37a75bc406e1314fbd6c685cad80519e39d.jpg",
+          "alt": "Photo of La Playa Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "atlantis-playground",
+      "name": "Atlantis / Pirate Playground",
+      "parkName": "Mace Atlantis Greenbelt",
+      "address": "4343 Atlantis Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.558822,
+        "lng": -121.698865
+      },
+      "summary": "A community-mapped play area by the City-listed Mace Atlantis Greenbelt.",
+      "cityUrl": "https://www.cityofdavis.org/home/showpublisheddocument/18994/638403073415070000",
+      "googleMapsUrl": "https://maps.app.goo.gl/4LTmxvCM1A8JFe4f6",
+      "source": {
+        "label": "City landscaping inventory + official PLAY AREA GIS point",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/Irrigation_Contract_2023/FeatureServer/1"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 3,
+        "slides": 1,
+        "climbers": 4,
+        "height": "tall",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "climbing wall",
+          "spinner",
+          "seesaw",
+          "balance play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "none",
+        "shadeSeating": "none",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "partial"
+      },
+      "observedAt": "2026-10-18",
+      "photos": [
+        {
+          "id": "photo-3ca8f5f8-5ef9-44e9-97e7-8bcfb27918b6",
+          "url": "/photos/e75b5a1ee2fde55f96954e44ff5e84d198ae7ea29f32ffc73ea5ff9da5b4eced.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-491a097a-8779-4fd7-9e6d-b958a2bbba73",
+          "url": "/photos/a5ccc12c28a7108d9633e6e5857d8b53fbad77d5190eeb2bd0cd6524f96f925b.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-44ff1ef9-1fed-45e0-844d-a2009cdaafa5",
+          "url": "/photos/827356409d1790675ed8bc6f1b4dd7a3b192dfe001a11bb446615591c28a12ad.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-733ff273-9433-4154-b754-31fb28eabd67",
+          "url": "/photos/ff4c29af6a301b2f27b63e6d6a8a55410282dca8366ddeeee62c9fc2134ea485.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b9ccd0f1-52fe-4afb-8472-d4b71bc2caa4",
+          "url": "/photos/e8ea96950876dc897246105b28bf92153fb67fa525cfcb1780b05fb5440d56c2.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4c5844e0-ec24-427e-b67d-06cb8159e0cd",
+          "url": "/photos/d13fbb00810039e9697e5a7e1848e96886717c15e8710f163e76f367119b1904.jpg",
+          "alt": "Photo of Atlantis / Pirate Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "official_play_area_point",
+      "verificationStatus": "needs_verification"
+    },
+    {
+      "version": 1,
+      "id": "mace-ranch-park-playground",
+      "name": "Mace Ranch Park Playground",
+      "parkName": "Mace Ranch Park",
+      "address": "3141 5th St, Davis, CA",
+      "coordinates": {
+        "lat": 38.556678,
+        "lng": -121.709432
+      },
+      "summary": "A City of Davis park playground serving the Mace Ranch area.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/L7sT3tDkV5ZGY15k7",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 3,
+        "climbers": 4,
+        "height": "tall",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "nearby",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 4,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-92e4d1aa-54ff-4142-9a08-d6d9f8d9b98c",
+          "url": "/photos/bb0e97e999142de76da1fd77ac0add308f3d47ba99854dc59647e0b9dcd2e09d.jpg",
+          "alt": "Photo of Mace Ranch Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-60abd79c-df89-4aa1-9d6b-f7dc93c97b9a",
+          "url": "/photos/14e2dd8c1119f84a355595f8852f3905a58c3dc7ee4fbd69fd6ced56d13eb8f4.jpg",
+          "alt": "Photo of Mace Ranch Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-97f7035d-4a1f-4bd4-8a19-b7804a663d14",
+          "url": "/photos/b682f436f5fa59714ef2baaa85d064303389d77b0a56dd652af702f7baea8c41.jpg",
+          "alt": "Photo of Mace Ranch Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "market-park-playground",
+      "name": "Market Park Playground",
+      "parkName": "Market Park",
+      "address": "2551 Cannery Loop, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.56272900254691,
+        "lng": -121.74095148503174
+      },
+      "summary": "A neighborhood play area in The Cannery development.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/Kz7KhGwMboDeE6V48",
+      "source": {
+        "label": "Local field correction + City facility directory",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 3,
+        "climbers": 6,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "climbing wall",
+          "rope/net"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "none",
+        "restroom": "unknown",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 3,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-c1388dd5-3176-4b5f-8c5f-d3412d346929",
+          "url": "/photos/776b724ac8ee8c95b06958667bfe8b4c02b07bb6f40e15870874c1b7dff392eb.jpg",
+          "alt": "Photo of Market Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-463298ff-3e83-4e1c-b97b-47993b3ec8ea",
+          "url": "/photos/15142dbe7198084a6046c02e41857cab3c8cedfeace5cc7eb941bf9ccff4f89e.jpg",
+          "alt": "Photo of Market Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e47faad4-27e8-473a-8985-a092a0728c59",
+          "url": "/photos/962d3f00790a691585074fb9e5c06d1279e0997494401a2e434a57d8a01ab118.jpg",
+          "alt": "Photo of Market Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-077dfc43-1e2e-4392-b9d2-42a9a82e5ce7",
+          "url": "/photos/ec26e6c576ff8e542f833f9059f5c8956f539cada139725963885b2665a7b32d.jpg",
+          "alt": "Photo of Market Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-975acc7b-d121-4543-b95e-2c5ba78009bc",
+          "url": "/photos/82b85954fdfda3d55e24018d15a5a65750038fbb45982badefec2bcf5a024b0a.jpg",
+          "alt": "Photo of Market Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "n-street-mini-park-playground",
+      "name": "N Street Mini-Park Playground",
+      "parkName": "N Street Mini-Park",
+      "address": "567 N St, Davis, CA",
+      "coordinates": {
+        "lat": 38.549661,
+        "lng": -121.73091
+      },
+      "summary": "A compact mini-park play area near downtown Davis.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/r8jufbw2zTkoa6yZA",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 0,
+        "climbers": 0,
+        "height": "average",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 2,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "not_posted"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 4,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-dffca008-8cdc-4000-9d21-0fe26e100de4",
+          "url": "/photos/dd1c83c0281e1f8b8206ba9844f62ff754b7ac04116aa18d142d3fdcccb0f428.jpg",
+          "alt": "Photo of N Street Mini-Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-43fe6e0b-a1ad-4602-8b81-71b1034360a1",
+          "url": "/photos/d9aff6a802b2f49ea6b0b4fe937cfa320fb5b4f5959fe01aeb514042ccc9545e.jpg",
+          "alt": "Photo of N Street Mini-Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "pintail-mini-park-playground",
+      "name": "Pintail Mini Park Playground",
+      "parkName": "Northstar Mini Park",
+      "address": "240 Pintail Pl, Davis, CA",
+      "coordinates": {
+        "lat": 38.573841,
+        "lng": -121.750422
+      },
+      "summary": "A pocket-size neighborhood playground on Pintail Place near Northstar Park.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/13NFMLNf8JxZrHxx9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 3,
+        "climbers": 2,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 1,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "spinner",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "unknown",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "none",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 1,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "no",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-2295c808-bf87-4c75-aeb8-41829c37bf16",
+          "url": "/photos/4cc1635585ae9d44055acd2751678e2b31f61c326399d46e2dc3af298c6347d7.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-42cff8a5-4098-4585-babb-c22144abbb43",
+          "url": "/photos/8f2e5b69e27befa0a7827412b75227bb2422c413e5f2cd697812918e65cceef2.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-cb9adaf4-7a44-4daa-a161-9e7f699ff774",
+          "url": "/photos/6e03bc87be5c5682cb7263889667af7d2afb2b79c2c4a72d51a339ac6e52a9bb.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-0fa4a17c-7842-4f39-9a0c-43557e3ea4d0",
+          "url": "/photos/0a25a8684f4594359d0355dc87880a381d2e4040076c17b1de004d3c65df2800.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-912f36f1-5a69-49ef-9295-cd7c68c21489",
+          "url": "/photos/afd837baf2e00e333fcf55886f600322dbe78875ea99c5cb4a7f74cffa4aa1bb.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-644d2598-f621-488e-ad02-6d65d09eebb7",
+          "url": "/photos/b11b65f181665cf5caca06fd56d6d0def95a33b3fc6bc3c38ccb94971ee59baf.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7e2c44c4-0ffb-4c8a-a125-97d923b31efa",
+          "url": "/photos/6cf49ea34af3cbbc026320dd3e4df3e5b9e2b2fdcb701dc92aaf1e6a66470ebd.jpg",
+          "alt": "Photo of Pintail Mini Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "northstar-park-playground",
+      "name": "Northstar Park Playground",
+      "parkName": "Northstar Park",
+      "address": "3434 Anderson Rd, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.57079610798315,
+        "lng": -121.75102183984244
+      },
+      "summary": "A City of Davis park playground in north Davis.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/YaRbEmAU5y2nZXBh6",
+      "source": {
+        "label": "Local field correction + City facility directory",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 9,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": null,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": null,
+        "benches": 4,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": null
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-4f18e162-f92e-4a72-bbd1-3c9046ac82a1",
+          "url": "/photos/3d35868109b2d5becba06847a2e8f18ee1288ef9be6970e4c461f605f20ae49a.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3591f105-d5fe-464f-9434-31b8029c4c8f",
+          "url": "/photos/9e5eb039e787af2c0f070df2ff6dbc54ccc8b735a0448fe97a183f5f31b406d4.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e9a876ff-ba83-48c9-aa68-7e21d26e84b9",
+          "url": "/photos/ac7c055d68918850bb32e1aa2b790eb8645f3824a37e5fa7ac1f1d5c669cc54f.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ded1e5a0-a2a6-4c94-a508-c6e9f24eb07c",
+          "url": "/photos/9de26802e941320f5c4767fdef8f9abbec1cde0dc3ff17dfe23d243920564064.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-eb78f6cb-92eb-4771-a2c8-a2b2133ab2a5",
+          "url": "/photos/d0408a1a70719e773a809d0c2284f3184574a9fd81572d347c1c7a3f26d9f164.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-9f0c9946-2c40-447b-a397-c45e18c59f6f",
+          "url": "/photos/84b09229354642bd84a3a0b6f9bf6ce44db6e1395c307fb4a3a899bb9db44aa9.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-98a2a2cf-7e62-4cf4-95db-0de63986feb2",
+          "url": "/photos/ed40a153108cc3a8bfb2d23c0bf24c63e99d0987575297813fa34fc2785e12f6.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-18834648-a2f1-414f-9f5b-1f58cfaa42d9",
+          "url": "/photos/770d4a8ce0eb6c7273c818b1d9bf1de5bb7bd09e5dc98fb1ed29a8328ed62aa4.jpg",
+          "alt": "Photo of Northstar Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "oak-grove-park-playground",
+      "name": "Oak Grove Park Playground",
+      "parkName": "Oak Grove Park",
+      "address": "1900 Donner Ave, Davis, CA",
+      "coordinates": {
+        "lat": 38.565383,
+        "lng": -121.72854
+      },
+      "summary": "A City of Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 3,
+        "climbers": 3,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 1,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "spinner",
+          "seesaw",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "nearby",
+        "drinkingFountain": false,
+        "benches": 2,
+        "picnicTables": 2,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-23",
+      "photos": [
+        {
+          "id": "photo-25c8a8c0-7a95-408d-9d3a-1f32f4eec477",
+          "url": "/photos/e0a91e7afdf99933f1c2cdf4c58fe8f03f8d5bfac73ef34799197fd0e2428b83.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4df87e35-340d-45e8-9cb2-3fd2a5a55b1a",
+          "url": "/photos/35585932f7983d1a667da375d03736865a23daca368a6bc526d6318289e5d8ee.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6b91c330-ba5b-41bd-a158-e10df2f574d8",
+          "url": "/photos/b9b4b0cc5de06afa956b1e43a07d8fa4277cc75d114c25c49cdb067d1eb5b719.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c87cb29e-ae93-4af1-bbfa-55e5bd6aaf6a",
+          "url": "/photos/ef76a2dd3cc8044009977024bdc05840ba8ccc1690b7673cc1e17013abe6e49c.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-39a4613a-1888-4cd1-8c4a-f7a2f8adcd1d",
+          "url": "/photos/afd5518dd70a2c231973a0d5b612027918f5b833df6b554025bc16230c661bbe.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7b2d9008-74b5-45f9-a718-e3cff0ec7349",
+          "url": "/photos/aaf1b059aba22ba99a3fe94d576e42960a9d948a0d017627de271e369ab9f5f8.jpg",
+          "alt": "Photo of Oak Grove Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "pioneer-park-playground",
+      "name": "Pioneer Park Playground",
+      "parkName": "Pioneer Park",
+      "address": "5036 Hamel St, Davis, CA",
+      "coordinates": {
+        "lat": 38.552042,
+        "lng": -121.688054
+      },
+      "summary": "An east Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/HHXLQ39oYJuVJknp9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 0,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "rope/net",
+          "zip line"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "full",
+        "shadeSeating": "mostly",
+        "restroom": "unknown",
+        "drinkingFountain": null,
+        "benches": 0,
+        "picnicTables": 10,
+        "parking": "both",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "partial",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "yes",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-12",
+      "photos": [
+        {
+          "id": "photo-07d6dc73-47d3-4735-8322-a85d54ddffba",
+          "url": "/photos/c0db3fbad548dcf74543ae23e37fd175b7f47f61c334c30dd799f65d4de47acd.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-04e4e5a7-8afd-4578-a2af-317ef4d2601b",
+          "url": "/photos/f5f71346e7b254aa19a3cc8e94d0a982a3c93329a954996a4ccadfb42e113e1b.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3610a720-4d39-47ff-ba92-d52e08943f45",
+          "url": "/photos/cf6e194ccbb06b69cb611a0f2c147829b41e92b793e99c4656bee82ab07ab36b.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-325a2c19-d847-48cc-b844-6376e711da70",
+          "url": "/photos/b470e4e4f54d59e27e6b23b829ee43f6fddc986435aeb8bf8920f543786253d8.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-d13c51a2-fcce-43fd-8816-67ea8da7414c",
+          "url": "/photos/d57b523e4d77a76e69e759e130cb339431c6111c267cbe62a63522c31c8ad475.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-da4ce247-9070-4670-bcc5-6404bc5668d8",
+          "url": "/photos/ce1fb4202ea823f842d3f17e190948263bed7e3fe1332775c5580fc065c9f47d.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-adbe8c80-b070-4fb5-aaea-b40ae9449970",
+          "url": "/photos/a98e6166279c83bc4dcfbc7ef3984212ee4f8feefbb9604071cf8e74058a02ea.jpg",
+          "alt": "Photo of Pioneer Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "playfields-park-playground",
+      "name": "Playfields Park Playground",
+      "parkName": "Playfields Sports Park",
+      "address": "2500 Research Park Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.544195,
+        "lng": -121.724159
+      },
+      "summary": "The playground at the City sports park on Research Park Drive.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/TmHgAD3ysyuDurQ76",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 7,
+        "climbers": 6,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 4,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "seesaw",
+          "zip line",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber",
+          "rubber",
+          "sand"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 6,
+        "picnicTables": 5,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "partial",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-5b2c7b00-93a4-4bcc-b5ea-e36a03fa3385",
+          "url": "/photos/6687a3b1370b5dd8e89a986ed8ac3bb1e0755e328c471f3a491ca48626a4dfb6.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-62bf0322-4ad3-4889-9d43-7b6f4c5c8508",
+          "url": "/photos/8dd724b45694c3f9d291fecba298c88d46eafe13dc8d50c5bf870236c689c038.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-12fedd71-2962-4627-88ca-af340beaaf84",
+          "url": "/photos/3086f3ada114525dcbd4cc94514fe4991c62b637bed909be96d7820c56f9f8d0.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6a8cf779-1c8a-4912-9ea5-318435410219",
+          "url": "/photos/1d8968df542e9bbb5663d7a5b189d44ae6f4fe3f096aea49eca24ba75b86840e.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-f0547e41-695c-4161-a22b-afd923535356",
+          "url": "/photos/75da4ddf7cc80af430fdbd0ab547dd3a07d5d8d0bf8a1664e45c73edf74833e0.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e194dce4-36b6-4bdc-8275-aad4c2e916f0",
+          "url": "/photos/f18d5fbfafdaa9f399039b1fa4694e2ed23012b87e92a76c87e9911c0eb22974.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c1d03d51-0295-4551-94a1-ef9d135112e9",
+          "url": "/photos/a63662e8a4edf229a1dc549a2891a4b28ccf0f267ffdb65d9a734ae30d97e11d.jpg",
+          "alt": "Photo of Playfields Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "putah-creek-park-playground",
+      "name": "Putah Creek Park Playground",
+      "parkName": "Putah Creek Park",
+      "address": "1111 El Campo Ave, Davis, CA",
+      "coordinates": {
+        "lat": 38.542285,
+        "lng": -121.709419
+      },
+      "summary": "A south Davis neighborhood playground near the Putah Creek greenway.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/Fpe8ZffbPHM2o4mRA",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 6,
+        "climbers": 6,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "balance play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "partial",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 3,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-d7611a1a-41f3-4186-a556-7bbf32aa7d1a",
+          "url": "/photos/969622ae42942d91710b3ca2691867384b58843ca0be87c2dc4c774996e9aa08.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4a5424e0-ce55-478c-8c76-a92994637fd4",
+          "url": "/photos/d23ea39ca634f7dc737976ea3b894fd4543731d1320bfff83fed6383c0605845.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-650565a6-ebc1-47fa-a247-0df98caaed71",
+          "url": "/photos/f74ac3fb7b1c3a3877c39a32a5571dd1be182af4ea6a0cb39aa014e9a2c3e9af.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-303579fe-7e0c-48b8-9b0a-f8a8c72719dc",
+          "url": "/photos/3360dcafe01e18f950093379f6a3547c51d5aa061883de3f8173dca3b1c673d8.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-524aff3c-c389-4f67-b45c-74811d778952",
+          "url": "/photos/2533fdc81b147190e36cd38d5f83756420decb9f8a4669f08f86032476d9c25f.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3d6c76a5-c185-4277-bc6d-87ae3ff08264",
+          "url": "/photos/423a61c0ccaa98387feb5063d3c6278711967e00f5c1fe098315fcf06093fcf5.jpg",
+          "alt": "Photo of Putah Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "redwood-park-playground",
+      "name": "Redwood Park Playground",
+      "parkName": "Redwood Park",
+      "address": "1001 Anderson Rd, Davis, CA",
+      "coordinates": {
+        "lat": 38.553236,
+        "lng": -121.759686
+      },
+      "summary": "A west Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/mvwtn5qfRD7U7w228",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 8,
+        "climbers": 9,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "zip line",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber",
+          "sand"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 3,
+        "picnicTables": 1,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-10-02",
+      "photos": [
+        {
+          "id": "photo-e6f67e22-3711-408c-ba7d-af74fdf9ac24",
+          "url": "/photos/33bddcb61fc0d4d07a0f8aeb95629d630c81227441792dd7c269d30cca2959e5.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6157fbd1-dbfc-44b9-9c90-df1f45fe36ba",
+          "url": "/photos/2536748217d605ceec8fb6f35beb663deba04e7785405eaaffc3e8ee05333fb3.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-119db31d-a3cb-40f9-aa85-9c33ba76d678",
+          "url": "/photos/ce49a5618a3d1d8fd19559eed1f7582b468da9f61ff467930b96f3111232de7d.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-d5d03a1e-be5e-46cd-9611-f1402fa9f4cf",
+          "url": "/photos/2db090675cb6e6f9549d1eee260bbc82ab5d1771a194eda27065f2c1f173479c.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-fa31271b-93e9-418d-bb6c-a9624916d497",
+          "url": "/photos/18bf9317871dfed84b49138530b459f1d213a5f17ae11279e8c25633d4b80d7e.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b0245505-3671-45d2-8788-c1d5520bd500",
+          "url": "/photos/eb7edf2e60d5f0880404dad102b6e85bffb01905c3b58479397c1f065570f5a4.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-36033b7e-7b10-4df3-85b8-b132e8bd3d93",
+          "url": "/photos/17f77c3e29d4313389c8a4c56cc024ddeb17b10a0b29711b8a2bbe72ba2f3821.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-cfea873d-0080-4fab-82a1-b70f0e36b6c5",
+          "url": "/photos/82b66167c2970ce9aa904bbe884073113ed0689f8aa3c626ab7b523267e25114.jpg",
+          "alt": "Photo of Redwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "sandy-motley-park-playground",
+      "name": "Sandy Motley Park Playgrounds",
+      "parkName": "Sandy Motley Park",
+      "address": "1919 Moore Blvd, Davis, CA",
+      "coordinates": {
+        "lat": 38.568584,
+        "lng": -121.72748
+      },
+      "summary": "The City describes two playground areas at this north Davis park; this marker currently represents both.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/yJoCxgGZRwuemqJQ9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 3,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net",
+          "seesaw",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "full",
+        "restroom": "nearby",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 3,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-23",
+      "photos": [
+        {
+          "id": "photo-de1ea276-7d0b-4c9e-a715-d91a239c7110",
+          "url": "/photos/8328d10bb5a363b963eb83da9c2e83496548ef6f692162c2eae28a75ba55a74f.jpg",
+          "alt": "Photo of Sandy Motley Park Playgrounds",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-30001ec3-d905-4b92-b6a1-1e155f54ed4c",
+          "url": "/photos/3831fcb2bf92eef3f1377d8e913a2be48aad1fb4d315e839577f42711fa117aa.jpg",
+          "alt": "Photo of Sandy Motley Park Playgrounds",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-8dfe52a8-1677-43b4-b77c-9a3265aa6d47",
+          "url": "/photos/3ecd69bace94d607ebe74e8d2ca900bd2b6fd73971fc8f26249c6975a1546a3b.jpg",
+          "alt": "Photo of Sandy Motley Park Playgrounds",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-dcf70677-3391-497b-b843-239b97437571",
+          "url": "/photos/1e0403f003db6f14024612c50cbb4088213f7c762969efdc66cde27a3061d52b.jpg",
+          "alt": "Photo of Sandy Motley Park Playgrounds",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-754839b4-f0d2-4e7b-afd1-39b712a7da4d",
+          "url": "/photos/89a68b4c09a395514c36623762bd683f8b2bfdfb23adea58b52844c3bc1a5223.jpg",
+          "alt": "Photo of Sandy Motley Park Playgrounds",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "senda-nueva-greenbelt-play-area",
+      "name": "Senda Nueva Greenbelt Play Area",
+      "parkName": "Senda Nueva Greenbelt",
+      "address": "Between Eagle Pl & Elk Pl, Davis, CA",
+      "coordinates": {
+        "lat": 38.567805,
+        "lng": -121.763486
+      },
+      "summary": "A City-mapped greenbelt play area between Eagle Place and Elk Place.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/s1hY24DnwMk3jtccA",
+      "source": {
+        "label": "City facility directory + official PLAY AREA GIS point",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/Irrigation_Contract_2023/FeatureServer/1"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 3,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net",
+          "spinner",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 4,
+        "picnicTables": 4,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-29",
+      "photos": [
+        {
+          "id": "photo-26bee6f0-a5b0-4536-aa16-f774d9e9e8d2",
+          "url": "/photos/e6012f6055d361db392ae00b725fcbdff993132dc8589474ea06ca65972e6842.jpg",
+          "alt": "Photo of Senda Nueva Greenbelt Play Area",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7e7aebbe-0a07-4174-9c87-c1a87440e56f",
+          "url": "/photos/0b341b21dbd6af63d677ed9d305fe6ffef7d745591ee49a228f3051ce1594763.jpg",
+          "alt": "Photo of Senda Nueva Greenbelt Play Area",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3ff18987-4129-4731-a1ea-7289f48e903e",
+          "url": "/photos/3365214b7a6128e954f716820650f857fefa4b19df310e343fd0ebafa83a9f1a.jpg",
+          "alt": "Photo of Senda Nueva Greenbelt Play Area",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-92c30e70-ed07-42fe-871d-6b1b040e3f10",
+          "url": "/photos/d518ca767ce7865c6ee29a73a4f785d83b61be95f7d03e9192129146b20153a2.jpg",
+          "alt": "Photo of Senda Nueva Greenbelt Play Area",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-439bd63b-040d-4d57-b117-b4547d493d97",
+          "url": "/photos/a24e2122108bf094539ff74c16f317a41245eb81fca35a6d4cc846bb9e6541bb.jpg",
+          "alt": "Photo of Senda Nueva Greenbelt Play Area",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "official_play_area_point"
+    },
+    {
+      "version": 1,
+      "id": "slide-hill-park-playground",
+      "name": "Slide Hill Park Playground",
+      "parkName": "Slide Hill Park",
+      "address": "1525 Tulip Ln, Davis, CA",
+      "coordinates": {
+        "lat": 38.560636,
+        "lng": -121.716437
+      },
+      "summary": "A City of Davis neighborhood park playground in east Davis.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/t2WWimJRVAv4RuVL9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 3,
+        "climbers": 3,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "rope/net",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "sand play",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 6,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-03",
+      "photos": [
+        {
+          "id": "photo-a01ce43d-afcd-4926-aaf8-9751e36497c1",
+          "url": "/photos/65fadddac8105761d58afaa91ba702a7827e04e02faf7e15d0d59310794b0fc6.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-0d344070-f72a-49a5-bc06-07eedda0f0fe",
+          "url": "/photos/2ff7c247a562a94e44e5227f7c3f71725175a080d5c18a740989903569febdc0.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ac915180-d083-4685-9162-44a5ef3ca408",
+          "url": "/photos/73214de6861dfaee29e5583da32230dbd5cca8d448d79b08fa8329d4e24caaa2.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-17e68993-7abd-4759-be64-dc2ce1cf2b56",
+          "url": "/photos/b446d34cc16eafb4f3260a29e6a709c14ffe459d7c7592cb8fce70d3d2e44083.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-146fec28-0cf7-49be-8450-818aae61b605",
+          "url": "/photos/7882c12c28fc1af3d156838d0c35b9be63c58f134bffe1860206f5bc1e13aa88.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-d4ab67fb-817e-4f92-8633-8bc84efe5b5f",
+          "url": "/photos/2444e5c2d58702a86763a19ac58bbfd08b4b7d2de2907cc35ea856611371a001.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-44ffe7f2-5bec-4e12-8cec-7d637c3d9bbc",
+          "url": "/photos/ec0939e402191ecfeff2641477b65fbf90610ef205c9e52389a17b57b79717c2.jpg",
+          "alt": "Photo of Slide Hill Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "benbow-mini-playground",
+      "name": "Benbow Mini Playground",
+      "parkName": "Southfield Greenbelt",
+      "address": "625 Benbow Ct, Davis, CA",
+      "coordinates": {
+        "lat": 38.546694,
+        "lng": -121.716556
+      },
+      "summary": "The mini playground off Benbow Court along the Southfield Greenbelt.",
+      "cityUrl": "https://daviswiki.org/Southfield_Greenbelt_Play_Area",
+      "googleMapsUrl": "https://maps.app.goo.gl/5Jz6QLsukYREX2m8A",
+      "source": {
+        "label": "Community inventory + City greenbelt record; approximate pin",
+        "url": "https://daviswiki.org/Southfield_Greenbelt_Play_Area"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 5,
+        "height": "average",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "spinner",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 1,
+        "picnicTables": 0,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-48df3dec-77fc-4b58-9d3c-71d7b752a53c",
+          "url": "/photos/0fb5b49cc0e3bd1b2d28404a9766f4218f0dbd2d311a2c67645f320fc659c52f.jpg",
+          "alt": "Photo of Benbow Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-f694eefe-ce5b-48b0-a49d-b878054c0d97",
+          "url": "/photos/46cb5c71839a3df1d132a0464ca6eb2e7c56d2acb7318c60950c7893cf555de3.jpg",
+          "alt": "Photo of Benbow Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-25387422-22cd-4bd1-9cc7-d0c91c8699ac",
+          "url": "/photos/c396992d6e36f96d510c528929bcc3bc1f3d86f2d9f89e9d66512df67c01ada7.jpg",
+          "alt": "Photo of Benbow Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c2a6c59b-ff39-4f68-85b1-e96cd9fd3881",
+          "url": "/photos/fb175644caaaf99fc4c15bfc35a505e36460010a9feecf5ed53ec3c7d222fc9a.jpg",
+          "alt": "Photo of Benbow Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "approximate",
+      "verificationStatus": "needs_verification"
+    },
+    {
+      "version": 1,
+      "id": "sycamore-park-playground",
+      "name": "Sycamore Park Playground",
+      "parkName": "Sycamore Park",
+      "address": "1313 Sycamore Ln, Davis, CA",
+      "coordinates": {
+        "lat": 38.555645,
+        "lng": -121.766229
+      },
+      "summary": "A west Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/HdEeL1jDW64kyiGe6",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 6,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 4,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-10-02",
+      "photos": [
+        {
+          "id": "photo-9cd4cb71-829d-4b57-899a-eacd2c79f394",
+          "url": "/photos/450764a698db31d3893371ddc72734542d6b85dc5e22381dada2f0ea34d9d91f.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-fa1a8e30-96eb-415a-89e9-cd584aa853c1",
+          "url": "/photos/06501dd15347114483a9760778acbdceb37ed9c6f12efcc7b6afc363b7d0bdf8.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ac0bb077-5730-4680-9295-9bbb3e572e25",
+          "url": "/photos/3b320daa44cd3f00bf3dbac7a4aa8807ef0577592905e0b472a3f0e44de46fd8.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-405eca34-98c4-4660-bb6b-73dfd8746f45",
+          "url": "/photos/0e3ae29d36b0b3a29b8379f12b878525f7b763c90a7818983f918940b8da4b66.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b8a7e790-1d13-4f5a-9fe1-d9f10e1d9a6d",
+          "url": "/photos/8afdb8c7b1c4b4a5a9e4a2ae5f2437195422ec32dcf587d6726c0c5f9979472f.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-0306d4af-7ee0-4f13-9ec9-e1aafff1c9c4",
+          "url": "/photos/1e8b463758dbeb87a0ae17a9cec4334fe2a6bb3ff10c70fd9f14c5a8679b1d03.jpg",
+          "alt": "Photo of Sycamore Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "village-park-playground",
+      "name": "Village Park Playground",
+      "parkName": "Village Park",
+      "address": "919 Arnold Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.544171,
+        "lng": -121.715537
+      },
+      "summary": "A south Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/51d2XG4HcX6BNWp68",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 6,
+        "climbers": 10,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "water play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "full",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 1,
+        "parking": "unknown",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-c91d4426-8104-48c7-b8e2-a041c48b7f4f",
+          "url": "/photos/e5b9efa6c938fbd9fcefa938dcd5cca081248db9f95aa2817d5506b320bd162e.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3265dd7e-1709-4bba-9d46-a26cb7ffab59",
+          "url": "/photos/f2c55349b99449f8d696ddda899ec32c1a0780785cb4ff1b1a35e95955dd2afa.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c46a3814-c944-46d6-a666-84088e297541",
+          "url": "/photos/e8d2ca64ee69548f04d06477696d9f0c4d92831559febb714e4f1c3e90896d0d.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4210cd11-0bab-4ae4-8b19-cbd79d469553",
+          "url": "/photos/5feed20e8da5c93052016e4205eb938c0477bb7b53529b777170490966e75399.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6830430e-afc5-4d79-bdec-e85769b1920c",
+          "url": "/photos/86a6bd0e28aced1633d73f6506227d71a5c115a0ffea9633ac8826b137963d14.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-430d6662-8c4c-4edd-87f4-340626f30ef7",
+          "url": "/photos/fe65b35acf2372381dcef1890fd98b389d7283f627c32feabff7c23eb7be5c4f.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7416ac95-c0b7-43b6-a8ca-44b3c5c7321f",
+          "url": "/photos/4adf836be4923f28bf5b6c4d9feee5e20ec8c787f8b7c5b4f3451285aa071220.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-a0a80520-3327-481a-beed-d4d77d3de532",
+          "url": "/photos/13212e636cf4cfd4b40d707171470b65d6123b9a7a9866465816f3e2f710d3e1.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-0fefedea-fc7c-4e71-bb83-03f5706360f7",
+          "url": "/photos/2000ca6f2a70820f3ca8b358055bba7b0728e6d92671162c7d44b61d49eff02a.jpg",
+          "alt": "Photo of Village Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "walnut-park-playgrounds",
+      "name": "Walnut Park North Playground",
+      "parkName": "Walnut Park",
+      "address": "2700 Lillard Dr, Davis, CA 95618",
+      "coordinates": {
+        "lat": 38.54037441618957,
+        "lng": -121.720428265831
+      },
+      "summary": "The northern playground at Walnut Park, with its own profile for equipment, photos, and visit notes.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects",
+      "googleMapsUrl": "https://maps.app.goo.gl/hfJoDNRBm5Ck1Ywm7",
+      "source": {
+        "label": "City facility directory, repair tracker + owner-verified pin",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 4,
+        "height": "average",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 4,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "climbing wall",
+          "balance play",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "none",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 1,
+        "picnicTables": 0,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-a793dba2-17df-4178-8bc2-23112481d52a",
+          "url": "/photos/1355a761d0c9dc60a489bc9d2d3ba57e09b4120a223cff2ea14fbb4821784ab9.jpg",
+          "alt": "Photo of Walnut Park North Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4101ab88-57db-4768-9168-2d08500b1307",
+          "url": "/photos/a1d533b211492a953c50fae8fadc7894eb2696eac0aa801dc38fb613a5cf0ae6.jpg",
+          "alt": "Photo of Walnut Park North Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-faffe42f-4fbd-428b-bf84-0740fac44168",
+          "url": "/photos/2b93af06f601c4ce86519ea87a3dd380374890e8a7358fc6d6700a04a9753a0e.jpg",
+          "alt": "Photo of Walnut Park North Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-a520a4da-eced-4865-97e2-878c6a8d1b22",
+          "url": "/photos/0892168d6ff75c580f918eaac503a7986c6089915bbcc9aeaf8cf728ed789fd5.jpg",
+          "alt": "Photo of Walnut Park North Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "walnut-park-south-playground",
+      "name": "Walnut Park South Playground",
+      "parkName": "Walnut Park",
+      "address": "2700 Lillard Dr, Davis, CA 95618",
+      "coordinates": {
+        "lat": 38.537393,
+        "lng": -121.719682
+      },
+      "summary": "The southern playground at Walnut Park, with a separate profile from the northern playground. Pin position should be confirmed on a visit.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects",
+      "googleMapsUrl": "https://maps.app.goo.gl/tVAnTLDSuEjsQk9w8",
+      "source": {
+        "label": "City facility directory + approximate play-area pin",
+        "url": "https://www.cityofdavis.org/city-hall/parks-and-community-services/minor-projects"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 4,
+        "climbers": 6,
+        "height": "average",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "rope/net",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "adventurous",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "nearby",
+        "drinkingFountain": true,
+        "benches": 6,
+        "picnicTables": 4,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-2946cacd-bdff-4176-9232-caf27aca8cb1",
+          "url": "/photos/27b3b03fc6264e01eca2a1a0ed098fbd01748f3a4c4b526edb6193639c66169d.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-6a243b48-d59f-4e2e-b508-2be9fb8d1920",
+          "url": "/photos/74acce7be4a745ae040118b266e95eaa5051502d53f3d8ba34f601702d06aa99.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-facc3e7b-3714-4b96-9312-bc7d8ded33ba",
+          "url": "/photos/ec64c7d2a2937d7b1adb55a0aaf44a949c7a66ae8b46ff43d991214bec385e1a.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-98002e6c-bab5-483f-a128-632cfc0104c6",
+          "url": "/photos/f14a18c20caeb5779ebe79a82223800cbc84cc3db2ad47ae6e84e548544bab2f.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-df78aaa8-f59c-4ea3-ae8b-9a06f08338c8",
+          "url": "/photos/5b5ecd6010d18f36df4ba056ca76520a33503a4024786ea30a54e2eda3023855.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-bb1c5f6c-ec82-4a96-8e67-de95e6dd1050",
+          "url": "/photos/e9f9bed8cb542012c30890e74e5f803db04698018dee7a2e76ffadfc0f9c7663.jpg",
+          "alt": "Photo of Walnut Park South Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "approximate"
+    },
+    {
+      "version": 1,
+      "id": "west-manor-park-playground",
+      "name": "West Manor Park Playground",
+      "parkName": "West Manor Park",
+      "address": "2910 Salem St, Davis, CA",
+      "coordinates": {
+        "lat": 38.549568,
+        "lng": -121.785852
+      },
+      "summary": "A west Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/L6vYYPMVgKQXByqZ7",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 4,
+        "climbers": 3,
+        "height": "average",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 0,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "spinner",
+          "zip line",
+          "balance play",
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 10,
+        "parking": "unknown",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-08b9a7b0-11be-4eae-a37c-ca417aa754ed",
+          "url": "/photos/f6722ebe90257f69da5390d35e0b0cef1c4df69b21f4adbe52e0f094db723202.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-463a4b3e-7d22-459a-8417-ee13bffbf2a8",
+          "url": "/photos/0c4d2969f00ae2ee417d8c2eed63cc409523872cd3b2751a23633c16c07eb9e5.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-36e75e07-4407-4859-aad6-b69c36e44b80",
+          "url": "/photos/261cfb83815aff4865fd78da79611975bce6e0a3b02653d4655914f47d7a2405.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-312fc218-6e42-43cb-833c-bd69ab44f457",
+          "url": "/photos/0e3ad47210670bd01dcd6b8f5afb014692023241a29376ac478f286122573691.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-29b66cfc-8187-4035-8f2e-73d1ed9df77a",
+          "url": "/photos/ad871c36305ef389f85d6392d0ff34e818ec0f282307767d6728ec50ec266ce4.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-a6cb19d7-f353-4248-a969-9a1e0baee040",
+          "url": "/photos/3fe15123ca1bd1cb120dbb94b5b8433ae18bbee38799542ca3e734d3cc645135.jpg",
+          "alt": "Photo of West Manor Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "westwood-park-playground",
+      "name": "Westwood Park Playground",
+      "parkName": "Westwood Park",
+      "address": "900 Barkley St, Davis, CA",
+      "coordinates": {
+        "lat": 38.550912,
+        "lng": -121.772808
+      },
+      "summary": "A west Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/uASQdnJ8ur5QFcqZ6",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 9,
+        "climbers": 8,
+        "height": "mixed",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "monkey bars",
+          "climbing wall",
+          "spinner",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "unknown",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-1f46b601-2a45-45c3-b952-83ea37242e4b",
+          "url": "/photos/8cbe71aa9fb91fc01877270c3ba71c823834a004b04e6b768b0996406536ab3b.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-875185b1-32e1-4ca6-8363-68cce29943db",
+          "url": "/photos/2f6848ebdc516550eb77131e411939103a801b0249d24cefdf55dc5599399146.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b4018cef-1089-4fb0-9acd-47f806af6564",
+          "url": "/photos/2dc45df588d7b8def144386b76945ca1658e7877bb27e6ae96932eb58f7a4d18.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-1b4ea7e8-85d1-402f-94da-69d646f4f060",
+          "url": "/photos/618a0171af1729ac15dd2a46e9cd13ca5d32e682bd683769fd7d36b8c9fa4bc9.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7d236983-9b27-4217-bd16-4304c354febe",
+          "url": "/photos/2b2876c5ea2bcb77b149c4f255fa8eb65968681532c7ea5bc08f4edc2f07d031.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-81a2fc85-4844-4f15-86d8-96eece369b6b",
+          "url": "/photos/4c62c29c155204e4ef06fede2320a61e05afe5c00b30cf034f4637818089b303.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5305c866-f091-4126-9057-badeb3248966",
+          "url": "/photos/cbd4826e7523bb7659e53c94a3da5ff71e14e26a6e5f1774d0b70ee0c5267a5f.jpg",
+          "alt": "Photo of Westwood Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "whaleback-park-playground",
+      "name": "Whaleback Park Playground",
+      "parkName": "Whaleback Park",
+      "address": "1011 Marina Cir, Davis, CA",
+      "coordinates": {
+        "lat": 38.552576,
+        "lng": -121.792212
+      },
+      "summary": "A west Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/WqQS15Q88Fo79wdg9",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 5,
+        "climbers": 6,
+        "height": "average",
+        "platforms": "abundant",
+        "swings": {
+          "flat": 2,
+          "bucket": 1,
+          "adaptive": 1
+        },
+        "features": [
+          "monkey bars",
+          "seesaw",
+          "balance play",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "partial",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 5,
+        "picnicTables": 1,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "yes",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "no"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-6e304e58-9df8-4522-8de3-9d664d0980df",
+          "url": "/photos/faff8dfd6501e370d586b4e1a99295682f7899d4f07378d17c0e241b72e56a49.jpg",
+          "alt": "Photo of Whaleback Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-bba5f02f-6915-4df5-82e6-2655a22534a0",
+          "url": "/photos/55a16e8bbc6834e91e0aee0ab8b481f41c5fe736e3581418316ab1f3673eea75.jpg",
+          "alt": "Photo of Whaleback Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-57642b5a-e887-403c-b26d-ded5f1b25aac",
+          "url": "/photos/699631d8ee5d5b8cf5deee0d8d691ab520ee11c5b33adef5a0256f8ac41e3443.jpg",
+          "alt": "Photo of Whaleback Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3eb9925c-8d90-45d7-8e1b-27e8589002ef",
+          "url": "/photos/014974b52b3f7c31a8ef48352499434fd84447f089f7316fc8b669c983568238.jpg",
+          "alt": "Photo of Whaleback Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-3b499a39-c752-4307-a121-8291e8d43396",
+          "url": "/photos/dff39f2a13baeeb51ab5928c938632c624a8025f252567fe40da63baf72938c7.jpg",
+          "alt": "Photo of Whaleback Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "saratoga-place-unnamed-playground",
+      "name": "Unnamed Playground — Saratoga Place",
+      "parkName": "West Davis greenbelt",
+      "address": "Off Saratoga Pl, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.55801238340202,
+        "lng": -121.77793831903531
+      },
+      "summary": "An unnamed west Davis greenbelt playground off Saratoga Place.",
+      "cityUrl": "https://www.cityofdavis.org/Home/Components/News/News/8853/",
+      "googleMapsUrl": "",
+      "source": {
+        "label": "Local field correction",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 3,
+        "climbers": 2,
+        "height": "short",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "sensory panels",
+          "sand play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 0,
+        "picnicTables": 4,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-f3db5b4f-a521-41a1-a766-dd96921af90b",
+          "url": "/photos/e8e0a79d429e74e28142d76256d55151fcf464fb3323a82c74e90a9bb9e3234d.jpg",
+          "alt": "Photo of Unnamed Playground — Saratoga Place",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-efb1d136-2bb9-45c5-a701-927c5d672b38",
+          "url": "/photos/bc843e893afadc3e051162cd277bfc6cecf1855d729a1ff045099a361cfa3285.jpg",
+          "alt": "Photo of Unnamed Playground — Saratoga Place",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-67b3beaf-3f8c-4e6c-87ca-6d85dd86f340",
+          "url": "/photos/08beafb6d3ff3f7e859acc56a5440228f7b28a9fc7967cd745af3dfdc1eaa0e9.jpg",
+          "alt": "Photo of Unnamed Playground — Saratoga Place",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-1b2f9749-07ae-4618-bbee-7e0cc11cfbe3",
+          "url": "/photos/ec5c80cd8093224a8d84644ead7fd6bce36fea98ffd9e52c4d97b3ded816c30e.jpg",
+          "alt": "Photo of Unnamed Playground — Saratoga Place",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ee002e3c-23fd-440d-ac49-cf40e397b499",
+          "url": "/photos/18f738699ac03d4fa5f69b3fe9cbb0840c121155ee7aa5dc9b5e57d3806edcb1.jpg",
+          "alt": "Photo of Unnamed Playground — Saratoga Place",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "duchamp-park-playground",
+      "name": "Duchamp Park Playground",
+      "parkName": "Duchamp Park",
+      "address": "2620 Duchamp St, Davis, CA 95618",
+      "coordinates": {
+        "lat": 38.56983913366044,
+        "lng": -121.71385570894081
+      },
+      "summary": "The neighborhood playground at Duchamp Park.",
+      "cityUrl": "https://www.cityofdavis.org/home/showpublisheddocument/21059/639046109960800000",
+      "googleMapsUrl": "https://maps.app.goo.gl/bmaW3ob7qXQyJ1uX7",
+      "source": {
+        "label": "Local field correction",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 2,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "moderate",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 1,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "no",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-19",
+      "photos": [
+        {
+          "id": "photo-85d4e742-a62c-4502-9a43-087a96244f68",
+          "url": "/photos/18a4055dfd4eaae98b715ad9e89c12dabaf7dc5ca8f238e38499c3584952a97a.jpg",
+          "alt": "Photo of Duchamp Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e76190de-1132-4a16-bd2f-5bb0eb4fb5ff",
+          "url": "/photos/a6bcec266499f55920f64f991438235d4ad709918ae99af879bb0e320daed314.jpg",
+          "alt": "Photo of Duchamp Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-31b8a703-ace1-420c-ac96-2385ed48fb5a",
+          "url": "/photos/d01df247b6658dd96f7ead2e487186d1d3532b6e4c25b9e284d7be31570077f2.jpg",
+          "alt": "Photo of Duchamp Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "willowbank-park-playground",
+      "name": "Willowbank Park Playground",
+      "parkName": "Willowbank Park",
+      "address": "Willowbank, Davis, CA 95618",
+      "coordinates": {
+        "lat": 38.542316479641684,
+        "lng": -121.69726675000595
+      },
+      "summary": "The neighborhood playground at Willowbank Park.",
+      "cityUrl": "",
+      "googleMapsUrl": "https://maps.app.goo.gl/bPzxLohDYVA2tg8p6",
+      "source": {
+        "label": "Local field correction",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 1,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "climbing wall",
+          "spinner",
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "5–12"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "full",
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 2,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-19",
+      "photos": [
+        {
+          "id": "photo-9c942464-ca38-44dd-9a73-86fc6a772f14",
+          "url": "/photos/702f9c92dbe873473823a6e2fa7392d31f16eb285f71b0ad3806d758bfb728ab.jpg",
+          "alt": "Photo of Willowbank Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e3dc2db1-856b-480d-a15b-c6e5b8991d24",
+          "url": "/photos/0e7602481a251a87d32458c91e28ca3cb93384208289e883335beebed8a4cfe8.jpg",
+          "alt": "Photo of Willowbank Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5d20165b-196c-4450-af52-b01d0ace0edc",
+          "url": "/photos/bfcd67bb14d3790b306c357233864674e8a655060f112c3413b304a539815c5b.jpg",
+          "alt": "Photo of Willowbank Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-5e0fcfab-e8c6-4ffc-920f-f480b9dfe6a0",
+          "url": "/photos/8c387189ad7f8883e304fe8e780615a524b70a779ad407f79f22b2b6e38f090b.jpg",
+          "alt": "Photo of Willowbank Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-a494bc53-fdaa-450c-876c-116ed10dd914",
+          "url": "/photos/b214879690cbde3a1b6109847fcd2b46ff8f544b2a9ffcc50e4c2018731a31c4.jpg",
+          "alt": "Photo of Willowbank Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ],
+      "coordinatePrecision": "owner_verified"
+    },
+    {
+      "version": 1,
+      "id": "willow-creek-park-playground",
+      "name": "Willow Creek Park Playground",
+      "parkName": "Willow Creek Park",
+      "address": "3800 Cowell Blvd, Davis, CA",
+      "coordinates": {
+        "lat": 38.546781,
+        "lng": -121.705414
+      },
+      "summary": "One combined playground profile for the play equipment at Willow Creek Park.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/w7EsfBECzj4shag6A",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 2,
+        "slides": 5,
+        "climbers": 3,
+        "height": "mixed",
+        "platforms": "average",
+        "swings": {
+          "flat": 2,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": [
+          "sensory panels"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 3,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "partial",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-21",
+      "photos": [
+        {
+          "id": "photo-40274b38-d7f6-4e63-809e-cf21a9584236",
+          "url": "/photos/5f512911d2b7501949ff0875efbfd4228402edd6b6c404516ae7f7ae43428902.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-42c3b417-8805-4575-b8d6-023c12b10f2a",
+          "url": "/photos/a6c929aa0d695f6054cf722638e7d30548c41ce3a6565dd93bdd3f8d2bfc1d57.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b9519fcd-b97d-4565-a591-dcbaf3b6b777",
+          "url": "/photos/3dfaa1ffe9718f88e85b473385da64d3897cf09e55ea571b4753021846782fce.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-39eb8ad4-6a60-4ebe-8323-09191cad2b32",
+          "url": "/photos/e567a01a49dfc5f2feb6be1058472a2b93e26302bec7ba4e2c6b0a479341274b.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-742615cd-6991-41b6-8d7a-f79122f9bc5f",
+          "url": "/photos/c418610c66861ba632bdbc5ab7256f9c3ba08ebf549f8d74f09c5126d9f77811.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-b5b6f0b6-7a61-41c4-be37-56ab6ae9bf6d",
+          "url": "/photos/ce5fff64b33f4610ba099464896310eac316f2e38aa4c0658f0e7a30aa45e779.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c6822b63-0264-4702-aa25-8404b7b1e028",
+          "url": "/photos/f234930d781bb6ab8c55b4b46392cc55806d0dba735af6064c308b703adc2a9a.jpg",
+          "alt": "Photo of Willow Creek Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "woodbridge-park-playground",
+      "name": "Woodbridge Park Playground",
+      "parkName": "Woodbridge Park",
+      "address": "925 La Paz Dr, Davis, CA",
+      "coordinates": {
+        "lat": 38.54475,
+        "lng": -121.702219
+      },
+      "summary": "A south Davis neighborhood park playground.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/3UafyfwfDH2qVnPR8",
+      "source": {
+        "label": "City facility directory + GIS park centroid",
+        "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 1,
+        "height": "short",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 1,
+          "adaptive": 1
+        },
+        "features": []
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "unknown",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "unknown",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 3,
+        "parking": "unknown",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "yes",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-09-19",
+      "photos": [
+        {
+          "id": "photo-ede1b5da-079a-4414-8b31-2a2c2d160ac0",
+          "url": "/photos/6fd9998f48e78c7ecd7c945ff6af1d67378f445000bba0d090e16c4c471b7003.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ad55efd5-9870-47f0-b094-fb6b40d29e21",
+          "url": "/photos/86f53ec536446eced463e33702fce8b031dd598b9a3c64fab72906f1e9eec939.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-15d893be-7b66-4cf5-a994-f2b0acf5cd70",
+          "url": "/photos/9b2e4cf327db0a723d3404c5b2bc8bc87d82646149e1331594fbc192cb521a64.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-8e98b458-f979-4e40-bff1-47e7affaed33",
+          "url": "/photos/f0dc37330d33fb916c804a770d6ad330ac5ba62a8434ceffd90837e8c1cb10be.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-759aa07c-521d-46de-85f2-8d04f43cb37e",
+          "url": "/photos/a9e2a25ff7d3df15a7fe164e94b903ac0da8f2df006f61afce56a92dc262e81a.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-4fe9ecb2-c99f-4cf3-b636-327b34ea1cf0",
+          "url": "/photos/b482815f15ec0bd012280e7d5c8a9c3be9a93f81d9ca242d5850ad7fb4816839.jpg",
+          "alt": "Photo of Woodbridge Park Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "custom-south-community-center-playground",
+      "name": "South Community Center Playground",
+      "parkName": "",
+      "address": "Orchard Park Apartments, 5002 Orchard Park Cir, Davis, CA 95616",
+      "coordinates": {
+        "lat": 38.544277,
+        "lng": -121.765217
+      },
+      "summary": "Playground at Orchard Park apartments",
+      "cityUrl": "https://housing.ucdavis.edu/apartments/orchard-park/",
+      "googleMapsUrl": "https://maps.app.goo.gl/QaV8YHvdawr2a4859",
+      "source": {
+        "label": "Owner-added",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 2,
+        "climbers": 1,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net",
+          "balance play",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "rubber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "mostly",
+        "restroom": "on_site",
+        "drinkingFountain": false,
+        "benches": 10,
+        "picnicTables": 0,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "yes",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-16",
+      "photos": [
+        {
+          "id": "photo-007a350a-7857-4881-9567-94d8ced76a48",
+          "url": "/photos/0210c8be0eb8d26250ac87baaa3165f19f4ca72e68ef713b4dfc2bc68f11afc9.jpg",
+          "alt": "Photo of South Community Center Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-621f68b6-eb97-4861-8c4e-0c77c674b103",
+          "url": "/photos/a557ffac6992a66aa0f6daa2880b1bb717190fc98b8f024df6e2007a3764ccdd.jpg",
+          "alt": "Photo of South Community Center Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-f4c19a49-03da-4eeb-bb11-ee8d442ca4b8",
+          "url": "/photos/12e228923813e472296b7e35f49012470947564cf5754ef87f1ae792523cb4e9.jpg",
+          "alt": "Photo of South Community Center Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-522c6691-1831-453d-b0c6-c378889dfec6",
+          "url": "/photos/5774606313b4b5184668c9f041d54755641c39cbe3f4f82c2536866ef009368a.jpg",
+          "alt": "Photo of South Community Center Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-2fd870a8-fdd0-4406-84e4-192b20724a0d",
+          "url": "/photos/eb3f73dc64a736cf7d7296f3b330a0cf56c2e89b324c7d0a07dd41880f1ed9e4.jpg",
+          "alt": "Photo of South Community Center Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "custom-central-park-mini-playground",
+      "name": "Central Park Mini Playground",
+      "parkName": "Central Park",
+      "address": "4th & C St, Davis, CA",
+      "coordinates": {
+        "lat": 38.544988,
+        "lng": -121.744308
+      },
+      "summary": "Mini-playground in Central Park, located adjacent to the Farmer's Market. This is the mini-playground located south of the larger play area at the north end of Central Park.",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/q7aVdVeY65HgisoT8",
+      "source": {
+        "label": "Owner-added",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 2,
+        "height": "short",
+        "platforms": "average",
+        "swings": {
+          "flat": 0,
+          "bucket": 0,
+          "adaptive": 0
+        },
+        "features": [
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "some",
+        "shadeSeating": "mostly",
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 2,
+        "picnicTables": 0,
+        "parking": "both",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-e4e52ce1-734d-481e-9d2d-4813e5f6f7f7",
+          "url": "/photos/660c9395497c7cb337525f560763d47eee866647497efa17f0cd7db54cc0ffc6.jpg",
+          "alt": "Photo of Central Park Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-02416262-05d1-4f1a-bf01-d9101619b36b",
+          "url": "/photos/e608b1822ad77b58b559d0b6a04780e64a0d4e22bb162cf0b4b8d33d34663c13.jpg",
+          "alt": "Photo of Central Park Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "custom-tufts-mini-playground",
+      "name": "Tufts Mini Playground",
+      "parkName": "El Macero Estates",
+      "address": "5543 Tufts St, Davis, CA",
+      "coordinates": {
+        "lat": 38.548976,
+        "lng": -121.679519
+      },
+      "summary": "Two bucket swings",
+      "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
+      "googleMapsUrl": "https://maps.app.goo.gl/VstMzf8stbkyJSJT8",
+      "source": {
+        "label": "Owner-added",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 0,
+        "slides": 0,
+        "climbers": 0,
+        "height": "short",
+        "platforms": "sparse",
+        "swings": {
+          "flat": 0,
+          "bucket": 2,
+          "adaptive": 0
+        },
+        "features": []
+      },
+      "site": {
+        "ageBands": [
+          "2–5"
+        ],
+        "challenge": "gentle",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "full",
+        "shadeSeating": "full",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 0,
+        "picnicTables": 1,
+        "parking": "street",
+        "bikeRack": false
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "no",
+        "accessibleSeating": "partial"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-95139e20-9cc3-4078-bd1b-a081c7f667cb",
+          "url": "/photos/381eb2a24be43c297545dc0f3cd70f91a42b69edba6ec56d10baa484e2cd3fb7.jpg",
+          "alt": "Photo of Tufts Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "id": "custom-brentwood-mini-playground",
+      "name": "Brentwood Mini Playground",
+      "parkName": "Brentwood Greenbelt",
+      "address": "Davis, CA",
+      "coordinates": {
+        "lat": 38.543696,
+        "lng": -121.719338
+      },
+      "summary": "Mini playground on the Rosecreek Parkway Greenbelt",
+      "cityUrl": "https://www.cityofdavis.org/Home/Components/FacilityDirectory/FacilityDirectory/213/2926?selcat=1032&npage=2",
+      "googleMapsUrl": "https://maps.app.goo.gl/zAexfM5eA4iLXX4P9",
+      "source": {
+        "label": "Owner-added",
+        "url": ""
+      },
+      "playAreas": [],
+      "equipment": {
+        "structures": 1,
+        "slides": 1,
+        "climbers": 3,
+        "height": "tall",
+        "platforms": "average",
+        "swings": {
+          "flat": 1,
+          "bucket": 1,
+          "adaptive": 0
+        },
+        "features": [
+          "rope/net",
+          "spinner",
+          "balance play",
+          "sensory panels",
+          "imaginative play"
+        ]
+      },
+      "site": {
+        "ageBands": [
+          "2–5",
+          "5–12"
+        ],
+        "challenge": "mixed",
+        "surfaces": [
+          "wood fiber"
+        ],
+        "fencing": "none",
+        "gate": false,
+        "shadeEquipment": "mostly",
+        "shadeSeating": "some",
+        "restroom": "none",
+        "drinkingFountain": true,
+        "benches": 5,
+        "picnicTables": 2,
+        "parking": "street",
+        "bikeRack": true
+      },
+      "accessibility": {
+        "stepFree": "yes",
+        "accessibleSurface": "no",
+        "rampedStructure": "no",
+        "transferPlatform": "no",
+        "adaptiveSwing": "no",
+        "groundLevelSensory": "yes",
+        "accessibleSeating": "yes"
+      },
+      "observedAt": "2026-10-23",
+      "photos": [
+        {
+          "id": "photo-02f26ce3-e64f-4942-8383-bdbc96b95490",
+          "url": "/photos/3d88ef83371957a0798b6b72dd649fea2b68ce92d9e65abc026d181ba24dfe80.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-bec1c613-d346-48c3-b7e4-3de55985ab39",
+          "url": "/photos/a617f8d616c346805dd9de4a57ab15dc756c0389cb5dd60d06b258ad00be61c3.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-ff9f6a16-eaba-4d39-875b-7986f04e92fa",
+          "url": "/photos/d148a6218e8be77bab8d2c00ac2cd47ea49446120ad6a478b5714229e9084944.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-e015979d-7664-4333-8184-67d2a632bc1e",
+          "url": "/photos/b7787804bdc254138e5624ba036af5ca80439b6b0c2d8b62906b134a287fe52a.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-c15bd5cb-951f-4f98-a3e5-ee63bb644c86",
+          "url": "/photos/eac2a32a69d80589b51f129ab95777f25499d9e47f0d6220240187d67180b21f.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-41a43c48-e379-40b0-ade4-f07053653c6c",
+          "url": "/photos/04ed95e9ad59facef9f6b3914e61a13f9d61374bf562de3adb092caf0ddcde73.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        },
+        {
+          "id": "photo-7d4b42c6-0c99-47f4-a19d-06511cd5c001",
+          "url": "/photos/ded280c5887f598f95017490c5e6ff78279b49e6490e4e90024bd4d5c7435379.jpg",
+          "alt": "Photo of Brentwood Mini Playground",
+          "attribution": "Uploaded by catalog owner"
+        }
+      ]
+    }
+  ]
+}

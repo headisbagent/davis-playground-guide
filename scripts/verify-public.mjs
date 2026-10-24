@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+
+const origin = new URL(process.argv[2] || "https://davisplaygrounds.org").origin;
+assert(new URL(origin).protocol === "https:" || new URL(origin).hostname === "127.0.0.1", "Use HTTPS for a public site.");
+async function get(route) {
+  return fetch(new URL(route, origin), { redirect: "manual", signal: AbortSignal.timeout(30000) });
+}
+const home = await get("/");
+assert.equal(home.status, 200, "Home page must load.");
+assert.equal(home.headers.get("x-content-type-options"), "nosniff");
+assert(home.headers.get("content-security-policy"), "Public assets must carry security headers.");
+assert(home.headers.get("cache-control")?.includes("no-transform"), "HTML must prevent proxy analytics injection.");
+const html = await home.text();
+assert(html.includes("Davis Playgrounds"));
+assert(!html.includes("static.cloudflareinsights.com/beacon"), "Unexpected analytics injection.");
+assert.equal((await get("/favicon.svg")).status, 200);
+const response = await get("/api/catalog");
+assert.equal(response.status, 200);
+const text = await response.text();
+assert(!/"(?:privateNotes|reviews|favorites|removalNotes|removedAt)"\s*:/.test(text), "Private notebook fields leaked.");
+const { playgrounds } = JSON.parse(text);
+assert(playgrounds.length > 0);
+assert.equal(new Set(playgrounds.map((pg) => pg.id)).size, playgrounds.length);
+const configResponse = await get("/api/config");
+assert.equal(configResponse.status, 200);
+const config = await configResponse.json();
+assert.equal(config.mode, "public");
+assert.equal(typeof config.submissionsEnabled, "boolean");
+assert.deepEqual(Object.keys(config).sort(), ["mode", "submissionsEnabled", "turnstileSiteKey"]);
+
+for (const route of ["/admin/", "/api/admin/session", "/%61dmin/", "/admin%2findex.html"]) {
+  const blocked = await get(route);
+  assert([302, 303, 307, 308, 400, 401, 403, 503].includes(blocked.status), `Moderator route unexpectedly public: ${route}`);
+}
+for (const route of ["/.generated/cloudflare-secrets.json", "/.git/config", "/worker/index.js"]) {
+  assert.equal((await get(route)).status, 404, `Unexpected build artifact published: ${route}`);
+}
+const photoUrls = [...new Set(playgrounds.flatMap((pg) => pg.photos || []).map((photo) => photo.url).filter((url) => url.startsWith("/photos/")))];
+let checked = 0;
+let totalBytes = 0;
+const queue = [...photoUrls];
+await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => {
+  while (queue.length) {
+    const url = queue.shift();
+    assert(/^\/photos\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(url), "Unsafe photo URL.");
+    const image = await get(url);
+    assert.equal(image.status, 200, `Missing photo: ${url}`);
+    const bytes = Buffer.from(await image.arrayBuffer());
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), url.split("/").pop().split(".")[0], `Photo content mismatch: ${url}`);
+    totalBytes += bytes.length;
+    checked++;
+  }
+}));
+console.log(JSON.stringify({ origin, playgrounds: playgrounds.length, verifiedPhotos: checked, photoMiB: +(totalBytes / 1024 / 1024).toFixed(2), submissionsEnabled: config.submissionsEnabled, protectedRoutes: "passed", privateArtifactChecks: "passed", photoIntegrity: "passed" }));

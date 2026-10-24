@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Review suggestions · Davis Playgrounds</title>
+    <link rel="stylesheet" href="/admin/admin.css?v=20261023-1" />
+  </head>
+  <body>
+    <header class="admin-header">
+      <a href="/" class="brand">Davis Playgrounds <span>Moderation</span></a>
+      <nav aria-label="Moderator navigation">
+        <a href="/">View guide</a>
+        <a href="/cdn-cgi/access/logout">Sign out</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Community field notes</p>
+          <h1>Review suggestions</h1>
+          <p id="session-copy">Checking moderator sign-in…</p>
+        </div>
+        <button id="refresh-button" type="button">Refresh</button>
+      </div>
+      <p id="page-status" class="page-status" role="status" aria-live="polite" hidden></p>
+      <div class="review-layout">
+        <section class="queue-panel" aria-labelledby="queue-title">
+          <div class="queue-heading">
+            <h2 id="queue-title">Suggestions</h2>
+            <label>Status
+              <select id="status-filter">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </label>
+          </div>
+          <div id="submission-list" class="submission-list" aria-live="polite"></div>
+        </section>
+        <section id="review-panel" class="review-panel" aria-labelledby="review-title">
+          <h2 id="review-title" tabindex="-1">Choose a suggestion</h2>
+          <p class="muted">Compare a suggested change with the published profile, then approve or reject it. Pending suggestions are visible only to moderators.</p>
+        </section>
+      </div>
+    </main>
+    <script src="/admin/admin.js?v=20261023-1"></script>
+  </body>
+</html>

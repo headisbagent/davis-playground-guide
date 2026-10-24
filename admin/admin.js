@@ -5,6 +5,8 @@
     session: document.querySelector("#session-copy"),
     status: document.querySelector("#page-status"),
     refresh: document.querySelector("#refresh-button"),
+    queue: document.querySelector("#queue-kind"),
+    queueTitle: document.querySelector("#queue-title"),
     filter: document.querySelector("#status-filter"),
     list: document.querySelector("#submission-list"),
     panel: document.querySelector("#review-panel"),
@@ -22,6 +24,13 @@
   let busy = false;
   let loadSequence = 0;
   const decisionDrafts = new Map();
+
+  function isReviews() { return elements.queue.value === "reviews"; }
+  function draftKey(id) { return `${elements.queue.value}:${id}`; }
+  function rating(value) { return Number.isInteger(value) && value >= 1 && value <= 5 ? `${value}/5` : "Not recorded"; }
+  function itemTitle(item) {
+    return isReviews() ? item.playgroundName || "Playground review" : item.current?.name || item.changes?.name || "Playground suggestion";
+  }
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -60,6 +69,7 @@
   function setBusy(value) {
     busy = value;
     elements.refresh.disabled = value;
+    elements.queue.disabled = value;
     elements.filter.disabled = value;
     elements.panel.querySelectorAll("button, textarea").forEach((control) => { control.disabled = value || control.dataset.unavailable === "true"; });
     elements.list.querySelectorAll("button").forEach((control) => { control.disabled = value; });
@@ -67,7 +77,13 @@
 
   function date(value) {
     const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? "Date unavailable" : parsed.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    return !value || Number.isNaN(parsed.getTime()) ? "Date unavailable" : parsed.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function visitDate(value) {
+    // A visit is a calendar date, not a UTC instant; avoid shifting it to the previous local day.
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? new Date(`${value}T12:00:00`) : null;
+    return parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString(undefined, { dateStyle: "medium" }) : "Not provided";
   }
 
   function get(object, path) {
@@ -93,9 +109,10 @@
   }
 
   function renderList() {
+    elements.queueTitle.textContent = isReviews() ? "Ratings & reviews" : "Playground changes";
     elements.list.replaceChildren();
     if (!submissions.length) {
-      elements.list.append(node("p", `No ${elements.filter.value} suggestions.`, "empty-state"));
+      elements.list.append(node("p", `No ${elements.filter.value} ${isReviews() ? "reviews" : "suggestions"}.`, "empty-state"));
       return;
     }
     for (const submission of submissions) {
@@ -103,8 +120,9 @@
       button.type = "button";
       button.disabled = busy;
       button.setAttribute("aria-pressed", String(submission.id === selectedId));
-      button.append(node("span", kinds[submission.kind] || "Suggestion", "kind-label"));
-      button.append(node("strong", submission.current?.name || submission.changes?.name || "Playground suggestion"));
+      button.append(node("span", isReviews() ? "Rating & review" : kinds[submission.kind] || "Suggestion", "kind-label"));
+      button.append(node("strong", itemTitle(submission)));
+      if (isReviews()) button.append(node("small", `${submission.displayName || "Anonymous visitor"} · ${rating(submission.overall)} overall`));
       button.append(node("small", date(submission.createdAt)));
       button.addEventListener("click", () => {
         if (busy) return;
@@ -125,14 +143,15 @@
 
   function renderReview() {
     const submission = submissions.find((item) => item.id === selectedId);
-    const title = node("h2", submission ? (submission.current?.name || submission.changes?.name || kinds[submission.kind]) : "Choose a suggestion");
+    const title = node("h2", submission ? itemTitle(submission) : isReviews() ? "Choose a review" : "Choose a suggestion");
     title.id = "review-title";
     title.tabIndex = -1;
     elements.panel.replaceChildren(title);
     if (!submission) {
-      elements.panel.append(node("p", "Choose a suggestion to compare it with the published profile.", "muted"));
+      elements.panel.append(node("p", isReviews() ? "Read a visitor's rating and comment, then approve it for publication or reject it. Reviews do not change playground profiles." : "Choose a suggestion to compare it with the published profile.", "muted"));
       return;
     }
+    if (isReviews()) return renderVisitorReview(submission);
     elements.panel.append(node("p", `${kinds[submission.kind] || "Suggestion"} · ${submission.status} · ${date(submission.createdAt)}`, "review-meta"));
     if (submission.targetId) {
       const link = node("a", "Open playground in the guide");
@@ -178,40 +197,116 @@
       warning.classList.add("is-warning");
       elements.panel.append(warning);
     }
+    decisionControls(submission, {
+      placeholder: "Why this suggestion was approved or rejected",
+      actions: [
+        { action: "approve", label: submission.kind === "remove" ? "Approve removal" : "Approve and publish", unavailable: stale, className: "approve-button", confirmation: "Suggestion approved. The published guide is updated." },
+        { action: "reject", label: "Reject suggestion", className: "reject-button", confirmation: "Suggestion rejected. The published guide is unchanged." },
+      ],
+    });
+  }
+
+  function reviewHistory(review) {
+    if (Array.isArray(review.decisions) && review.decisions.length) {
+      const section = node("section", undefined, "decision-history");
+      section.append(node("h3", "Moderation history (private)"));
+      for (const decision of review.decisions) {
+        section.append(note(`${decision.action === "hide" ? "Hidden" : decision.action === "approve" ? "Approved" : "Rejected"} · ${date(decision.decidedAt)}`,
+          [decision.decidedBy, decision.note].filter(Boolean).join("\n")));
+      }
+      elements.panel.append(section);
+      return;
+    }
+    elements.panel.append(node("p", `Decision recorded${review.decidedAt ? ` on ${date(review.decidedAt)}` : ""}${review.decidedBy ? ` by ${review.decidedBy}` : ""}.`, "review-meta"));
+    if (review.decisionNote) elements.panel.append(note("Moderator note", review.decisionNote));
+  }
+
+  function renderVisitorReview(review) {
+    elements.panel.append(node("p", `Visitor review · ${review.status} · submitted ${date(review.createdAt)}`, "review-meta"));
+    if (review.playgroundId) {
+      const link = node("a", "Open playground in the guide");
+      link.href = `/#playground=${encodeURIComponent(review.playgroundId)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      elements.panel.append(link);
+    }
+    const facts = node("dl", undefined, "review-facts");
+    const fields = [
+      ["Display name", review.displayName || "Anonymous visitor"], ["Visited on", visitDate(review.visitedAt)],
+      ["Overall rating", rating(review.overall)], ["Fun", rating(review.fun)],
+      ["Condition", rating(review.condition)], ["Shade", rating(review.shade)],
+      ["Crowding", value(review.crowding)], ["Children's ages", value(review.childAges)],
+    ];
+    for (const [title, text] of fields) {
+      const pair = node("div");
+      pair.append(node("dt", title), node("dd", text));
+      facts.append(pair);
+    }
+    elements.panel.append(facts, note("Visitor comment", review.comment || "No comment provided."));
+    if (review.status !== "pending") {
+      reviewHistory(review);
+      if (review.publishedAt) elements.panel.append(node("p", `Published on ${date(review.publishedAt)}.`, "review-meta"));
+    }
+    if (review.status === "rejected") return;
+    if (review.status === "approved") {
+      elements.panel.append(note("Published review", "This review is visible in the guide and contributes to its rating averages. Hiding it removes it from public view and the averages; its moderation record is retained."));
+      decisionControls(review, {
+        placeholder: "Why this published review is being hidden",
+        actions: [{ action: "hide", label: "Hide published review", className: "reject-button hide-button", confirm: "Hide this published review? It will be removed from the public guide and rating averages. Its moderation record will be retained.", confirmation: "Review hidden. It no longer appears publicly or contributes to rating averages." }],
+      });
+      return;
+    }
+    const inactive = review.playgroundStatus !== "active";
+    if (inactive) {
+      const warning = note("Playground no longer active", "This playground has been removed from the public guide. Approval is disabled, but you can still reject this review.");
+      warning.classList.add("is-warning");
+      elements.panel.append(warning);
+    }
+    elements.panel.append(node("p", "Approval publishes this visitor's display name, rating, optional visit details, and comment. It does not change the playground's equipment or profile.", "muted"));
+    decisionControls(review, {
+      placeholder: "Why this visitor review was approved or rejected",
+      actions: [
+        { action: "approve", label: "Approve and publish review", unavailable: inactive, className: "approve-button", confirmation: "Review approved. The comment and rating are now public." },
+        { action: "reject", label: "Reject review", className: "reject-button", confirmation: "Review rejected. It has not been published." },
+      ],
+    });
+  }
+
+  function decisionControls(submission, settings) {
+    const queue = elements.queue.value;
+    const key = draftKey(submission.id);
     const controls = node("div", undefined, "decision-controls");
-    const labelNode = node("label", "Moderator note (optional)");
+    const labelNode = node("label", "Moderator note (optional; private)");
     const textarea = node("textarea");
     textarea.rows = 2;
     textarea.maxLength = 1000;
-    textarea.placeholder = "Why this suggestion was approved or rejected";
-    textarea.value = decisionDrafts.get(submission.id) || "";
-    textarea.addEventListener("input", () => { decisionDrafts.set(submission.id, textarea.value); });
+    textarea.placeholder = settings.placeholder;
+    textarea.value = decisionDrafts.get(key) || "";
+    textarea.addEventListener("input", () => { decisionDrafts.set(key, textarea.value); });
     labelNode.append(textarea);
     const buttons = node("div", undefined, "decision-buttons");
-    const approve = node("button", submission.kind === "remove" ? "Approve removal" : "Approve and publish", "approve-button");
-    const reject = node("button", "Reject suggestion", "reject-button");
-    approve.type = reject.type = "button";
-    approve.dataset.unavailable = String(stale);
-    approve.disabled = stale || busy;
-    reject.disabled = busy;
     const status = node("p", "", "decision-status");
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
-    for (const [button, action] of [[approve, "approve"], [reject, "reject"]]) {
+    for (const action of settings.actions) {
+      const button = node("button", action.label, action.className);
+      button.type = "button";
+      button.dataset.action = action.action;
+      button.dataset.unavailable = String(Boolean(action.unavailable));
+      button.disabled = Boolean(action.unavailable) || busy;
       button.addEventListener("click", async () => {
-        if (busy || button.disabled) return;
+        if (busy || button.disabled || (action.confirm && !window.confirm(action.confirm))) return;
         setBusy(true);
-        status.textContent = action === "approve" ? "Publishing the approved change…" : "Saving the decision…";
+        status.textContent = action.action === "approve" ? "Publishing the approved contribution…" : "Saving the decision…";
         try {
-          await api(`/api/admin/submissions/${encodeURIComponent(submission.id)}/${action}`, { method: "POST", body: JSON.stringify({ note: textarea.value.trim() }) });
-          decisionDrafts.delete(submission.id);
-          const confirmation = action === "approve" ? "Suggestion approved. The published guide is updated." : "Suggestion rejected. The published guide is unchanged.";
-          feedback(confirmation);
+          await api(`/api/admin/${queue}/${encodeURIComponent(submission.id)}/${action.action}`, { method: "POST", body: JSON.stringify({ note: textarea.value.trim() }) });
+          decisionDrafts.delete(key);
+          feedback(action.confirmation);
           submissions = submissions.filter((item) => item.id !== submission.id);
           selectedId = submissions[0]?.id || null;
           renderList();
           renderReview();
-          try { await loadQueue(); } catch (_) { feedback(`${confirmation} The decision was saved, but the queue could not be refreshed. Use Refresh to load the latest suggestions.`, true); }
+          try { await loadQueue(); } catch (_) { feedback(`${action.confirmation} The decision was saved, but the queue could not be refreshed. Use Refresh to load the latest queue.`, true); }
         } catch (error) {
           status.textContent = error.message;
           if (error.status === 409) {
@@ -222,18 +317,20 @@
           setBusy(false);
         }
       });
+      buttons.append(button);
     }
-    buttons.append(approve, reject);
     controls.append(labelNode, buttons, status);
     elements.panel.append(controls);
   }
 
   async function loadQueue() {
     const sequence = ++loadSequence;
-    const result = await api(`/api/admin/submissions?status=${encodeURIComponent(elements.filter.value)}`);
-    if (sequence !== loadSequence) return;
-    if (!Array.isArray(result.submissions)) throw new Error("The server returned an invalid review queue. Please refresh and try again.");
-    submissions = result.submissions;
+    const queue = elements.queue.value;
+    const status = elements.filter.value;
+    const result = await api(`/api/admin/${queue}?status=${encodeURIComponent(status)}`);
+    if (sequence !== loadSequence || queue !== elements.queue.value || status !== elements.filter.value) return;
+    if (!Array.isArray(result[queue])) throw new Error("The server returned an invalid moderation queue. Please refresh and try again.");
+    submissions = result[queue];
     if (!submissions.some((item) => item.id === selectedId)) selectedId = submissions[0]?.id || null;
     renderList();
     renderReview();
@@ -255,7 +352,19 @@
     }
   }
 
+  function changeQueue() {
+    if (busy) return;
+    // Clear the old queue immediately, including when the new queue request fails.
+    ++loadSequence;
+    submissions = [];
+    selectedId = null;
+    renderList();
+    renderReview();
+    refresh();
+  }
+
   elements.refresh.addEventListener("click", refresh);
-  elements.filter.addEventListener("change", () => { selectedId = null; refresh(); });
+  elements.queue.addEventListener("change", changeQueue);
+  elements.filter.addEventListener("change", changeQueue);
   refresh();
 })();

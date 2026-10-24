@@ -1,9 +1,9 @@
 import { accessConfiguration, authenticateModerator } from './auth.js';
 import { HttpError, mergeChanges, newPlayground, publicRecord, readJson, validateChanges, validateDecision, validateSubmission } from './validation.js';
+import { HOURLY_LIMIT, MAX_PENDING, PENDING_COUNT_SQL } from './policy.js';
+import { decideReview, listAdminReviews, publicReviews, submitReview } from './reviews.js';
 
-const MAX_PENDING = 500;
 const MAX_RATE_BUCKETS = 10000;
-const HOURLY_LIMIT = 5;
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -50,7 +50,7 @@ export function submissionsConfigured(env, hostname) {
   try { accessConfiguration(env); return true; } catch { return false; }
 }
 
-export async function verifyTurnstile(token, env, hostname, fetcher = fetch) {
+export async function verifyTurnstile(token, env, hostname, fetcher = fetch, action = 'playground-suggestion') {
   let result;
   try {
     const response = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -66,7 +66,7 @@ export async function verifyTurnstile(token, env, hostname, fetcher = fetch) {
   if (result.success !== true || typeof result.hostname !== 'string'
     || result.hostname.toLowerCase() !== hostname.toLowerCase()
     || !allowedHostnames(env).includes(result.hostname.toLowerCase())
-    || result.action !== 'playground-suggestion') {
+    || result.action !== action) {
     throw new HttpError(400, 'The bot check expired or failed. Please complete it again.');
   }
 }
@@ -90,7 +90,7 @@ async function consumeRateLimit(request, env) {
       RETURNING hits`).bind(bucket.id, bucket.expiresAt, bucket.id, MAX_RATE_BUCKETS, HOURLY_LIMIT + 1),
   ]);
   if (!result.results?.length || result.results[0].hits > HOURLY_LIMIT) {
-    throw new HttpError(429, 'Too many suggestions. Please try again in an hour.');
+    throw new HttpError(429, 'Too many contributions. Please try again in an hour.');
   }
   return bucket.id;
 }
@@ -121,7 +121,7 @@ async function submit(request, env, fetcher) {
   const result = await env.DB.prepare(`INSERT INTO submissions
     (id, kind, target_id, base_version, changes_json, reason, notes, status, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, 'pending', ?
-    WHERE (SELECT COUNT(*) FROM submissions WHERE status = 'pending') < ?
+    WHERE (${PENDING_COUNT_SQL}) < ?
       AND EXISTS (SELECT 1 FROM rate_limits WHERE bucket_id = ? AND hits <= ?)`)
     .bind(id, value.kind, value.targetId, value.baseVersion, JSON.stringify(value.changes), value.reason, value.notes,
       new Date().toISOString(), MAX_PENDING, bucketId, HOURLY_LIMIT).run();
@@ -228,14 +228,27 @@ export function createWorker({ authenticate = authenticateModerator, turnstileFe
             response = await catalog(env);
           } else if (path === '/api/submissions' && request.method === 'POST') {
             response = await submit(request, env, turnstileFetch);
+          } else if (path === '/api/reviews' && request.method === 'GET') {
+            requireDatabase(env);
+            response = json(await publicReviews(url, env));
+          } else if (path === '/api/reviews' && request.method === 'POST') {
+            sameOrigin(request);
+            requireDatabase(env);
+            response = json(await submitReview(request, env, { consumeRateLimit, verifyTurnstile, submissionsConfigured, turnstileFetch }), 201);
           } else if (path.startsWith('/api/admin/')) {
             requireDatabase(env);
             if (path === '/api/admin/session' && request.method === 'GET') response = json({ email: moderator.email });
             else if (path === '/api/admin/submissions' && request.method === 'GET') response = await listSubmissions(url, env);
+            else if (path === '/api/admin/reviews' && request.method === 'GET') response = json(await listAdminReviews(url, env));
             else {
               const match = /^\/api\/admin\/submissions\/([a-f0-9-]{36})\/(approve|reject)$/u.exec(path);
+              const reviewMatch = /^\/api\/admin\/reviews\/([a-f0-9-]{36})\/(approve|reject|hide)$/u.exec(path);
               if (match && request.method === 'POST') response = match[2] === 'approve'
                 ? await approve(match[1], request, env, moderator) : await reject(match[1], request, env, moderator);
+              else if (reviewMatch && request.method === 'POST') {
+                sameOrigin(request);
+                response = json(await decideReview(reviewMatch[1], reviewMatch[2], request, env, moderator));
+              }
               else throw new HttpError(404, 'Endpoint not found.');
             }
           } else throw new HttpError(404, 'Endpoint not found.');

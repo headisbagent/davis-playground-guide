@@ -28,8 +28,19 @@ const config = await configResponse.json();
 assert.equal(config.mode, "public");
 assert.equal(typeof config.submissionsEnabled, "boolean");
 assert.deepEqual(Object.keys(config).sort(), ["mode", "submissionsEnabled", "turnstileSiteKey"]);
+const reviewsResponse = await get(`/api/reviews?playgroundId=${encodeURIComponent(playgrounds[0].id)}`);
+assert.equal(reviewsResponse.status, 200, "Public reviews must be available.");
+const reviews = await reviewsResponse.json();
+assert(Array.isArray(reviews.reviews) && reviews.reviews.length <= 20);
+assert.equal(reviews.page, 1);
+assert.equal(typeof reviews.hasMore, "boolean");
+assert(Number.isSafeInteger(reviews.summary?.reviewCount) && reviews.summary.reviewCount >= 0);
+assert(Number.isSafeInteger(reviews.summary?.ratingCount) && reviews.summary.ratingCount >= 0);
+assert(reviews.summary.averageRating === null || (reviews.summary.averageRating >= 1 && reviews.summary.averageRating <= 5));
+const publicReviewFields = new Set(["id", "playgroundId", "displayName", "visitedAt", "overall", "fun", "condition", "shade", "crowding", "childAges", "comment", "createdAt", "publishedAt"]);
+assert(reviews.reviews.every((review) => Object.keys(review).every((key) => publicReviewFields.has(key))), "Private review moderation fields leaked.");
 
-for (const route of ["/admin/", "/api/admin/session", "/%61dmin/", "/admin%2findex.html"]) {
+for (const route of ["/admin/", "/api/admin/session", "/api/admin/reviews", "/%61dmin/", "/admin%2findex.html"]) {
   const blocked = await get(route);
   assert([302, 303, 307, 308, 400, 401, 403, 503].includes(blocked.status), `Moderator route unexpectedly public: ${route}`);
 }
@@ -52,4 +63,4 @@ await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => 
     checked++;
   }
 }));
-console.log(JSON.stringify({ origin, playgrounds: playgrounds.length, verifiedPhotos: checked, photoMiB: +(totalBytes / 1024 / 1024).toFixed(2), submissionsEnabled: config.submissionsEnabled, protectedRoutes: "passed", privateArtifactChecks: "passed", photoIntegrity: "passed" }));
+console.log(JSON.stringify({ origin, playgrounds: playgrounds.length, verifiedPhotos: checked, photoMiB: +(totalBytes / 1024 / 1024).toFixed(2), submissionsEnabled: config.submissionsEnabled, publicReviews: "passed", protectedRoutes: "passed", privateArtifactChecks: "passed", photoIntegrity: "passed" }));

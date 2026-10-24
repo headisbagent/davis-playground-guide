@@ -1,11 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // Execute the production schema and SQL against real SQLite. D1's batch contract
 // is atomic; this adapter models that contract rather than matching SQL strings.
 export function sqliteD1() {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../../migrations/0001_initial.sql', import.meta.url), 'utf8'));
+  const migrations = new URL('../../migrations/', import.meta.url);
+  for (const name of readdirSync(migrations).filter((name) => /^\d+.*\.sql$/u.test(name)).sort()) {
+    db.exec(readFileSync(new URL(name, migrations), 'utf8'));
+  }
   function prepare(sql) {
     const statement = db.prepare(sql);
     let values = [];

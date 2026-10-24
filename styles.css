@@ -52,6 +52,8 @@ body.dialog-open {
 [data-public-only][hidden],
 #editor-verification-retry[hidden],
 #removal-verification-retry[hidden],
+#review-verification-retry[hidden],
+.public-review-controls button[hidden],
 .public-mode [data-local-only] {
   display: none !important;
 }
@@ -416,7 +418,7 @@ textarea:focus-visible {
 .intro h1 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(23px, 2vw, 32px);
+  font-size: clamp(21px, 1.85vw, 30px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.045em;
@@ -1495,6 +1497,72 @@ textarea:focus-visible {
   line-height: 1.5;
 }
 
+.public-review-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.public-review-author time {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.review-card .public-review-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.public-review-status {
+  margin: 12px 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.public-review-status.is-error {
+  color: var(--danger);
+}
+
+.public-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.public-review-controls .button {
+  padding-right: 13px;
+  padding-left: 13px;
+  font-size: 11px;
+}
+
+.public-review-submission {
+  margin-top: 16px;
+}
+
+.review-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.review-consent input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--forest);
+}
+
 .review-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1544,7 +1612,8 @@ textarea:focus-visible {
   box-shadow: var(--shadow-lg);
 }
 
-.edit-dialog {
+.edit-dialog,
+.review-dialog {
   height: min(880px, calc(100vh - 32px));
   height: min(880px, calc(100dvh - 32px));
 }
@@ -2591,7 +2660,7 @@ textarea:focus-visible {
 
   .intro h1 {
     max-width: 580px;
-    font-size: clamp(19px, 5.2vw, 26px);
+    font-size: clamp(17px, 4.6vw, 23px);
   }
 
   .intro-lede {
@@ -2702,7 +2771,8 @@ textarea:focus-visible {
     border-radius: 22px 22px 0 0;
   }
 
-  .edit-dialog {
+  .edit-dialog,
+  .review-dialog {
     height: calc(100vh - 16px);
     height: calc(100dvh - 16px);
   }

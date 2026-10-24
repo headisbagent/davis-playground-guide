@@ -1,10 +1,12 @@
 # Public deployment and maintenance
 
-The repository supports a public Cloudflare Workers website backed by D1, anonymous suggestions checked by Turnstile, and an Access-protected moderator queue. These instructions describe setup and operation; they do not confirm that a deployment or Access configuration has been completed.
+The repository supports a public Cloudflare Workers website backed by D1, anonymous suggestions and visitor reviews checked by Turnstile, and Access-protected moderator queues. These instructions describe setup and operation; they do not confirm that a deployment or Access configuration has been completed.
 
 ## Data boundaries
 
 `config.js` keeps the root application in local-notebook mode. Its IndexedDB data, private notes, ratings, favorites, and JSON backups stay separate from the public database. Public builds generate their own configuration.
+
+Public visitor reviews are separate new contributions, not an export of the owner's private visit journal. Visitors can submit an optional display name, ratings, visit date, children's age groups, crowding observations, and a comment. Pending and rejected reviews, moderator email addresses, decision notes, and moderation audit history are private. Only approved reviews for active playgrounds appear publicly and contribute to rating averages. Do not include private information about children or other visitors in public comments.
 
 The initial public export has **46 active profiles and 267 existing photos** (66.09 MiB of image data). One hidden location is excluded. Only explicitly allowed public fields are exported, including equipment observations, amenities, accessibility observations, image captions/attribution, and observation dates. Unknown counts remain different from zero. The exporter validates image signatures and uses content hashes for filenames.
 
@@ -33,7 +35,7 @@ Run commands from the project directory with Node.js 22+ and `npm ci` completed.
    | `TURNSTILE_HOSTNAMES` | Comma-separated allowed hostnames, already set in Wrangler configuration |
    | `RATE_LIMIT_SALT` | A cryptographically random secret of at least 32 characters |
 
-   Use `npx wrangler secret put NAME` for private values, or the dashboard's Worker secrets settings. The site key is intentionally returned to browsers; the secret key and rate-limit salt are not. The server verifies the token, hostname, and `playground-suggestion` action. Suggestions stay disabled when configuration is incomplete.
+   Use `npx wrangler secret put NAME` for private values, or the dashboard's Worker secrets settings. The site key is intentionally returned to browsers; the secret key and rate-limit salt are not. The server verifies the token, hostname, and the action for the specific form (`playground-suggestion` or `playground-review`). Suggestions and reviews stay disabled when configuration is incomplete.
 
 3. **Access:** create a Zero Trust organization on the Free plan and explicitly add **One-time PIN** under identity providers if using email-code login. Create one self-hosted Access application covering `/admin` and `/api/admin`, including all child paths, on both custom hostnames. Keep them in the same application so the UI and API share its audience. Add an **Allow** policy for only the authorized moderator email. Keep the public map outside this application. Follow Cloudflare's [application setup](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) and [One-time PIN instructions](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/).
 
@@ -52,10 +54,13 @@ Run commands from the project directory with Node.js 22+ and `npm ci` completed.
 
 ```powershell
 npm test
+npm run db:migrate:remote
 npm run build
 npm run deploy
 npm run verify:public
 ```
+
+Apply pending migrations before deploying a Worker that uses new tables. The community-review feature adds `0002_community_reviews.sql`; it preserves existing catalog records and profile suggestions. Take a private D1 backup before production database maintenance.
 
 The build publishes only `.generated/site` assets with the Worker. The read-only verification script checks the live catalog, protected routes, private-file exclusions, and content hashes of every referenced hosted photo; supply a different origin with `npm run verify:public -- https://www.davisplaygrounds.org`. Check photo galleries and the real map in a browser too. Test a genuine browser suggestion through Turnstile, confirm it stays absent from the public catalog while pending, sign in at `/admin/`, and approve/reject it. Signed-out requests to moderator pages and endpoints must not reveal the queue. Approval immediately changes D1; refreshing the public guide loads that catalog. The initial static catalog is a fallback if the live API is unavailable, and suggestions are disabled in that situation. HTML responses include `no-transform` to prevent automatic analytics-script injection while preserving the site's security policy.
 
@@ -63,9 +68,13 @@ The build publishes only `.generated/site` assets with the Worker. The read-only
 
 Visitors and the owner use the public site's suggestion forms for additions, edits, and removals. The queue supports pending, approved, and rejected history. Approving a removal archives the record. A suggestion based on an older profile version cannot overwrite a newer approved change; reject the outdated suggestion and submit a fresh one. There is currently no moderator restore button or public photo-upload workflow.
 
+For ratings and comments, choose **Ratings & reviews** in the moderator page's **Queue** menu. This is separate from **Playground changes**. Review submissions do not change equipment observations or increment a playground profile's version. Approve and publish a pending review, or reject it without publication. Approval is disabled for archived playgrounds. Only approved ratings count toward averages, and missing category ratings do not count as zero. Comment-only reviews are supported. In the Approved filter, **Hide published review** removes a review and its ratings from the public guide after confirmation. The Rejected filter retains hidden/rejected reviews and their private moderation history; a hidden review cannot be republished by replaying its old approval request.
+
+Public reviews require no visitor account or email. They use the same server-side bot verification and abuse limits as profile suggestions. Anonymous submissions can still attract spam or misleading content, so moderate claims, identifying details, inappropriate comments, and duplicates before publishing. Display names are unverified pseudonyms. Moderator notes are private and should explain decisions without collecting unnecessary personal information.
+
 The owner can still maintain a separate private local notebook with photos and notes. Those changes do not sync to the website automatically. To prepare a new sanitized snapshot, run `npm run export:public -- --backup PATH --dry-run`, review the aggregate validation result, then repeat without `--dry-run`. `npm run build` includes only referenced public image files. Exporting/building alone does not update existing D1 records; coordinate any future owner photo/catalog import with the live database rather than overwriting approved contributions.
 
-Before database maintenance, export a private backup with `npx wrangler d1 export davis-playgrounds --remote --output=.generated/d1-backup.sql`. Retain public image files alongside database backups: D1 stores image references, not image bytes. Backups may include private submission notes and moderator audit information; keep them out of Git and public hosting. Monitor the pending queue and Cloudflare usage dashboard. The server limits suggestions to five per hourly IP-derived bucket and caps the pending queue at 500; raw IP addresses are not stored in D1.
+Before database maintenance, export a private backup with `npx wrangler d1 export davis-playgrounds --remote --output=.generated/d1-backup.sql`. Retain public image files alongside database backups: D1 stores image references, not image bytes. Backups may include private submission notes and moderator audit information; keep them out of Git and public hosting. Monitor both pending queues and the Cloudflare usage dashboard. Profile suggestions and visitor reviews share a combined limit of five submissions per hourly IP-derived bucket and 500 pending items; raw IP addresses are not stored in D1.
 
 ## Cost and free-plan limits
 

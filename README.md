@@ -8,9 +8,9 @@ A map and field guide to playgrounds around Davis, California, with equipment co
 
 The **local notebook** keeps the original private workflow: add/edit/remove locations, upload up to 12 photos per playground, choose a cover photo, keep visit ratings and private notes, and export/import backups. Changes stay in this browser's IndexedDB. `config.js` selects this mode by default.
 
-The **public build** displays the shared catalog and existing photos. Visitors can suggest locations, profile corrections, or removals without creating accounts. Turnstile and server validation protect submissions; changes remain in a private queue until the moderator approves them. The moderator signs in through Cloudflare Access at `/admin/`. Public photo uploads, reviews, favorites, notebook imports, and private notes are not enabled.
+The **public build** displays the shared catalog and existing photos. Visitors can suggest locations, profile corrections, or removals, and submit playground ratings and comments without creating accounts. Turnstile and server validation protect submissions. Profile changes and visitor reviews have separate private queues; nothing is published until a moderator approves it. Only approved visitor reviews contribute to public rating averages. The moderator signs in through Cloudflare Access at `/admin/` and can also hide a previously published review. Public photo uploads, favorites, notebook imports, and private notes are not enabled.
 
-The launch export contains **46 active playground profiles and 267 photos**. Its recursive public-field whitelist excludes private notes, visit entries, ratings, favorites, removal notes, and the hidden location. The raw notebook backup must remain private and must never be committed or deployed.
+The launch export contains **46 active playground profiles and 267 photos**. Its recursive public-field whitelist excludes private notes, original notebook visit entries and ratings, favorites, removal notes, and the hidden location. Public reviews are new, explicitly submitted contributions; original private notebook reviews are not republished. The raw notebook backup must remain private and must never be committed or deployed.
 
 Blank counts mean not checked; a recorded `0` means checked and absent. Accessibility observations are not claims of ADA compliance.
 

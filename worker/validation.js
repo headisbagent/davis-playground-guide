@@ -133,6 +133,38 @@ export function validateSubmission(value) {
   return { kind, targetId, baseVersion, changes, reason, notes, token };
 }
 
+export function validatePlaygroundId(value, path = 'playgroundId') {
+  const id = text(100, true)(value, path);
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/u.test(id)) fail('Invalid playground ID.');
+  return id;
+}
+
+export function validateReview(value) {
+  const rating = (number, path) => number === null ? null : choice([1, 2, 3, 4, 5])(number, path);
+  const validated = fields(value, {
+    playgroundId: validatePlaygroundId,
+    displayName: text(60), visitedAt: date,
+    overall: rating, fun: rating, condition: rating, shade: rating,
+    crowding: choice(['unknown', 'quiet', 'comfortable', 'busy', 'packed']),
+    childAges: list(['0–2', '2–5', '5–8', '9–12']), comment: text(1500),
+    publishConsent: choice([true]), turnstileToken: text(2048, true), website: text(500),
+  }, 'review');
+  if (!validated.playgroundId) fail('A playground ID is required.');
+  if (validated.publishConsent !== true) fail('Please consent to publishing this review.');
+  if (!validated.turnstileToken) fail('Please complete the bot check.');
+  if (validated.website) fail('This review could not be accepted.');
+  const review = {
+    playgroundId: validated.playgroundId,
+    displayName: validated.displayName || 'Anonymous visitor', visitedAt: validated.visitedAt || '',
+    overall: validated.overall ?? null, fun: validated.fun ?? null,
+    condition: validated.condition ?? null, shade: validated.shade ?? null,
+    crowding: validated.crowding || 'unknown', childAges: validated.childAges || [],
+    comment: validated.comment || '', token: validated.turnstileToken,
+  };
+  if (review.overall === null && !review.comment) fail('Include a comment or an overall rating.');
+  return review;
+}
+
 export function mergeChanges(base, changes) {
   const result = structuredClone(base);
   for (const [key, value] of Object.entries(changes)) {

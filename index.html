@@ -24,7 +24,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20261023-2" />
+    <link rel="stylesheet" href="styles.css?v=20261024-1" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -61,7 +61,7 @@
       <section class="intro" aria-labelledby="intro-title">
         <div class="intro-copy">
           <p class="eyebrow">A field guide for curious families</p>
-          <h1 id="intro-title">Every playground has <br /><em>its own kind of magic.</em></h1>
+          <h1 id="intro-title">A Dad, A Dog, and a Daughter's Davis Playground Guide</h1>
           <p class="intro-lede">
             Compare equipment, shade, age fit, and accessibility observations across Davis—then keep notes from every adventure.
           </p>
@@ -375,12 +375,12 @@
       </form>
     </dialog>
 
-    <dialog id="review-dialog" class="app-dialog review-dialog">
+    <dialog id="review-dialog" class="app-dialog review-dialog" aria-labelledby="review-dialog-title">
       <form id="review-form" method="dialog">
         <div class="dialog-header">
           <div>
-            <p class="eyebrow">Visit journal</p>
-            <h2>Add a visit note</h2>
+            <p class="eyebrow" id="review-dialog-eyebrow">Visit journal</p>
+            <h2 id="review-dialog-title">Add a visit note</h2>
             <p id="review-place-name" class="dialog-subtitle"></p>
           </div>
           <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close without saving">
@@ -390,8 +390,9 @@
         <div class="dialog-body">
           <input name="playgroundId" type="hidden" />
           <div class="form-grid two-columns">
-            <label>Visited on <input name="visitedAt" type="date" required /></label>
-            <label>Overall rating
+            <label class="wide" data-public-only hidden>Display name (optional) <input name="displayName" maxlength="60" placeholder="Anonymous visitor" autocomplete="nickname" /></label>
+            <label><span id="review-visited-label">Visited on</span> <input name="visitedAt" type="date" required /></label>
+            <label><span id="review-overall-label">Overall rating</span>
               <select name="overall" required>
                 <option value="">Choose…</option>
                 <option value="5">5 — A new favorite</option>
@@ -424,12 +425,20 @@
           <label class="standalone-label">Comment
             <textarea name="comment" rows="5" maxlength="1500" placeholder="What worked, what didn’t, and what should we remember?"></textarea>
           </label>
+          <div class="public-review-submission" data-public-only hidden>
+            <p class="field-help">Leave a rating, a comment, or both. Please describe the playground and avoid names, contact details, or other personal information.</p>
+            <label class="review-consent"><input name="publishConsent" type="checkbox" /> <span>I agree that this review and my display name will be public after moderator approval.</span></label>
+            <label class="submission-honeypot" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+            <div id="review-turnstile" class="submission-verification" aria-label="Bot verification"></div>
+            <button id="review-verification-retry" class="text-button" type="button" hidden>Retry verification</button>
+          </div>
         </div>
+        <p class="edit-dialog-status" id="review-dialog-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
         <div class="dialog-footer">
           <p><span class="privacy-dot"></span> Private on this device</p>
           <div>
             <button class="button button-secondary" type="button" data-close-dialog>Cancel</button>
-            <button class="button button-primary" type="submit">Save visit</button>
+            <button class="button button-primary" id="save-review-button" type="submit">Save visit</button>
           </div>
         </div>
       </form>
@@ -592,8 +601,8 @@
       integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB"
       crossorigin="anonymous"
     ></script>
-    <script src="config.js?v=20261023-2"></script>
-    <script src="data/playgrounds.js?v=20261023-2"></script>
-    <script src="app.js?v=20261023-2"></script>
+    <script src="config.js?v=20261024-1"></script>
+    <script src="data/playgrounds.js?v=20261024-1"></script>
+    <script src="app.js?v=20261024-1"></script>
   </body>
 </html>

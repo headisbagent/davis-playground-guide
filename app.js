@@ -42,7 +42,9 @@
   const verification = {
     editor: { token: "", widgetId: null, generation: 0 },
     removal: { token: "", widgetId: null, generation: 0 },
+    review: { token: "", widgetId: null, generation: 0 },
   };
+  const publicReviewStates = new Map();
 
   const elements = {
     list: document.querySelector("#playground-list"),
@@ -86,6 +88,8 @@
     reviewDialog: document.querySelector("#review-dialog"),
     reviewForm: document.querySelector("#review-form"),
     reviewPlaceName: document.querySelector("#review-place-name"),
+    reviewStatus: document.querySelector("#review-dialog-status"),
+    saveReview: document.querySelector("#save-review-button"),
     exportButton: document.querySelector("#export-button"),
     importButton: document.querySelector("#import-button"),
     importInput: document.querySelector("#import-file-input"),
@@ -113,6 +117,7 @@
   let locationSavePending = false;
   let editorSession = 0;
   let editorBaseline = null;
+  let reviewBaseline = null;
   let lastSaveError = "";
   let storageBackend = "memory";
   let indexedDbReadFailed = false;
@@ -231,7 +236,16 @@
     document.querySelector("#playground-form .dialog-footer > p").textContent = "Published only after moderator approval";
     document.querySelector("#playground-form fieldset:last-of-type").previousElementSibling.querySelector("legend").textContent = "05 Observations";
     document.querySelector("#remove-location-description").textContent = "Report a closed, duplicate, or incorrect location for moderator review. The published map stays unchanged until the report is approved.";
-    document.querySelector("#about-dialog .prose").innerHTML = `<p>A local field guide to playgrounds across Davis, California, with equipment counts, photos, shade, age fit, and accessibility observations.</p><h3>Help keep the guide current</h3><p>Suggest a playground, update a profile, or report a closed or incorrect location. Suggestions go to a moderator before publication. Visitor sign-in is not required, and photo uploads are currently limited to the guide’s owner.</p><h3>What “not checked” means</h3><p>An empty count or “not checked” is different from zero: that feature has not yet been verified.</p><h3>Photos and map</h3><p>Photos were contributed by the guide’s owner. Google Maps links open separately. The basemap is displayed with OpenFreeMap using OpenStreetMap data.</p><h3>Personal information</h3><p>Suggestions are held privately for moderator review. Do not include personal information in your submission. Equipment and accessibility details are observations, not official safety or ADA assessments.</p>`;
+    document.querySelector("#review-dialog-title").textContent = "Add a playground review";
+    document.querySelector("#review-dialog-eyebrow").textContent = "For moderator approval";
+    document.querySelector("#review-visited-label").textContent = "Visited on (optional)";
+    document.querySelector("#review-overall-label").textContent = "Overall rating (optional)";
+    elements.reviewForm.elements.visitedAt.required = false;
+    elements.reviewForm.elements.overall.required = false;
+    elements.reviewForm.elements.publishConsent.required = true;
+    elements.reviewForm.elements.comment.placeholder = "What should other families know about this playground?";
+    elements.reviewForm.querySelector(".dialog-footer > p").textContent = "Public only after moderator approval";
+    document.querySelector("#about-dialog .prose").innerHTML = `<p>A local field guide to playgrounds across Davis, California, with equipment counts, photos, shade, age fit, and accessibility observations.</p><h3>Help keep the guide current</h3><p>Suggest a playground, update a profile, or report a closed or incorrect location. Suggestions go to a moderator before publication. Visitor sign-in is not required, and photo uploads are currently limited to the guide’s owner.</p><h3>Ratings and reviews</h3><p>Share an overall rating, a comment, or both. Reviews and display names become public only after moderator approval. Rating averages use approved overall ratings; comment-only reviews do not affect the average. Your private notebook’s visit notes are never published automatically.</p><h3>What “not checked” means</h3><p>An empty count or “not checked” is different from zero: that feature has not yet been verified.</p><h3>Photos and map</h3><p>Photos were contributed by the guide’s owner. Google Maps links open separately. The basemap is displayed with OpenFreeMap using OpenStreetMap data.</p><h3>Personal information</h3><p>Suggestions and reviews are held privately for moderator review. Do not include personal information in your submission. Equipment and accessibility details are observations, not official safety or ADA assessments.</p>`;
   }
 
   function loadTurnstile() {
@@ -259,11 +273,13 @@
 
   function verificationFeedback(kind, message, error = false) {
     if (kind === "editor") setEditorStatus(message, error);
+    else if (kind === "review") setReviewStatus(message, error);
     else setLocationFeedback(elements.removeLocationStatus, message, error);
   }
 
   function updateVerificationControls(kind) {
     if (kind === "editor") updateEditorSaveButton();
+    else if (kind === "review") updateReviewSaveButton();
     else {
       elements.removeLocationSubmit.disabled = locationSavePending || !suggestionsAvailable() || !verification.removal.token;
       elements.removeLocationSubmit.textContent = locationSavePending ? "Sending…" : "Send report";
@@ -286,16 +302,16 @@
     const retry = document.querySelector(`#${kind}-verification-retry`);
     retry.hidden = true;
     if (!suggestionsAvailable()) {
-      verificationFeedback(kind, "Suggestions are temporarily unavailable. Your form will not be saved locally.", true);
+      verificationFeedback(kind, `${kind === "review" ? "Review submissions" : "Suggestions"} are temporarily unavailable. Your form will not be saved locally.`, true);
       return;
     }
-    verificationFeedback(kind, "Your suggestion will be reviewed before it appears in the guide.");
+    verificationFeedback(kind, `Your ${kind === "review" ? "review" : "suggestion"} will be reviewed before it appears in the guide.`);
     try {
       const turnstile = await loadTurnstile();
       if (generation !== state.generation) return;
-      state.widgetId = turnstile.render(kind === "editor" ? "#editor-turnstile" : "#removal-turnstile", {
+      state.widgetId = turnstile.render(`#${kind}-turnstile`, {
         sitekey: publicConfig.turnstileSiteKey,
-        action: "playground-suggestion",
+        action: kind === "review" ? "playground-review" : "playground-suggestion",
         "response-field": false,
         callback: (token) => {
           if (generation !== state.generation) return;
@@ -326,11 +342,11 @@
     }
   }
 
-  async function sendSuggestion(kind, payload) {
+  async function sendSuggestion(kind, payload, endpoint = "/api/submissions") {
     const state = verification[kind];
     if (!suggestionsAvailable() || !state.token) throw new Error("Complete the verification check before sending.");
     try {
-      return await apiJson("/api/submissions", {
+      return await apiJson(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, turnstileToken: state.token }),
@@ -388,6 +404,50 @@
       setLocationFeedback(elements.removeLocationStatus, `${error.message} Your report is still here.`, true);
     } finally {
       setLocationSaving(false);
+    }
+  }
+
+  async function submitPublicReview() {
+    const form = elements.reviewForm;
+    if (reviewSavePending || !form.reportValidity()) return;
+    const data = new FormData(form);
+    const overall = nullableNumber(data.get("overall"));
+    const comment = String(data.get("comment") || "").trim();
+    if (overall === null && !comment) {
+      setReviewStatus("Add an overall rating, a comment, or both before sending.", true, true);
+      form.elements.comment.focus();
+      return;
+    }
+    const playgroundId = String(data.get("playgroundId") || "");
+    if (!currentPlayground(playgroundId)) {
+      setReviewStatus("This playground is no longer available. Your review is still here.", true, true);
+      return;
+    }
+    const payload = {
+      playgroundId,
+      displayName: String(data.get("displayName") || "").trim(),
+      visitedAt: String(data.get("visitedAt") || ""),
+      overall,
+      fun: nullableNumber(data.get("fun")),
+      condition: nullableNumber(data.get("condition")),
+      shade: nullableNumber(data.get("shade")),
+      crowding: String(data.get("crowding") || "unknown"),
+      childAges: checkboxValues(data, "childAges"),
+      comment,
+      publishConsent: data.get("publishConsent") === "on",
+      website: String(data.get("website") || ""),
+    };
+    setReviewSaving(true);
+    setReviewStatus("Sending your review for moderator approval…");
+    try {
+      await sendSuggestion("review", payload, "/api/reviews");
+      reviewBaseline = null;
+      closeDialog(elements.reviewDialog);
+      showToast("Review received. It will appear after moderator approval.");
+    } catch (error) {
+      setReviewStatus(`${error.message} Your review is still here.`, true, true);
+    } finally {
+      setReviewSaving(false);
     }
   }
 
@@ -1182,7 +1242,7 @@
     add(pg.site.ageBands.length > 0, `Ages ${pg.site.ageBands.filter((age) => age !== "not_posted").join(" + ") || "not posted"}`);
     add(isKnown(pg.site.challenge), `${titleCase(pg.site.challenge)} challenge`);
     add(pg.site.surfaces.length > 0, pg.site.surfaces.map(titleCase).join(" + "));
-    add(isKnown(pg.site.fencing), `${titleCase(pg.site.fencing)} fencing`);
+    add(isKnown(pg.site.fencing), pg.site.fencing === "none" ? "No fencing" : `${titleCase(pg.site.fencing)} fencing`);
     add(pg.site.gate === true, "Gate present");
     add(isKnown(pg.site.shadeEquipment), `${titleCase(pg.site.shadeEquipment)} equipment shade`);
     add(isKnown(pg.site.shadeSeating), `${titleCase(pg.site.shadeSeating)} seating shade`);
@@ -1251,6 +1311,132 @@
           })
           .join("")}
       </div>`;
+  }
+
+  function publicReviewState(playgroundId) {
+    if (!publicReviewStates.has(playgroundId)) {
+      publicReviewStates.set(playgroundId, {
+        reviews: [], summary: null, page: 0, hasMore: false,
+        loaded: false, loading: false, error: "", failedPage: null, pendingPage: null,
+      });
+    }
+    return publicReviewStates.get(playgroundId);
+  }
+
+  function publicReviewSectionMarkup(pg) {
+    return `<section class="detail-section public-reviews-section" id="public-reviews-section" data-review-playground="${escapeHtml(pg.id)}" aria-labelledby="public-reviews-title">
+      <div class="section-heading"><h3 id="public-reviews-title">Playground ratings &amp; reviews</h3></div>
+      <p class="field-help">Reviews are public after moderator approval.</p>
+      <div id="public-review-summary"></div>
+      <div class="review-list" id="public-review-list"></div>
+      <p class="public-review-status" id="public-review-status" role="status" aria-live="polite"></p>
+      <div class="public-review-controls">
+        <button class="button button-secondary" type="button" data-detail-action="review" ${suggestionsAvailable() ? "" : "disabled"}>Add a review</button>
+        <button class="button button-secondary" type="button" data-review-action="more" hidden>Show more reviews</button>
+        <button class="button button-secondary" type="button" data-review-action="retry" hidden>Retry loading reviews</button>
+      </div>
+    </section>`;
+  }
+
+  function validReviewRating(value) {
+    return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 5;
+  }
+
+  function publicReviewMarkup(review) {
+    const tags = [
+      ["fun", "Fun"], ["condition", "Condition"], ["shade", "Shade"],
+    ].filter(([key]) => validReviewRating(review[key]))
+      .map(([key, label]) => `${label}: ${review[key]}/5`);
+    if (["quiet", "comfortable", "busy", "packed"].includes(review.crowding)) tags.push(titleCase(review.crowding));
+    if (Array.isArray(review.childAges)) {
+      review.childAges.filter((age) => ["0–2", "2–5", "5–8", "9–12"].includes(age)).forEach((age) => tags.push(`Ages ${age}`));
+    }
+    const date = review.visitedAt || review.publishedAt || review.createdAt || "";
+    return `<article class="review-card" data-public-review-id="${escapeHtml(review.id)}">
+      <div class="public-review-author"><strong>${escapeHtml(review.displayName || "Anonymous visitor")}</strong>${date ? `<time datetime="${escapeHtml(date)}">${review.visitedAt ? "Visited" : "Published"} ${escapeHtml(formatDate(date))}</time>` : ""}</div>
+      ${validReviewRating(review.overall) ? starRow(review.overall) : '<span class="rating-meta">Comment only</span>'}
+      ${review.comment ? `<p class="public-review-comment">${escapeHtml(review.comment)}</p>` : ""}
+      ${tags.length ? `<div class="review-tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>` : ""}
+    </article>`;
+  }
+
+  function renderPublicReviews(playgroundId) {
+    const section = document.querySelector("#public-reviews-section");
+    if (!section || selectedId !== playgroundId || section.dataset.reviewPlayground !== playgroundId) return;
+    const state = publicReviewState(playgroundId);
+    const summary = section.querySelector("#public-review-summary");
+    const list = section.querySelector("#public-review-list");
+    const status = section.querySelector("#public-review-status");
+    const more = section.querySelector("[data-review-action='more']");
+    const retry = section.querySelector("[data-review-action='retry']");
+    section.setAttribute("aria-busy", String(state.loading));
+    if (state.loaded && state.summary) {
+      const reviewCount = Math.max(0, Number(state.summary.reviewCount) || 0);
+      const ratingCount = Math.max(0, Number(state.summary.ratingCount) || 0);
+      const average = state.summary.averageRating;
+      const rated = ratingCount > 0 && typeof average === "number" && Number.isFinite(average) && average >= 1 && average <= 5;
+      summary.innerHTML = `<div class="rating-summary">
+        <strong class="rating-number">${rated ? average.toFixed(1) : "—"}</strong>
+        <div>${rated ? starRow(average) : '<span class="rating-meta">No overall ratings yet</span>'}<div class="rating-meta">${pluralize(reviewCount, "approved review")} · ${pluralize(ratingCount, "overall rating")}</div></div>
+      </div>`;
+    } else summary.replaceChildren();
+    if (list.renderedReviews !== state.reviews) {
+      const scroll = elements.detailPanel.scrollTop;
+      const appending = state.page > 1 && list.children.length > 0;
+      list.innerHTML = state.reviews.map(publicReviewMarkup).join("");
+      list.renderedReviews = state.reviews;
+      if (appending) elements.detailPanel.scrollTop = scroll;
+    }
+    status.classList.toggle("is-error", Boolean(state.error));
+    status.textContent = state.error
+      ? `${state.loaded ? "More reviews" : "Reviews"} could not be loaded. ${state.error}`
+      : state.loading
+        ? (state.loaded ? "Loading more approved reviews…" : "Loading approved reviews…")
+        : state.loaded && !state.reviews.length ? "No approved reviews yet. You can be the first to share a visit." : "";
+    status.hidden = !status.textContent;
+    more.hidden = !state.loaded || !state.hasMore;
+    more.disabled = state.loading;
+    more.textContent = state.loading && state.pendingPage > 1 ? "Loading more…" : "Show more reviews";
+    retry.hidden = !state.error;
+    retry.disabled = state.loading;
+  }
+
+  async function loadPublicReviews(playgroundId, requestedPage = null) {
+    if (!IS_PUBLIC) return;
+    const state = publicReviewState(playgroundId);
+    if (state.loading || (requestedPage === null && state.loaded)) {
+      renderPublicReviews(playgroundId);
+      return;
+    }
+    const page = requestedPage || 1;
+    state.loading = true;
+    state.pendingPage = page;
+    state.error = "";
+    renderPublicReviews(playgroundId);
+    try {
+      const result = await apiJson(`/api/reviews?playgroundId=${encodeURIComponent(playgroundId)}&page=${page}`);
+      if (!Array.isArray(result.reviews) || !isPlainObject(result.summary) || Number(result.page) !== page) {
+        throw new Error("The server returned an incomplete response. Please retry.");
+      }
+      const incoming = result.reviews.filter((review) => review && typeof review.id === "string" && review.playgroundId === playgroundId);
+      if (page === 1) state.reviews = incoming;
+      else {
+        const ids = new Set(state.reviews.map((review) => review.id));
+        state.reviews = [...state.reviews, ...incoming.filter((review) => !ids.has(review.id))];
+      }
+      state.summary = result.summary;
+      state.page = page;
+      state.hasMore = result.hasMore === true;
+      state.loaded = true;
+      state.failedPage = null;
+    } catch (error) {
+      state.error = error.message || "Please retry.";
+      state.failedPage = page;
+    } finally {
+      state.loading = false;
+      state.pendingPage = null;
+      renderPublicReviews(playgroundId);
+    }
   }
 
   function renderDetail(pg) {
@@ -1340,7 +1526,7 @@
             : ""
         }
 
-        ${IS_PUBLIC ? "" : `<section class="detail-section">
+        ${IS_PUBLIC ? publicReviewSectionMarkup(pg) : `<section class="detail-section">
           <div class="section-heading"><h3>Visit journal</h3><small>Private on this device</small></div>
           ${reviewMarkup(pg)}
           <button class="button button-secondary add-review-button" type="button" data-detail-action="review">
@@ -1379,6 +1565,10 @@
         thumbnail.remove();
       });
     });
+    if (IS_PUBLIC) {
+      renderPublicReviews(pg.id);
+      loadPublicReviews(pg.id);
+    }
   }
 
   function showDetailPhoto(pg, index) {
@@ -1505,10 +1695,29 @@
         delete control.dataset.reviewWasDisabled;
       }
     });
-    const submitButton = elements.reviewForm.querySelector("button[type='submit']");
-    if (submitButton) submitButton.textContent = isPending ? "Saving…" : "Save visit";
+    updateReviewSaveButton();
     if (isPending) elements.reviewForm.setAttribute("aria-busy", "true");
     else elements.reviewForm.removeAttribute("aria-busy");
+  }
+
+  function updateReviewSaveButton() {
+    elements.saveReview.disabled = reviewSavePending || (IS_PUBLIC && (!suggestionsAvailable() || !verification.review.token || !elements.reviewForm.elements.publishConsent.checked));
+    elements.saveReview.textContent = reviewSavePending ? (IS_PUBLIC ? "Sending…" : "Saving…") : (IS_PUBLIC ? "Send review" : "Save visit");
+  }
+
+  function setReviewStatus(message, isError = false, shouldFocus = false) {
+    elements.reviewStatus.textContent = message;
+    elements.reviewStatus.hidden = !message;
+    elements.reviewStatus.classList.toggle("is-error", Boolean(message) && isError);
+    if (message && shouldFocus) window.requestAnimationFrame(() => elements.reviewStatus.focus({ preventScroll: true }));
+  }
+
+  function reviewSnapshot() {
+    return JSON.stringify(Array.from(new FormData(elements.reviewForm)).filter(([_name, value]) => typeof value === "string"));
+  }
+
+  function reviewIsDirty() {
+    return IS_PUBLIC && elements.reviewDialog.open && reviewBaseline !== null && (reviewSavePending || reviewSnapshot() !== reviewBaseline);
   }
 
   function editorSnapshot() {
@@ -2135,9 +2344,13 @@
     form.reset();
     setReviewSaving(false);
     setValue(form, "playgroundId", pg.id);
-    setValue(form, "visitedAt", localDateValue());
+    setValue(form, "visitedAt", IS_PUBLIC ? "" : localDateValue());
     elements.reviewPlaceName.textContent = pg.name;
+    setReviewStatus("");
+    reviewBaseline = IS_PUBLIC ? reviewSnapshot() : null;
     openDialog(elements.reviewDialog);
+    elements.reviewDialog.querySelector(".dialog-body").scrollTop = 0;
+    if (IS_PUBLIC) prepareVerification("review");
   }
 
   function localDateValue() {
@@ -2210,7 +2423,13 @@
         return false;
       }
     }
-    if (dialog === elements.reviewDialog && reviewSavePending) return false;
+    if (dialog === elements.reviewDialog) {
+      if (reviewSavePending) return false;
+      if (reviewIsDirty() && !window.confirm("Discard your unsent playground review?")) {
+        setReviewStatus("Your review is still here. Choose Send review when you’re ready.");
+        return false;
+      }
+    }
     if (locationSavePending && (dialog === elements.removeLocationDialog || dialog.id === "data-dialog")) return false;
     closeDialog(dialog);
     return true;
@@ -2364,7 +2583,7 @@
   }
 
   function bindEvents() {
-    ["editor", "removal"].forEach((kind) => {
+    ["editor", "removal", "review"].forEach((kind) => {
       document.querySelector(`#${kind}-verification-retry`).addEventListener("click", () => prepareVerification(kind));
     });
     [elements.search, elements.ageFilter, elements.featureFilter, elements.statusFilter].forEach((control) => {
@@ -2440,6 +2659,13 @@
         showDetailPhoto(pg, Number(photoButton.dataset.detailPhoto));
         return;
       }
+      const reviewAction = event.target.closest("[data-review-action]");
+      if (IS_PUBLIC && reviewAction) {
+        const state = publicReviewState(pg.id);
+        const page = reviewAction.dataset.reviewAction === "retry" ? (state.failedPage || 1) : state.page + 1;
+        loadPublicReviews(pg.id, page);
+        return;
+      }
       const action = event.target.closest("[data-detail-action]");
       if (!action) return;
       if (action.dataset.detailAction === "favorite") {
@@ -2457,7 +2683,7 @@
       }
       if (action.dataset.detailAction === "edit") openEditor(pg);
       if (action.dataset.detailAction === "remove") openLocationRemoval(pg);
-      if (action.dataset.detailAction === "review" && !IS_PUBLIC) openReview(pg);
+      if (action.dataset.detailAction === "review") openReview(pg);
     });
 
     if (elements.photoInput) {
@@ -2550,7 +2776,10 @@
 
     elements.reviewForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (IS_PUBLIC) return;
+      if (IS_PUBLIC) {
+        await submitPublicReview();
+        return;
+      }
       if (reviewSavePending || !elements.reviewForm.reportValidity()) return;
       const formData = new FormData(elements.reviewForm);
       const playgroundId = String(formData.get("playgroundId") || "");
@@ -2584,6 +2813,7 @@
         setReviewSaving(false);
       }
     });
+    elements.reviewForm.addEventListener("change", updateReviewSaveButton);
 
     document.querySelectorAll("[data-open-dialog]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -2619,7 +2849,10 @@
           event.preventDefault();
           requestDialogClose(dialog);
         }
-        if (dialog === elements.reviewDialog && reviewSavePending) event.preventDefault();
+        if (dialog === elements.reviewDialog && (reviewSavePending || reviewIsDirty())) {
+          event.preventDefault();
+          requestDialogClose(dialog);
+        }
         if (locationSavePending && (dialog === elements.removeLocationDialog || dialog.id === "data-dialog")) event.preventDefault();
       });
       dialog.addEventListener("close", () => {
@@ -2637,6 +2870,10 @@
           if (IS_PUBLIC) clearVerification("editor");
         }
         if (dialog === elements.removeLocationDialog && IS_PUBLIC) clearVerification("removal");
+        if (dialog === elements.reviewDialog && IS_PUBLIC) {
+          clearVerification("review");
+          reviewBaseline = null;
+        }
         if (!document.querySelector("dialog[open]")) document.body.classList.remove("dialog-open");
       });
       dialog.addEventListener("click", (event) => {
@@ -2666,7 +2903,7 @@
 
     window.addEventListener("hashchange", selectFromHash);
     window.addEventListener("beforeunload", (event) => {
-      if (!editorIsDirty()) return;
+      if (!editorIsDirty() && !reviewIsDirty()) return;
       event.preventDefault();
       event.returnValue = "";
     });

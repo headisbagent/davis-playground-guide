@@ -27,6 +27,8 @@ h3 { font-size: 15px; }
 .queue-heading { padding: 20px; border-bottom: 1px solid #dadbd0; }
 .queue-heading h2 { margin-bottom: 14px; }
 .queue-heading label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
+.queue-heading label + label { margin-top: 10px; }
+.queue-heading select { min-width: 0; max-width: 205px; }
 select { padding: 8px 12px; border: 1px solid #c5cec4; background: white; border-radius: 8px; color: inherit; }
 .submission-list { max-height: 65vh; overflow: auto; padding: 10px; }
 .submission-card { display: block; width: 100%; margin-bottom: 7px; padding: 14px; text-align: left; border-color: transparent; border-radius: 12px; background: transparent; }
@@ -39,6 +41,10 @@ select { padding: 8px 12px; border: 1px solid #c5cec4; background: white; border
 .review-panel { padding: 24px; }
 .review-panel h2 { overflow-wrap: anywhere; }
 .review-meta { color: #66786e; font-size: 12px; line-height: 1.6; }
+.review-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+.review-facts div { padding: 12px; background: #f2f2e9; border-radius: 10px; min-width: 0; }
+.review-facts dt { color: #66786e; font-size: 11px; }
+.review-facts dd { margin: 6px 0 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .review-note { margin: 18px 0; padding: 14px; background: #f2f2e9; border-radius: 10px; }
 .review-note.is-warning { background: #fff3d9; border: 1px solid #e3cf96; }
 .review-note p { margin: 7px 0 0; color: #4f665f; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }

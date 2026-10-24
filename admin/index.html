@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Review suggestions · Davis Playgrounds</title>
-    <link rel="stylesheet" href="/admin/admin.css?v=20261023-1" />
+    <title>Community moderation · Davis Playgrounds</title>
+    <link rel="stylesheet" href="/admin/admin.css?v=20261024-1" />
   </head>
   <body>
     <header class="admin-header">
@@ -19,7 +19,7 @@
       <div class="page-heading">
         <div>
           <p class="eyebrow">Community field notes</p>
-          <h1>Review suggestions</h1>
+          <h1>Community moderation</h1>
           <p id="session-copy">Checking moderator sign-in…</p>
         </div>
         <button id="refresh-button" type="button">Refresh</button>
@@ -28,7 +28,13 @@
       <div class="review-layout">
         <section class="queue-panel" aria-labelledby="queue-title">
           <div class="queue-heading">
-            <h2 id="queue-title">Suggestions</h2>
+            <h2 id="queue-title">Playground changes</h2>
+            <label>Queue
+              <select id="queue-kind">
+                <option value="submissions">Playground changes</option>
+                <option value="reviews">Ratings &amp; reviews</option>
+              </select>
+            </label>
             <label>Status
               <select id="status-filter">
                 <option value="pending">Pending</option>
@@ -45,6 +51,6 @@
         </section>
       </div>
     </main>
-    <script src="/admin/admin.js?v=20261023-1"></script>
+    <script src="/admin/admin.js?v=20261024-1"></script>
   </body>
 </html>

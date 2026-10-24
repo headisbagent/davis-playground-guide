@@ -9,6 +9,7 @@
     "export:public": "node scripts/export-public.mjs",
     "seed:generate": "node scripts/seed-public.mjs",
     "test": "node --test worker/tests/*.test.mjs",
+    "test:reviews:browser": "node scripts/qa-reviews-browser.mjs",
     "verify:public": "node scripts/verify-public.mjs",
     "dev:public": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",

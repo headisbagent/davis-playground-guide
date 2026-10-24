@@ -16,11 +16,11 @@
   const DAVIS_CENTER = [38.5449, -121.7405];
   const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
   const MAP_LOAD_TIMEOUT_MS = 12_000;
-  const MAX_PHOTOS = 8;
+  const MAX_PHOTOS = 12;
   const MAX_SOURCE_PHOTO_BYTES = 15 * 1024 * 1024;
   const TARGET_PHOTO_BYTES = 280 * 1024;
   const MAX_PHOTO_DATA_URL_CHARS = 430_000;
-  const MAX_EDITOR_PHOTO_CHARS = 3_300_000;
+  const MAX_EDITOR_PHOTO_CHARS = MAX_PHOTOS * MAX_PHOTO_DATA_URL_CHARS;
   const MAX_LEGACY_STORED_DATA_CHARS = 4_200_000;
   const HEIC_CONVERTER_URL = "https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/iife/heic-to.js";
   const HEIC_CONVERTER_INTEGRITY = "sha384-cVm8gaWQ5+URpoh6ACKXpm8TuyoHkfIDDBkxvDoUdIZ18w8nV5en0lVQvWMwO/6S";
@@ -1580,7 +1580,7 @@
       }
 
       if (session !== editorSession) return;
-      if (skippedForCount) failures.push({ name: `${skippedForCount} extra photo${skippedForCount === 1 ? "" : "s"}`, message: "Eight photos is the limit." });
+      if (skippedForCount) failures.push({ name: `${skippedForCount} extra photo${skippedForCount === 1 ? "" : "s"}`, message: `The limit is ${MAX_PHOTOS} photos.` });
       if (failures.length) {
         const addedCopy = uploaded ? `${uploaded} ${uploaded === 1 ? "photo" : "photos"} added. ` : "";
         setPhotoStatus(`${addedCopy}Couldn’t add ${failures.map((item) => item.name).join(", ")}. ${failures[0].message}`, true);

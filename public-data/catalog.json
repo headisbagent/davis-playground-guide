@@ -2679,7 +2679,7 @@
       },
       "summary": "A west Davis neighborhood park playground.",
       "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
-      "googleMapsUrl": "https://maps.app.goo.gl/mvwtn5qfRD7U7w228",
+      "googleMapsUrl": "https://maps.app.goo.gl/HdEeL1jDW64kyiGe6",
       "source": {
         "label": "City facility directory + GIS park centroid",
         "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
@@ -2687,21 +2687,19 @@
       "playAreas": [],
       "equipment": {
         "structures": 2,
-        "slides": 8,
-        "climbers": 9,
-        "height": "mixed",
-        "platforms": "abundant",
+        "slides": 4,
+        "climbers": 6,
+        "height": "short",
+        "platforms": "average",
         "swings": {
-          "flat": 2,
-          "bucket": 2,
+          "flat": 0,
+          "bucket": 0,
           "adaptive": 0
         },
         "features": [
           "monkey bars",
-          "zip line",
           "balance play",
-          "sensory panels",
-          "sand play"
+          "sensory panels"
         ]
       },
       "site": {
@@ -2709,19 +2707,18 @@
           "2–5",
           "5–12"
         ],
-        "challenge": "mixed",
+        "challenge": "gentle",
         "surfaces": [
-          "wood fiber",
-          "sand"
+          "wood fiber"
         ],
         "fencing": "none",
         "gate": false,
         "shadeEquipment": "some",
         "shadeSeating": "some",
-        "restroom": "none",
-        "drinkingFountain": false,
-        "benches": 3,
-        "picnicTables": 1,
+        "restroom": "on_site",
+        "drinkingFountain": true,
+        "benches": 4,
+        "picnicTables": 2,
         "parking": "street",
         "bikeRack": false
       },
@@ -3192,7 +3189,7 @@
       },
       "summary": "A west Davis neighborhood park playground.",
       "cityUrl": "https://www.cityofdavis.org/city-hall/parks-and-community-services/facility-directory/-selcat-1032",
-      "googleMapsUrl": "https://maps.app.goo.gl/HdEeL1jDW64kyiGe6",
+      "googleMapsUrl": "https://maps.app.goo.gl/mvwtn5qfRD7U7w228",
       "source": {
         "label": "City facility directory + GIS park centroid",
         "url": "https://gis.cityofdavis.org/arcgis/rest/services/Parks/City_of_Davis_Parks/FeatureServer"
@@ -3200,19 +3197,21 @@
       "playAreas": [],
       "equipment": {
         "structures": 2,
-        "slides": 4,
-        "climbers": 6,
-        "height": "short",
-        "platforms": "average",
+        "slides": 8,
+        "climbers": 9,
+        "height": "mixed",
+        "platforms": "abundant",
         "swings": {
-          "flat": 0,
-          "bucket": 0,
+          "flat": 2,
+          "bucket": 2,
           "adaptive": 0
         },
         "features": [
           "monkey bars",
+          "zip line",
           "balance play",
-          "sensory panels"
+          "sensory panels",
+          "sand play"
         ]
       },
       "site": {
@@ -3220,18 +3219,19 @@
           "2–5",
           "5–12"
         ],
-        "challenge": "gentle",
+        "challenge": "mixed",
         "surfaces": [
-          "wood fiber"
+          "wood fiber",
+          "sand"
         ],
         "fencing": "none",
         "gate": false,
         "shadeEquipment": "some",
         "shadeSeating": "some",
-        "restroom": "on_site",
-        "drinkingFountain": true,
-        "benches": 4,
-        "picnicTables": 2,
+        "restroom": "none",
+        "drinkingFountain": false,
+        "benches": 3,
+        "picnicTables": 1,
         "parking": "street",
         "bikeRack": false
       },

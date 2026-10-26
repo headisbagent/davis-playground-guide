@@ -22,6 +22,10 @@ h3 { font-size: 15px; }
 #session-copy, .muted { color: #5b6f65; font-size: 13px; line-height: 1.6; }
 .page-status { padding: 14px 16px; border: 1px solid #c9d6a5; border-radius: 12px; background: #eaf0d6; font-size: 14px; line-height: 1.5; }
 .page-status.is-error { color: #8e342e; background: #fff0e9; border-color: #e4bab0; }
+.notification-panel { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 20px; padding: 16px 18px; background: #fffdf8; border: 1px solid #dadbd0; border-radius: 14px; }
+.notification-panel h2 { font: 17px Georgia, serif; }
+.notification-panel p { margin: 7px 0 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.notification-panel button { flex-shrink: 0; font-size: 12px; }
 .review-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); align-items: start; gap: 22px; }
 .queue-panel, .review-panel { min-width: 0; background: #fffdf8; border: 1px solid #dadbd0; border-radius: 18px; }
 .queue-heading { padding: 20px; border-bottom: 1px solid #dadbd0; }
@@ -60,6 +64,20 @@ textarea { display: block; width: 100%; margin: 8px 0 16px; padding: 12px; color
 .approve-button { background: #dce8a6; border-color: #bdce85; }
 .reject-button { color: #a84036; }
 .decision-status { margin: 12px 0 0; color: #a84036; font-size: 13px; line-height: 1.6; }
+.moderator-photos { margin-top: 24px; padding-top: 22px; border-top: 1px solid #dadbd0; }
+.photo-count { font-size: 12px; font-weight: 650; }
+.photo-status, .photo-file-status { color: #5b6f65; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo-status.is-error, .local-photo-card .photo-file-status { color: #a84036; }
+.photo-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
+.photo-controls label { display: block; flex: 1 1 240px; min-width: 0; font-size: 12px; font-weight: 650; }
+.photo-file-input { display: block; width: 100%; max-width: 100%; min-width: 0; margin-top: 8px; font: 12px "Segoe UI", sans-serif; }
+.moderator-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
+.moderator-photo-card { min-width: 0; padding: 10px; overflow: hidden; border: 1px solid #dadbd0; border-radius: 12px; }
+.moderator-photo-card img { display: block; width: 100%; max-width: 100%; min-width: 0; height: 115px; object-fit: cover; border-radius: 7px; }
+.photo-cover-label { display: flex; gap: 5px; align-items: center; margin-top: 10px; font-size: 12px; }
+.photo-caption { margin: 8px 0; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.moderator-photo-card small { display: block; color: #66786e; font-size: 10px; }
+.moderator-photo-card button { width: 100%; margin-top: 9px; padding: 7px; min-height: 36px; font-size: 11px; }
 @media (max-width: 760px) {
   .admin-header { padding: 16px; gap: 12px; align-items: flex-start; }
   .brand { font-size: 18px; }
@@ -71,5 +89,6 @@ textarea { display: block; width: 100%; margin: 8px 0 16px; padding: 12px; color
   .submission-list { max-height: 260px; }
   .review-panel { padding: 18px; }
   .page-heading { align-items: flex-start; }
+  .notification-panel { align-items: flex-start; flex-direction: column; }
   table { min-width: 480px; }
 }

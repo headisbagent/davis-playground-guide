@@ -13,6 +13,15 @@
     incorrect: "Incorrect location",
     other: "Other",
   };
+  const ACCESSIBILITY_FILTER_LABELS = {
+    stepFree: "Step-free route",
+    accessibleSurface: "Accessible surfacing",
+    rampedStructure: "Ramped structure",
+    transferPlatform: "Transfer platform",
+    adaptiveSwing: "Adaptive swing",
+    groundLevelSensory: "Ground-level sensory play",
+    accessibleSeating: "Accessible seating/table",
+  };
   const DAVIS_CENTER = [38.5449, -121.7405];
   const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
   const MAP_LOAD_TIMEOUT_MS = 12_000;
@@ -53,6 +62,11 @@
     ageFilter: document.querySelector("#age-filter"),
     featureFilter: document.querySelector("#feature-filter"),
     statusFilter: document.querySelector("#status-filter"),
+    accessibilityFilter: document.querySelector("#accessibility-filter"),
+    accessibilityCount: document.querySelector("#accessibility-filter-count"),
+    accessibilityActive: document.querySelector("#accessibility-filter-active"),
+    accessibilityPartial: document.querySelector("#accessibility-include-partial"),
+    clearAccessibility: document.querySelector("#clear-accessibility-filters"),
     clearFilters: document.querySelector("#clear-filters-button"),
     fitMap: document.querySelector("#fit-map-button"),
     detailPanel: document.querySelector("#detail-panel"),
@@ -936,11 +950,38 @@
     return Object.values(pg.accessibility).some((value) => value === "yes" || value === "partial");
   }
 
+  function selectedAccessibilityFeatures() {
+    return Array.from(elements.accessibilityFilter.querySelectorAll("input[name='accessibilityFeature']:checked"))
+      .map((input) => input.value)
+      .filter((key) => Object.hasOwn(ACCESSIBILITY_FILTER_LABELS, key));
+  }
+
+  function renderAccessibilityFilterSummary() {
+    const selected = selectedAccessibilityFeatures();
+    const includePartial = elements.accessibilityPartial.checked;
+    elements.accessibilityCount.textContent = selected.length ? `${selected.length} selected` : "Any";
+    elements.accessibilityActive.textContent = [
+      ...selected.map((key) => ACCESSIBILITY_FILTER_LABELS[key]),
+      ...(includePartial ? ["Partial observations included"] : []),
+    ].join(" · ");
+    elements.accessibilityActive.hidden = !selected.length && !includePartial;
+    elements.accessibilityActive.title = elements.accessibilityActive.textContent;
+    elements.accessibilityFilter.classList.toggle("has-active-filters", selected.length > 0 || includePartial);
+    elements.clearAccessibility.disabled = !selected.length && !includePartial;
+  }
+
+  function resetAccessibilityFilters() {
+    elements.accessibilityFilter.querySelectorAll("input[name='accessibilityFeature']").forEach((input) => { input.checked = false; });
+    elements.accessibilityPartial.checked = false;
+  }
+
   function applyFilters(playgrounds) {
     const query = normalizeSearch(elements.search.value);
     const age = elements.ageFilter.value;
     const feature = elements.featureFilter.value;
     const status = elements.statusFilter.value;
+    const accessibility = selectedAccessibilityFeatures();
+    const includePartial = elements.accessibilityPartial.checked;
 
     return playgrounds
       .filter((pg) => {
@@ -950,6 +991,7 @@
         }
         if (age !== "all" && !pg.site.ageBands.includes(age)) return false;
         if (feature !== "all" && !matchesFeature(pg, feature)) return false;
+        if (!accessibility.every((key) => pg.accessibility[key] === "yes" || (includePartial && pg.accessibility[key] === "partial"))) return false;
         if (status === "started" && !profileStarted(pg)) return false;
         if (status === "needs-visit" && profileStarted(pg)) return false;
         if (status === "favorites" && !store.favorites.includes(pg.id)) return false;
@@ -971,7 +1013,6 @@
     if (feature === "shade") return ["some", "mostly", "full"].includes(pg.site.shadeEquipment);
     if (feature === "fenced") return pg.site.fencing === "full";
     if (feature === "restroom") return ["on_site", "nearby"].includes(pg.site.restroom);
-    if (feature === "accessible") return hasAccessFeature(pg);
     return true;
   }
 
@@ -1594,6 +1635,7 @@
   }
 
   function renderDirectoryAndMap() {
+    renderAccessibilityFilterSummary();
     filteredPlaygrounds = applyFilters(getPlaygrounds());
     renderCards(filteredPlaygrounds);
     renderMarkers(filteredPlaygrounds);
@@ -2578,6 +2620,7 @@
     elements.ageFilter.value = "all";
     elements.featureFilter.value = "all";
     elements.statusFilter.value = "all";
+    resetAccessibilityFilters();
     renderDirectoryAndMap();
     fitVisibleMarkers();
   }
@@ -2588,6 +2631,18 @@
     });
     [elements.search, elements.ageFilter, elements.featureFilter, elements.statusFilter].forEach((control) => {
       control.addEventListener(control === elements.search ? "input" : "change", renderDirectoryAndMap);
+    });
+    elements.accessibilityFilter.addEventListener("change", renderDirectoryAndMap);
+    elements.accessibilityFilter.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && elements.accessibilityFilter.open) {
+        event.preventDefault();
+        elements.accessibilityFilter.open = false;
+        elements.accessibilityFilter.querySelector("summary").focus();
+      }
+    });
+    elements.clearAccessibility.addEventListener("click", () => {
+      resetAccessibilityFilters();
+      renderDirectoryAndMap();
     });
 
     elements.clearFilters.addEventListener("click", clearFilters);

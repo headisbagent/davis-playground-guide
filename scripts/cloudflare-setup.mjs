@@ -49,6 +49,15 @@ try {
 const command = process.argv[2] || "inspect";
 if (command === "inspect") {
   console.log(JSON.stringify({ accountId: account.id, zoneId: zone.id, zoneStatus: zone.status, domain, accessApiAvailable, accessTeamDomain: organization?.auth_domain || null }));
+} else if (command === "worker-status") {
+  let subdomain = null;
+  try { subdomain = await api(`/accounts/${account.id}/workers/subdomain`); }
+  catch (error) { if (![400, 404].includes(error.status)) throw error; }
+  const routes = await api(`/accounts/${account.id}/workers/scripts/davis-playgrounds/subdomain`);
+  const schedules = await api(`/accounts/${account.id}/workers/scripts/davis-playgrounds/schedules`);
+  console.log(JSON.stringify({ worker: 'davis-playgrounds', accountSubdomain: subdomain?.subdomain || null,
+    workersDevEnabled: routes.enabled, previewsEnabled: routes.previews_enabled,
+    cronSchedules: (schedules.schedules || []).map((item) => item.cron) }));
 } else if (command === "turnstile") {
   const widgets = await api(`/accounts/${account.id}/challenges/widgets`);
   let widget = widgets.find((item) => item.name === "Davis Playgrounds suggestions" && item.domains?.includes(domain));
@@ -66,5 +75,5 @@ if (command === "inspect") {
   await writeFile(secretFile, `${JSON.stringify(secrets, null, 2)}\n`, { mode: 0o600 });
   console.log(JSON.stringify({ accountId: account.id, zoneId: zone.id, domain, sitekey: widget.sitekey, secretFile: ".generated/cloudflare-secrets.json", secretValuesPrinted: false }));
 } else {
-  throw new Error("Supported commands: inspect, turnstile");
+  throw new Error("Supported commands: inspect, worker-status, turnstile");
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Community moderation · Davis Playgrounds</title>
-    <link rel="stylesheet" href="/admin/admin.css?v=20261024-1" />
+    <link rel="stylesheet" href="/admin/admin.css?v=20261026-1" />
   </head>
   <body>
     <header class="admin-header">
@@ -24,6 +24,14 @@
         </div>
         <button id="refresh-button" type="button">Refresh</button>
       </div>
+      <section class="notification-panel" aria-labelledby="notification-title">
+        <div>
+          <h2 id="notification-title">Moderator email alerts</h2>
+          <p id="notification-status" role="status" aria-live="polite">Checking email alert setup…</p>
+          <p id="notification-detail" class="muted"></p>
+        </div>
+        <button id="notification-test" type="button" disabled>Send test email</button>
+      </section>
       <p id="page-status" class="page-status" role="status" aria-live="polite" hidden></p>
       <div class="review-layout">
         <section class="queue-panel" aria-labelledby="queue-title">
@@ -51,6 +59,7 @@
         </section>
       </div>
     </main>
-    <script src="/admin/admin.js?v=20261024-1"></script>
+    <script src="/admin/photo-upload.js?v=20261026-2"></script>
+    <script src="/admin/admin.js?v=20261026-2"></script>
   </body>
 </html>

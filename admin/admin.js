@@ -10,6 +10,9 @@
     filter: document.querySelector("#status-filter"),
     list: document.querySelector("#submission-list"),
     panel: document.querySelector("#review-panel"),
+    notificationStatus: document.querySelector("#notification-status"),
+    notificationDetail: document.querySelector("#notification-detail"),
+    notificationTest: document.querySelector("#notification-test"),
   };
   const labels = {
     name: "Name", parkName: "Park", address: "Address", summary: "Summary", cityUrl: "Source page",
@@ -24,6 +27,21 @@
   let busy = false;
   let loadSequence = 0;
   const decisionDrafts = new Map();
+  const photoEditor = window.ModeratorPhotos.create({ api, node, onStateChange: updateDecisionAvailability });
+  let photoSubmissionId = null;
+  const initialLink = new URLSearchParams(window.location.search);
+  if (["submissions", "reviews"].includes(initialLink.get("queue"))) elements.queue.value = initialLink.get("queue");
+  let initialItemId = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(initialLink.get("item") || "") ? initialLink.get("item") : null;
+  let notificationConfig = null;
+  let notificationLoading = false;
+  let notificationTesting = false;
+  let notificationSequence = 0;
+
+  function updateDecisionAvailability() {
+    elements.panel.querySelectorAll("[data-action]").forEach((control) => {
+      control.disabled = busy || control.dataset.unavailable === "true" || Boolean(photoSubmissionId && photoEditor.blocked(photoSubmissionId, control.dataset.action));
+    });
+  }
 
   function isReviews() { return elements.queue.value === "reviews"; }
   function draftKey(id) { return `${elements.queue.value}:${id}`; }
@@ -66,6 +84,57 @@
     return body;
   }
 
+  function notificationButton() {
+    elements.notificationTest.disabled = notificationLoading || notificationTesting || !notificationConfig?.enabled || !notificationConfig?.configured;
+  }
+
+  async function loadNotifications() {
+    const sequence = ++notificationSequence;
+    notificationLoading = true;
+    notificationButton();
+    try {
+      const result = await api("/api/admin/notifications", { signal: AbortSignal.timeout(15000) });
+      if (sequence !== notificationSequence) return;
+      notificationConfig = result;
+      if (!result.enabled) {
+        elements.notificationStatus.textContent = "Email alerts are not enabled yet.";
+        elements.notificationDetail.textContent = "The review queues continue to work. Email setup can be completed separately.";
+      } else if (!result.configured) {
+        elements.notificationStatus.textContent = "Email alerts need one setup step.";
+        elements.notificationDetail.textContent = "Complete the verified-recipient and delivery configuration in Cloudflare. Moderation still works normally.";
+      } else {
+        elements.notificationStatus.textContent = "Email alerts are enabled.";
+        const pending = Number.isSafeInteger(result.pendingCount) && result.pendingCount >= 0 ? result.pendingCount : 0;
+        const failed = Number.isSafeInteger(result.failedCount) && result.failedCount >= 0 ? result.failedCount : 0;
+        elements.notificationDetail.textContent = [
+          typeof result.recipient === "string" && result.recipient ? `Recipient: ${result.recipient}.` : "",
+          `${pending} queued; ${failed} delivery issues.`, result.lastSentAt ? `Last sent: ${date(result.lastSentAt)}.` : "No alerts sent yet.",
+          result.lastErrorCode ? `Last delivery status: ${String(result.lastErrorCode)}.` : "",
+        ].filter(Boolean).join(" ");
+      }
+    } catch (error) {
+      if (sequence !== notificationSequence) return;
+      notificationConfig = null;
+      elements.notificationStatus.textContent = error.status === 404 ? "Email alerts are not enabled yet." : error.status === 401 || error.status === 403 ? "Sign in again to check email alerts." : "Email alert status is temporarily unavailable.";
+      elements.notificationDetail.textContent = "The review queues work independently of email alerts.";
+    } finally {
+      if (sequence === notificationSequence) { notificationLoading = false; notificationButton(); }
+    }
+  }
+
+  async function testNotification() {
+    if (elements.notificationTest.disabled) return;
+    notificationTesting = true;
+    notificationButton();
+    elements.notificationStatus.textContent = "Sending your requested test email…";
+    try {
+      const result = await api("/api/admin/notifications/test", { method: "POST", body: "{}", signal: AbortSignal.timeout(15000) });
+      if (result.sent !== true) throw new Error("The server did not confirm the test email. Check delivery settings and try again.");
+      elements.notificationStatus.textContent = "Test email sent. Check your inbox and spam folder.";
+    } catch (error) { elements.notificationStatus.textContent = error.message; }
+    finally { notificationTesting = false; notificationButton(); }
+  }
+
   function setBusy(value) {
     busy = value;
     elements.refresh.disabled = value;
@@ -73,6 +142,8 @@
     elements.filter.disabled = value;
     elements.panel.querySelectorAll("button, textarea").forEach((control) => { control.disabled = value || control.dataset.unavailable === "true"; });
     elements.list.querySelectorAll("button").forEach((control) => { control.disabled = value; });
+    photoEditor.setBusy(value);
+    updateDecisionAvailability();
   }
 
   function date(value) {
@@ -142,6 +213,8 @@
   }
 
   function renderReview() {
+    photoEditor.unmount();
+    photoSubmissionId = null;
     const submission = submissions.find((item) => item.id === selectedId);
     const title = node("h2", submission ? itemTitle(submission) : isReviews() ? "Choose a review" : "Choose a suggestion");
     title.id = "review-title";
@@ -196,6 +269,10 @@
       const warning = note("This suggestion needs a fresh profile", "The published location changed after this suggestion was submitted, or it is no longer active. Approval is disabled to protect newer information. You can reject this suggestion and submit a fresh correction from the guide.");
       warning.classList.add("is-warning");
       elements.panel.append(warning);
+    }
+    if (submission.kind === "add" || submission.kind === "edit") {
+      photoSubmissionId = submission.id;
+      elements.panel.append(photoEditor.mount(submission));
     }
     decisionControls(submission, {
       placeholder: "Why this suggestion was approved or rejected",
@@ -296,11 +373,15 @@
       button.disabled = Boolean(action.unavailable) || busy;
       button.addEventListener("click", async () => {
         if (busy || button.disabled || (action.confirm && !window.confirm(action.confirm))) return;
+        if (action.action === "reject" && queue === "submissions" && photoEditor.hasDrafts(submission.id)
+          && !window.confirm("Reject this suggestion? Its unpublished photo drafts will be discarded. Published playground photos will not be changed.")) return;
         setBusy(true);
         status.textContent = action.action === "approve" ? "Publishing the approved contribution…" : "Saving the decision…";
         try {
-          await api(`/api/admin/${queue}/${encodeURIComponent(submission.id)}/${action.action}`, { method: "POST", body: JSON.stringify({ note: textarea.value.trim() }) });
+          const photos = action.action === "approve" && queue === "submissions" ? photoEditor.payload(submission.id) : {};
+          await api(`/api/admin/${queue}/${encodeURIComponent(submission.id)}/${action.action}`, { method: "POST", body: JSON.stringify({ note: textarea.value.trim(), ...photos }) });
           decisionDrafts.delete(key);
+          if (queue === "submissions") photoEditor.discard(submission.id);
           feedback(action.confirmation);
           submissions = submissions.filter((item) => item.id !== submission.id);
           selectedId = submissions[0]?.id || null;
@@ -321,6 +402,7 @@
     }
     controls.append(labelNode, buttons, status);
     elements.panel.append(controls);
+    updateDecisionAvailability();
   }
 
   async function loadQueue() {
@@ -331,6 +413,11 @@
     if (sequence !== loadSequence || queue !== elements.queue.value || status !== elements.filter.value) return;
     if (!Array.isArray(result[queue])) throw new Error("The server returned an invalid moderation queue. Please refresh and try again.");
     submissions = result[queue];
+    if (initialItemId) {
+      selectedId = submissions.find((item) => item.id.toLowerCase() === initialItemId.toLowerCase())?.id || null;
+      if (!selectedId) feedback("The linked item is not in the pending queue. Check Approved or Rejected history if it has already been reviewed.");
+      initialItemId = null;
+    }
     if (!submissions.some((item) => item.id === selectedId)) selectedId = submissions[0]?.id || null;
     renderList();
     renderReview();
@@ -344,6 +431,7 @@
       const session = await api("/api/admin/session");
       if (typeof session.email !== "string" || !session.email) throw new Error("Moderator sign-in could not be confirmed. Reload this page and sign in again.");
       elements.session.textContent = `Signed in as ${session.email}`;
+      if (!notificationTesting) loadNotifications();
       await loadQueue();
     } catch (error) {
       feedback(error.status === 401 || error.status === 403 ? "Moderator sign-in is required. Open this page on the configured public domain and sign in with your allowed email address. If sign-in is not offered, Cloudflare Access still needs to be configured." : error.message, true);
@@ -356,6 +444,7 @@
     if (busy) return;
     // Clear the old queue immediately, including when the new queue request fails.
     ++loadSequence;
+    initialItemId = null;
     submissions = [];
     selectedId = null;
     renderList();
@@ -364,6 +453,7 @@
   }
 
   elements.refresh.addEventListener("click", refresh);
+  elements.notificationTest.addEventListener("click", testNotification);
   elements.queue.addEventListener("change", changeQueue);
   elements.filter.addEventListener("change", changeQueue);
   refresh();

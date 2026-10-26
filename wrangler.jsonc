@@ -26,5 +26,7 @@
   "vars": {
     "TURNSTILE_HOSTNAMES": "davisplaygrounds.org,www.davisplaygrounds.org"
   },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "send_email": [{ "name": "NOTIFICATION_EMAIL" }],
   "observability": { "enabled": false }
 }

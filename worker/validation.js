@@ -235,3 +235,23 @@ export async function readJson(request, maxBytes = 32768) {
 export function validateDecision(value) {
   return fields(value, { note: text(1000) }, 'decision');
 }
+
+export function validateApproval(value) {
+  const uuid = (id, path) => {
+    if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(id)) fail(`${path} must be a photo ID.`);
+    return id;
+  };
+  const validated = fields(value, {
+    note: text(1000), coverPhotoId: text(240, true),
+    photoIds: (ids, path) => {
+      if (!Array.isArray(ids) || ids.length > 12 || new Set(ids).size !== ids.length) fail(`${path} must contain at most 12 unique photo IDs.`);
+      return ids.map((id) => uuid(id, path));
+    },
+  }, 'approval');
+  return { note: validated.note || '', photoIds: validated.photoIds || [], coverPhotoId: validated.coverPhotoId || null };
+}
+
+export function validatePhotoAlt(value, fallback) {
+  const alt = text(240)(value ?? '', 'alt');
+  return alt || fallback;
+}

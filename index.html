@@ -24,7 +24,7 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="styles.css?v=20261024-1" />
+    <link rel="stylesheet" href="styles.css?v=20261026-1" />
   </head>
   <body>
     <a class="skip-link" href="#playground-list">Skip to playground list</a>
@@ -110,7 +110,6 @@
                   <option value="shade">Some shade</option>
                   <option value="fenced">Fully fenced</option>
                   <option value="restroom">Restroom nearby</option>
-                  <option value="accessible">Access feature</option>
                 </select>
               </label>
               <label class="select-control">
@@ -126,6 +125,30 @@
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
               </button>
             </div>
+
+            <details class="accessibility-filter" id="accessibility-filter">
+              <summary>
+                <span class="accessibility-filter-heading">Accessibility observations <span id="accessibility-filter-count">Any</span></span>
+                <span class="accessibility-filter-active" id="accessibility-filter-active" hidden></span>
+              </summary>
+              <div class="accessibility-filter-panel">
+                <fieldset aria-describedby="accessibility-filter-help">
+                  <legend>Match all selected features</legend>
+                  <div class="accessibility-filter-options">
+                    <label><input type="checkbox" name="accessibilityFeature" value="stepFree" /> Step-free route</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="accessibleSurface" /> Accessible surfacing</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="rampedStructure" /> Ramped structure</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="transferPlatform" /> Transfer platform</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="adaptiveSwing" /> Adaptive swing</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="groundLevelSensory" /> Ground-level sensory play</label>
+                    <label><input type="checkbox" name="accessibilityFeature" value="accessibleSeating" /> Accessible seating/table</label>
+                  </div>
+                  <label class="accessibility-partial-control"><input id="accessibility-include-partial" type="checkbox" /> Include partial observations</label>
+                </fieldset>
+                <p class="field-help" id="accessibility-filter-help">All selected features must be observed as “Yes.” Optionally include “Partial.” “Not checked” and “No” never match. These are field observations, not ADA certification.</p>
+                <button class="text-button" id="clear-accessibility-filters" type="button" disabled>Clear accessibility filters</button>
+              </div>
+            </details>
 
             <div class="results-heading">
               <p><strong id="result-count">0</strong> places</p>
@@ -601,8 +624,8 @@
       integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB"
       crossorigin="anonymous"
     ></script>
-    <script src="config.js?v=20261024-1"></script>
-    <script src="data/playgrounds.js?v=20261024-1"></script>
-    <script src="app.js?v=20261024-1"></script>
+    <script src="config.js?v=20261026-1"></script>
+    <script src="data/playgrounds.js?v=20261026-1"></script>
+    <script src="app.js?v=20261026-1"></script>
   </body>
 </html>

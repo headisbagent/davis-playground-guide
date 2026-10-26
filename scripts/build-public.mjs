@@ -10,8 +10,20 @@ assert(Array.isArray(catalog.playgrounds) && catalog.playgrounds.length > 0, "Ex
 assert(!/"(?:privateNotes|reviews|favorites|removalNotes|removedAt|isCustom|autoAlt|legacyIds)"\s*:/.test(JSON.stringify(catalog)), "The catalog contains private fields.");
 assert.equal(TARGET, path.resolve(ROOT, ".generated", "site"));
 
-// This directory is exclusively generated output. Never copy the repository recursively.
-await rm(TARGET, { recursive: true, force: true });
+// This directory is exclusively generated output. Never copy the repository
+// recursively. Clear files without removing directories: Windows sync/indexing
+// tools can hold a directory handle even while its files remain writable.
+async function clearGeneratedFiles(directory) {
+  let entries;
+  try { entries = await readdir(directory, { withFileTypes: true }); }
+  catch (error) { if (error.code === 'ENOENT') return; throw error; }
+  for (const entry of entries) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) await clearGeneratedFiles(absolute);
+    else await rm(absolute, { force: true, maxRetries: 3, retryDelay: 100 });
+  }
+}
+await clearGeneratedFiles(TARGET);
 await mkdir(path.join(TARGET, "data"), { recursive: true });
 await mkdir(path.join(TARGET, "photos"), { recursive: true });
 for (const filename of ["index.html", "styles.css", "app.js", "favicon.svg"]) await copyFile(path.join(ROOT, filename), path.join(TARGET, filename));
@@ -32,7 +44,7 @@ for (const filename of photoNames) await copyFile(path.join(ROOT, "public-data/p
 
 // Admin assets are an explicit allowlist too; no backend source, secrets, or local data.
 let adminCount = 0;
-for (const filename of ["index.html", "admin.js", "admin.css"]) {
+for (const filename of ["index.html", "admin.js", "admin.css", "photo-upload.js"]) {
   const source = path.join(ROOT, "admin", filename);
   try { await stat(source); } catch (error) { if (error.code === "ENOENT") continue; throw error; }
   await mkdir(path.join(TARGET, "admin"), { recursive: true });
@@ -51,5 +63,5 @@ async function files(directory) {
   return result;
 }
 const artifacts = await files(TARGET);
-assert(artifacts.every((filename) => ["index.html", "styles.css", "app.js", "favicon.svg", "config.js", "data/playgrounds.js", "data/catalog.json", "robots.txt", "admin/index.html", "admin/admin.js", "admin/admin.css"].includes(filename) || /^photos\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(filename)), "Unexpected public build artifact.");
+assert(artifacts.every((filename) => ["index.html", "styles.css", "app.js", "favicon.svg", "config.js", "data/playgrounds.js", "data/catalog.json", "robots.txt", "admin/index.html", "admin/admin.js", "admin/admin.css", "admin/photo-upload.js"].includes(filename) || /^photos\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(filename)), "Unexpected public build artifact.");
 console.log(JSON.stringify({ build: ".generated/site", publicRecords: catalog.playgrounds.length, photoFiles: photoNames.size, adminAssets: adminCount, files: artifacts.length, privacyChecks: "passed" }));

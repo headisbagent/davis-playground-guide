@@ -1,7 +1,9 @@
 import { accessConfiguration, authenticateModerator } from './auth.js';
-import { HttpError, mergeChanges, newPlayground, publicRecord, readJson, validateChanges, validateDecision, validateSubmission } from './validation.js';
+import { HttpError, mergeChanges, newPlayground, publicRecord, readJson, validateApproval, validateChanges, validateDecision, validateSubmission } from './validation.js';
 import { HOURLY_LIMIT, MAX_PENDING, PENDING_COUNT_SQL } from './policy.js';
 import { decideReview, listAdminReviews, publicReviews, submitReview } from './reviews.js';
+import { approvalPhotos, deleteDraftPhoto, discardDraftStatement, DRAFT_PATH, listDraftPhotos, MEDIA_PATH, mediaResponse, PREVIEW_PATH, publishPhotoStatements, selectedPhotoGuard, uploadDraftPhoto } from './media.js';
+import { notificationStatus, scheduledNotifications, scheduleNotifications, testNotification } from './notifications.js';
 
 const MAX_RATE_BUCKETS = 10000;
 const SECURITY_HEADERS = {
@@ -21,7 +23,12 @@ function json(value, status = 200) {
 function secure(response, privateResponse = false) {
   const result = new Response(response.body, response);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) result.headers.set(key, value);
-  if (privateResponse) result.headers.set('Cache-Control', 'no-store');
+  if (privateResponse) {
+    result.headers.set('Cache-Control', 'no-store');
+    // The trusted moderator's HEIC decoder runs WebAssembly. Keep that permission
+    // off the public site and do not allow arbitrary JavaScript eval.
+    result.headers.set('Content-Security-Policy', SECURITY_HEADERS['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
+  }
   if (/^text\/html\b/iu.test(result.headers.get('Content-Type') || '')) {
     // Prevent proxy transformations, including automatic analytics injection.
     const cache = result.headers.get('Cache-Control') || 'public, max-age=0, must-revalidate';
@@ -148,7 +155,8 @@ async function listSubmissions(url, env) {
 
 async function approve(id, request, env, moderator) {
   sameOrigin(request);
-  const { note = '' } = validateDecision(await readJson(request));
+  const options = validateApproval(await readJson(request));
+  const { note, photoIds } = options;
   const submission = await env.DB.prepare('SELECT * FROM submissions WHERE id = ?').bind(id).first();
   if (!submission) throw new HttpError(404, 'Suggestion not found.');
   if (submission.status !== 'pending') throw new HttpError(409, 'This suggestion has already been reviewed.');
@@ -169,13 +177,17 @@ async function approve(id, request, env, moderator) {
     after = submission.kind === 'remove' ? { ...before, catalogStatus: 'hidden', version: current.version + 1 }
       : { ...mergeChanges(before, validateChanges(JSON.parse(submission.changes_json))), version: current.version + 1 };
   }
+  after.photos = await approvalPhotos(submission, after.photos, options, env);
   // Claim the pending suggestion and apply its catalog update in one transaction.
   // Each dependent statement checks a unique claim token and the expected version.
   // A second reviewer cannot replay the decision or overwrite a newer record.
-  const guard = submission.kind === 'add' ? ''
+  let guard = submission.kind === 'add' ? ''
     : " AND EXISTS (SELECT 1 FROM playgrounds WHERE id = ? AND version = ? AND status = 'active')";
   const claimArgs = [now, moderator.email, note, token, before ? JSON.stringify(before) : null, JSON.stringify(after), id];
   if (submission.kind !== 'add') claimArgs.push(playgroundId, submission.base_version);
+  const photoGuard = selectedPhotoGuard(id, photoIds);
+  guard += photoGuard.sql;
+  claimArgs.push(...photoGuard.args);
   const statements = [env.DB.prepare(`UPDATE submissions SET status = 'approved', decided_at = ?, decided_by = ?,
     decision_note = ?, decision_token = ?, before_json = ?, after_json = ? WHERE id = ? AND status = 'pending'${guard}`).bind(...claimArgs)];
   if (submission.kind === 'add') {
@@ -188,6 +200,7 @@ async function approve(id, request, env, moderator) {
         AND EXISTS (SELECT 1 FROM submissions WHERE id = ? AND decision_token = ? AND status = 'approved')`)
       .bind(JSON.stringify(after), submission.kind === 'remove' ? 'archived' : 'active', now, playgroundId, submission.base_version, id, token));
   }
+  statements.push(...publishPhotoStatements(env, id, playgroundId, photoIds, token, now));
   const result = await env.DB.batch(statements);
   if (!result[0].meta.changes) throw new HttpError(409, 'The suggestion or profile changed during review. Reload the queue; no changes were applied.');
   return json({ status: 'approved', playgroundId });
@@ -196,8 +209,12 @@ async function approve(id, request, env, moderator) {
 async function reject(id, request, env, moderator) {
   sameOrigin(request);
   const { note = '' } = validateDecision(await readJson(request));
-  const result = await env.DB.prepare(`UPDATE submissions SET status = 'rejected', decided_at = ?, decided_by = ?, decision_note = ?
-    WHERE id = ? AND status = 'pending'`).bind(new Date().toISOString(), moderator.email, note, id).run();
+  const token = crypto.randomUUID();
+  const [result] = await env.DB.batch([
+    env.DB.prepare(`UPDATE submissions SET status = 'rejected', decided_at = ?, decided_by = ?, decision_note = ?, decision_token = ?
+      WHERE id = ? AND status = 'pending'`).bind(new Date().toISOString(), moderator.email, note, token, id),
+    discardDraftStatement(env, id, token, 'rejected'),
+  ]);
   if (!result.meta.changes) throw new HttpError(409, 'This suggestion was not found or has already been reviewed.');
   return json({ status: 'rejected' });
 }
@@ -213,7 +230,7 @@ function routePath(url) {
 
 export function createWorker({ authenticate = authenticateModerator, turnstileFetch = fetch } = {}) {
   return {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
       let protectedRoute = false;
       try {
         const url = new URL(request.url);
@@ -221,7 +238,13 @@ export function createWorker({ authenticate = authenticateModerator, turnstileFe
         protectedRoute = path === '/admin' || path.startsWith('/admin/') || path === '/api/admin' || path.startsWith('/api/admin/');
         const moderator = protectedRoute ? await authenticate(request, env) : null;
         let response;
-        if (path.startsWith('/api/')) {
+        if (path.startsWith('/media/')) {
+          if (!['GET', 'HEAD'].includes(request.method)) throw new HttpError(405, 'Method not allowed.');
+          const media = MEDIA_PATH.exec(path);
+          if (!media) throw new HttpError(404, 'Photo not found.');
+          requireDatabase(env);
+          response = await mediaResponse(media[1], request, env);
+        } else if (path.startsWith('/api/')) {
           if (path === '/api/config' && request.method === 'GET') {
             response = json({ mode: 'public', turnstileSiteKey: String(env.TURNSTILE_SITE_KEY || ''), submissionsEnabled: submissionsConfigured(env, url.hostname) });
           } else if (path === '/api/catalog' && request.method === 'GET') {
@@ -238,12 +261,27 @@ export function createWorker({ authenticate = authenticateModerator, turnstileFe
           } else if (path.startsWith('/api/admin/')) {
             requireDatabase(env);
             if (path === '/api/admin/session' && request.method === 'GET') response = json({ email: moderator.email });
+            else if (path === '/api/admin/notifications' && request.method === 'GET') response = json(await notificationStatus(env));
+            else if (path === '/api/admin/notifications/test' && request.method === 'POST') {
+              sameOrigin(request);
+              response = json(await testNotification(env, await readJson(request)));
+            }
             else if (path === '/api/admin/submissions' && request.method === 'GET') response = await listSubmissions(url, env);
             else if (path === '/api/admin/reviews' && request.method === 'GET') response = json(await listAdminReviews(url, env));
             else {
+              const draft = DRAFT_PATH.exec(path);
+              const preview = PREVIEW_PATH.exec(path);
               const match = /^\/api\/admin\/submissions\/([a-f0-9-]{36})\/(approve|reject)$/u.exec(path);
               const reviewMatch = /^\/api\/admin\/reviews\/([a-f0-9-]{36})\/(approve|reject|hide)$/u.exec(path);
-              if (match && request.method === 'POST') response = match[2] === 'approve'
+              if (draft && !draft[2] && request.method === 'GET') response = json(await listDraftPhotos(draft[1], env));
+              else if (draft && !draft[2] && request.method === 'POST') {
+                sameOrigin(request);
+                response = json(await uploadDraftPhoto(draft[1], request, env, moderator), 201);
+              } else if (draft && draft[2] && request.method === 'DELETE') {
+                sameOrigin(request);
+                response = json(await deleteDraftPhoto(draft[1], draft[2], env));
+              } else if (preview && ['GET', 'HEAD'].includes(request.method)) response = await mediaResponse(preview[1], request, env, true);
+              else if (match && request.method === 'POST') response = match[2] === 'approve'
                 ? await approve(match[1], request, env, moderator) : await reject(match[1], request, env, moderator);
               else if (reviewMatch && request.method === 'POST') {
                 sameOrigin(request);
@@ -258,6 +296,9 @@ export function createWorker({ authenticate = authenticateModerator, turnstileFe
           if (path === '/admin') response = new Response(null, { status: 302, headers: { Location: '/admin/' } });
           else response = await env.ASSETS.fetch(request);
         }
+        if (response.status === 201 && request.method === 'POST' && ['/api/submissions', '/api/reviews'].includes(path)) {
+          scheduleNotifications(env, ctx);
+        }
         return secure(response, protectedRoute);
       } catch (error) {
         const status = error instanceof HttpError ? error.status : 500;
@@ -266,6 +307,11 @@ export function createWorker({ authenticate = authenticateModerator, turnstileFe
         if (status === 429) response.headers.set('Retry-After', '3600');
         return secure(response, protectedRoute);
       }
+    },
+    async scheduled(_event, env, ctx) {
+      const delivery = scheduledNotifications(env).catch(() => console.error('Playground notification delivery deferred.'));
+      if (ctx?.waitUntil) ctx.waitUntil(delivery);
+      else await delivery;
     },
   };
 }

@@ -18,12 +18,16 @@ let stale = false;
 let reviewState = 'pending';
 let lastDecision;
 let requestCount = 0;
+let draftPhotos = new Map();
+let photoAttempts = 0;
+let uploadBodies = [];
+let notificationTests = 0;
 const injection = '<img src=x onerror="window.__xss=true">';
 function item() {
-  return { id: '11111111-1111-4111-8111-111111111111', kind: 'edit', targetId: 'one', baseVersion: 1,
+  return { id: '11111111-1111-4111-8111-111111111111', kind: mode === 'photo-add' ? 'add' : 'edit', targetId: 'one', baseVersion: 1,
     changes: { name: injection, equipment: { slides: 4 } }, notes: injection, reason: injection,
     status: mode === 'history' ? 'approved' : 'pending', createdAt: '2026-10-24T00:00:00Z',
-    current: { name: injection, equipment: { slides: mode === 'history' ? 9 : 3 }, version: stale ? 2 : 1, catalogStatus: 'active' },
+    current: mode === 'photo-add' ? null : { name: injection, equipment: { slides: mode === 'history' ? 9 : 3 }, version: stale ? 2 : 1, catalogStatus: 'active', photos: mode.startsWith('photo-') ? Array.from({ length: mode === 'photo-full' ? 12 : 1 }, (_, index) => ({ id: `existing-${index}`, url: '/fixture.jpg', alt: injection })) : [] },
     before: { equipment: { slides: 3 } }, after: { name: injection, equipment: { slides: 4 } },
     decidedAt: '2026-10-24T00:10:00Z', decidedBy: 'owner@example.org' };
 }
@@ -45,9 +49,47 @@ const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const reply = (status, body, contentType = 'application/json') => { response.writeHead(status, { 'Content-Type': contentType }); response.end(typeof body === 'string' ? body : JSON.stringify(body)); };
     if (url.pathname === '/api/admin/session') return mode === 'login-html' ? reply(200, '<html>Sign in</html>', 'text/html') : reply(200, { email: 'owner@example.org' });
+    if (url.pathname === '/api/admin/notifications') {
+      if (!mode.startsWith('notification-')) return reply(404, { error: 'Not configured' });
+      return reply(200, { enabled: mode !== 'notification-disabled', configured: mode !== 'notification-unconfigured', pendingCount: 2, failedCount: 1, lastSentAt: '2026-10-26T02:00:00Z', lastErrorCode: injection, recipient: 'owner@example.org' });
+    }
+    if (url.pathname === '/api/admin/notifications/test') {
+      for await (const chunk of request) { /* Explicit local fixture only; no email is sent. */ }
+      notificationTests++;
+      return mode === 'notification-failure' ? reply(503, { error: 'Verify the email recipient before sending.' }) : reply(200, { sent: true });
+    }
     if (url.pathname === '/api/admin/submissions') {
       if (mode === 'reload-fail' && reviewed) return reply(500, { error: 'Temporary queue failure' });
-      return reply(200, { submissions: reviewed ? [] : [item()] });
+      const first = item();
+      const second = { ...first, id: '33333333-3333-4333-8333-333333333333', current: { ...first.current, name: 'Second playground' }, changes: { name: 'Second playground' } };
+      return reply(200, { submissions: reviewed ? [] : mode === 'photo-two' ? [first, second] : [first] });
+    }
+    const photoRoute = url.pathname.match(/^\/api\/admin\/submissions\/([^/]+)\/photos(?:\/([^/]+))?$/);
+    if (photoRoute) {
+      const [, submissionId, photoId] = photoRoute;
+      if (!draftPhotos.has(submissionId)) draftPhotos.set(submissionId, []);
+      const photos = draftPhotos.get(submissionId);
+      if (request.method === 'GET') {
+        if (mode === 'photo-load-fail') return reply(500, { error: 'Photo drafts temporarily unavailable.' });
+        if (mode === 'photo-load-delay') await delay(250);
+        return reply(200, { photos, maxPhotos: 12, remainingSlots: 12 - (item().current?.photos?.length || 0) - photos.length });
+      }
+      if (request.method === 'DELETE') {
+        if (mode === 'photo-delete-fail') return reply(500, { error: 'Could not remove this photo draft.' });
+        draftPhotos.set(submissionId, photos.filter((photo) => photo.id !== photoId));
+        return reply(200, { deleted: true });
+      }
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const bytes = Buffer.concat(chunks);
+      uploadBodies.push({ size: bytes.length, contentType: request.headers['content-type'], jpeg: bytes[0] === 0xff && bytes[1] === 0xd8, alt: url.searchParams.get('alt'), hasSourceMetadata: bytes.includes(Buffer.from('GPS-sentinel')) });
+      photoAttempts++;
+      if (mode === 'photo-failure' && photoAttempts === 1) return reply(500, { error: 'Photo upload failed. Retry this file.' });
+      if (mode === 'photo-login-expired') return reply(200, '<html>Sign in</html>', 'text/html');
+      if (mode === 'photo-upload-delay') await delay(250);
+      const photo = { id: `22222222-2222-4222-8222-${String(photoAttempts).padStart(12, '0')}`, url: `/api/admin/media/22222222-2222-4222-8222-${String(photoAttempts).padStart(12, '0')}.jpg`, alt: injection, byteLength: bytes.length, width: 80, height: 50 };
+      photos.push(photo);
+      return reply(201, { photo });
     }
     if (url.pathname === '/api/admin/reviews') {
       requestCount++;
@@ -67,13 +109,15 @@ const server = createServer(async (request, response) => {
       return reply(200, { status: reviewState });
     }
     if (/^\/api\/admin\/submissions\/[^/]+\/(approve|reject)$/.test(url.pathname)) {
-      for await (const chunk of request) { /* Consume the request without recording private notes. */ }
+      let body = '';
+      for await (const chunk of request) body += chunk;
+      lastDecision = { path: url.pathname, ...JSON.parse(body) };
       decisions++;
       if (mode === 'conflict') { stale = true; return reply(409, { error: 'The profile changed during review.' }); }
       reviewed = true;
       return reply(200, { status: 'approved', playgroundId: 'one' });
     }
-    const allowed = new Map([['/admin/', ['admin/index.html', 'text/html']], ['/admin/admin.js', ['admin/admin.js', 'text/javascript']], ['/admin/admin.css', ['admin/admin.css', 'text/css']]]);
+    const allowed = new Map([['/admin/', ['admin/index.html', 'text/html']], ['/admin/admin.js', ['admin/admin.js', 'text/javascript']], ['/admin/photo-upload.js', ['admin/photo-upload.js', 'text/javascript']], ['/admin/admin.css', ['admin/admin.css', 'text/css']]]);
     const file = allowed.get(url.pathname);
     if (!file) return reply(404, 'Not found', 'text/plain');
     response.writeHead(200, { 'Content-Type': file[1] });
@@ -118,11 +162,21 @@ try {
     for (let retry = 0; retry < 100; retry++) { if (await evaluate(expression)) return; await delay(40); }
     throw new Error(`Timed out: ${expression}`);
   }
-  async function open(scenario, isStale = false) {
-    mode = scenario; reviewed = false; stale = isStale; reviewState = 'pending'; lastDecision = undefined; requestCount = 0;
-    await command('Page.navigate', { url: `${base}/admin/?scenario=${scenario}` });
+  async function open(scenario, isStale = false, query = '') {
+    mode = scenario; reviewed = false; stale = isStale; reviewState = 'pending'; lastDecision = undefined; requestCount = 0; draftPhotos = new Map(); photoAttempts = 0; uploadBodies = []; notificationTests = 0;
+    await command('Page.navigate', { url: `${base}/admin/?scenario=${scenario}${query ? `&${query}` : ''}` });
     await wait(scenario === 'login-html' ? "document.querySelector('#page-status')?.textContent.includes('sign-in is required')" : "document.querySelector('.submission-card') && !document.querySelector('#refresh-button').disabled");
+    if (scenario !== 'login-html') await wait("!document.querySelector('.moderator-photos') || document.querySelector('.moderator-photos').dataset.loading === 'false'");
     console.log(`Moderator browser scenario: ${scenario}`);
+  }
+  async function addPhoto(name = 'owned-photo.jpg', options = {}) {
+    await evaluate(`(async()=>{
+      const canvas=document.createElement('canvas'); canvas.width=80; canvas.height=50;
+      const context=canvas.getContext('2d'); context.fillStyle='#3a7350'; context.fillRect(0,0,80,50);
+      const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+      const transfer=new DataTransfer(); transfer.items.add(new File([jpeg],${JSON.stringify(name)},{type:${JSON.stringify(options.type || 'image/jpeg')}}));
+      const input=document.querySelector('.photo-file-input'); input.files=transfer.files; input.dispatchEvent(new Event('change'));
+    })()`);
   }
   async function selectQueue(queue, status = 'pending') {
     await evaluate(`document.querySelector('#queue-kind').value=${JSON.stringify(queue)}; document.querySelector('#status-filter').value=${JSON.stringify(status)}; document.querySelector('#queue-kind').dispatchEvent(new Event('change'))`);
@@ -237,9 +291,184 @@ try {
   assert.equal(await inFlight, true);
   await wait("!document.querySelector('#refresh-button').disabled && document.querySelector('.review-facts')");
   assert.equal(requestCount, 1, 'Only one review queue load can run at a time');
+
+  await open('photo-normal');
+  assert.equal(await evaluate("document.querySelectorAll('.moderator-photo-card').length"), 1);
+  assert.equal(await evaluate("document.querySelectorAll('.photo-remove').length"), 0, 'Published photos are read-only');
+  assert.equal(await evaluate('Boolean(window.__xss)'), false);
+  await evaluate("document.querySelector('textarea').value='Publish with owner photo'; document.querySelector('textarea').dispatchEvent(new Event('input'))");
+  await addPhoto();
+  await wait("document.querySelectorAll('.photo-remove').length === 1 && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.deepEqual(uploadBodies.map(({ contentType, jpeg }) => ({ contentType, jpeg })), [{ contentType: 'image/jpeg', jpeg: true }]);
+  assert.equal(uploadBodies[0].size <= 350 * 1024, true);
+  assert.equal(uploadBodies[0].alt, `Photo of ${injection}`);
+  assert.equal(await evaluate('Boolean(window.__xss)'), false);
+  const draftId = draftPhotos.get('11111111-1111-4111-8111-111111111111')[0].id;
+  await evaluate("const cover=[...document.querySelectorAll('.photo-cover-label input')].at(-1); cover.focus(); cover.click()");
+  assert.equal(await evaluate("document.activeElement === [...document.querySelectorAll('.photo-cover-label input')].at(-1)"), true, 'Choosing a cover retains keyboard focus');
+  await evaluate("document.querySelector('#refresh-button').click()");
+  await wait("!document.querySelector('#refresh-button').disabled && document.querySelector('.moderator-photos').dataset.loading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.photo-cover-label input:checked').value"), draftId);
+  assert.equal(await evaluate("document.querySelector('textarea').value"), 'Publish with owner photo');
+  await evaluate("document.querySelector('.approve-button').click()");
+  await wait("!document.querySelector('#refresh-button').disabled && document.querySelector('#page-status').textContent.includes('Suggestion approved')");
+  assert.deepEqual(lastDecision.photoIds, [draftId]);
+  assert.equal(lastDecision.coverPhotoId, draftId);
+  assert.equal(lastDecision.note, 'Publish with owner photo');
+
+  await open('photo-add');
+  assert.equal(await evaluate("document.querySelectorAll('.moderator-photo-card').length"), 0);
+  await addPhoto('new-playground.png', { type: 'image/png' });
+  await wait("document.querySelector('.moderator-photos').dataset.uploading === 'false' && document.querySelector('.photo-remove')");
+  assert.equal(await evaluate("document.querySelector('.photo-cover-label input').checked"), true);
+  await evaluate("document.querySelector('.photo-remove').click()");
+  await wait("document.querySelectorAll('.photo-remove').length === 0 && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(draftPhotos.get('11111111-1111-4111-8111-111111111111').length, 0);
+
+  await open('photo-failure');
+  await addPhoto('<img src=x onerror=window.__xss=true>.jpg');
+  await wait("document.querySelector('.photo-retry') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), true);
+  assert.equal(await evaluate('Boolean(window.__xss)'), false);
+  assert.equal(await evaluate("document.querySelectorAll('.local-photo-card img').length"), 1, 'Prepared preview survives a failed upload');
+  await evaluate("document.querySelector('#refresh-button').click()");
+  await wait("!document.querySelector('#refresh-button').disabled && document.querySelector('.moderator-photos').dataset.loading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.photo-file-status').textContent"), 'Photo upload failed. Retry this file.');
+  await evaluate("document.querySelector('.photo-retry').click()");
+  await wait("document.querySelectorAll('.local-photo-card').length === 0 && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(photoAttempts, 2);
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), false);
+
+  await open('photo-login-expired');
+  await addPhoto();
+  await wait("document.querySelector('.photo-retry') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.photo-file-status').textContent.includes('sign-in has expired')"), true);
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), true);
+  await evaluate("document.querySelector('.photo-discard').click()");
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), false);
+
+  await open('photo-full');
+  assert.equal(await evaluate("document.querySelector('.photo-file-input').disabled"), true);
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), false);
+  assert.equal(await evaluate("document.querySelectorAll('.moderator-photo-card').length"), 12);
+  await open('photo-size');
+  await evaluate("const transfer=new DataTransfer(); transfer.items.add(new File([new Uint8Array(15*1024*1024+1)],'too-large.jpg',{type:'image/jpeg'})); const input=document.querySelector('.photo-file-input'); input.files=transfer.files; input.dispatchEvent(new Event('change'))");
+  await wait("document.querySelector('.photo-retry') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.photo-file-status').textContent.includes('15 MiB')"), true);
+  assert.equal(photoAttempts, 0, 'Oversized originals never reach the server');
+  await evaluate("document.querySelector('.photo-discard').click()");
+  await addPhoto('unsafe.svg', { type: 'image/svg+xml' });
+  await wait("document.querySelector('.photo-retry') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(await evaluate("document.querySelector('.photo-file-status').textContent.includes('not SVG')"), true);
+  assert.equal(photoAttempts, 0, 'SVG is rejected before decoding or uploading');
+
+  await open('photo-load-fail');
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), true);
+  assert.equal(await evaluate("document.querySelector('.photo-status').textContent"), 'Photo drafts temporarily unavailable.');
+  await open('photo-reject');
+  await addPhoto();
+  await wait("document.querySelector('.photo-remove') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  await evaluate("window.confirm=(message)=>{window.__lastConfirm=message;return false}; document.querySelector('.reject-button').click()");
+  assert.equal(reviewed, false);
+  assert.equal(await evaluate("window.__lastConfirm.includes('unpublished photo drafts will be discarded')"), true);
+  await evaluate("window.confirm=()=>true; document.querySelector('.reject-button').click()");
+  await wait("!document.querySelector('#refresh-button').disabled && document.querySelector('#page-status').textContent.includes('Suggestion rejected')");
+  assert.equal(lastDecision.path.endsWith('/reject'), true);
+
+  await open('photo-two');
+  await addPhoto();
+  await wait("document.querySelector('.photo-remove') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  const firstPhotoId = draftPhotos.get('11111111-1111-4111-8111-111111111111')[0].id;
+  await evaluate("document.querySelector('textarea').value='First photo note'; document.querySelector('textarea').dispatchEvent(new Event('input')); [...document.querySelectorAll('.photo-cover-label input')].at(-1).click(); document.querySelectorAll('.submission-card')[1].click()");
+  await wait("document.querySelector('.moderator-photos').dataset.loading === 'false'");
+  assert.equal(await evaluate("document.querySelector('#review-title').textContent"), 'Second playground');
+  assert.equal(await evaluate("document.querySelectorAll('.photo-remove').length"), 0);
+  assert.equal(await evaluate("document.querySelector('textarea').value"), '');
+  await evaluate("document.querySelectorAll('.submission-card')[0].click()");
+  await wait("document.querySelector('.moderator-photos').dataset.loading === 'false'");
+  assert.equal(await evaluate("document.querySelector('textarea').value"), 'First photo note');
+  assert.equal(await evaluate("document.querySelector('.photo-cover-label input:checked').value"), firstPhotoId);
+  await selectQueue('reviews');
+  assert.equal(await evaluate("document.querySelectorAll('.moderator-photos').length"), 0, 'Visitor reviews never offer moderator photo uploads');
+
+  await open('photo-upload-delay');
+  await addPhoto();
+  await wait("document.querySelector('.moderator-photos').dataset.uploading === 'true'");
+  assert.equal(await evaluate("document.querySelector('.approve-button').disabled"), true);
+  await selectQueue('reviews');
+  await delay(350);
+  assert.equal(await evaluate("document.querySelector('#queue-title').textContent"), 'Ratings & reviews');
+  assert.equal(await evaluate("document.querySelectorAll('.moderator-photos').length"), 0, 'Detached upload cannot paint a different queue');
+  await selectQueue('submissions');
+  await wait("document.querySelector('.moderator-photos').dataset.loading === 'false'");
+  assert.equal(await evaluate("document.querySelectorAll('.photo-remove').length"), 1, 'Returning to the suggestion recovers its uploaded draft');
+
+  await open('photo-heic');
+  await evaluate(`(async()=>{
+    const canvas=document.createElement('canvas'); canvas.width=80; canvas.height=50;
+    const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+    window.HeicTo=Object.assign(async(options)=>{window.__heicConverted=options.type==='image/jpeg'; return jpeg;},{isHeic:async()=>true});
+    const transfer=new DataTransfer(); transfer.items.add(new File(['owned-heic-fixture'],'owned-photo.heic',{type:'image/heic'}));
+    const input=document.querySelector('.photo-file-input'); input.files=transfer.files; input.dispatchEvent(new Event('change'));
+  })()`);
+  await wait("document.querySelector('.photo-remove') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(await evaluate('window.__heicConverted'), true);
+  assert.equal(uploadBodies[0].jpeg, true);
+  await open('photo-metadata');
+  await evaluate(`(async()=>{
+    const canvas=document.createElement('canvas'); canvas.width=80; canvas.height=50;
+    const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));
+    const bytes=new Uint8Array(await jpeg.arrayBuffer()); const metadata=new TextEncoder().encode('GPS-sentinel');
+    const marker=new Uint8Array([255,216,255,225,0,metadata.length+2]);
+    const transfer=new DataTransfer(); transfer.items.add(new File([marker,metadata,bytes.slice(2)],'owned-photo-with-location.jpg',{type:'image/jpeg'}));
+    const input=document.querySelector('.photo-file-input'); input.files=transfer.files; input.dispatchEvent(new Event('change'));
+  })()`);
+  await wait("document.querySelector('.photo-remove') && document.querySelector('.moderator-photos').dataset.uploading === 'false'");
+  assert.equal(uploadBodies[0].hasSourceMetadata, false, 'Canvas re-encoding strips original location/EXIF metadata');
+  const resized = await evaluate(`(async()=>{
+    const canvas=document.createElement('canvas'); canvas.width=2400; canvas.height=3000;
+    const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    const prepared=await window.ModeratorPhotos.prepare(new File([image],'large-photo.png',{type:'image/png'}));
+    return {width:prepared.width,height:prepared.height,size:prepared.blob.size,type:prepared.blob.type};
+  })()`);
+  assert.equal(Math.max(resized.width, resized.height), 1600, 'Large originals are resized to a maximum long edge of 1600');
+  assert.equal(resized.size <= 350 * 1024, true);
+  assert.equal(resized.type, 'image/jpeg');
+
+  await open('photo-two', false, 'queue=submissions&item=33333333-3333-4333-8333-333333333333');
+  assert.equal(await evaluate("document.querySelector('#review-title').textContent"), 'Second playground');
+  await open('normal', false, 'queue=reviews&item=11111111-1111-4111-8111-111111111111');
+  assert.equal(await evaluate("document.querySelector('#queue-kind').value"), 'reviews');
+  assert.equal(await evaluate("document.querySelectorAll('.review-facts').length"), 1);
+  await open('normal', false, 'queue=untrusted&item=%3Cimg%20src=x%20onerror=window.__xss=true%3E');
+  assert.equal(await evaluate("document.querySelector('#queue-kind').value"), 'submissions');
+  assert.equal(await evaluate('Boolean(window.__xss)'), false);
+  await wait("document.querySelector('#notification-status').textContent.includes('not enabled')");
+  assert.equal(await evaluate("document.querySelector('#notification-test').disabled"), true, 'Missing notification endpoint is a non-scary disabled state');
+  await open('notification-enabled');
+  await wait("!document.querySelector('#notification-test').disabled");
+  assert.equal(notificationTests, 0, 'Opening moderation never sends a test email');
+  assert.equal(await evaluate("document.querySelector('#notification-detail').textContent.includes('2 queued; 1 delivery issues')"), true);
+  assert.equal(await evaluate('Boolean(window.__xss)'), false);
+  await evaluate("document.querySelector('#notification-test').click()");
+  await wait("document.querySelector('#notification-status').textContent.includes('Test email sent')");
+  assert.equal(notificationTests, 1);
+  await open('notification-unconfigured');
+  await wait("document.querySelector('#notification-status').textContent.includes('one setup step')");
+  assert.equal(await evaluate("document.querySelector('#notification-test').disabled"), true);
+  await open('notification-disabled');
+  await wait("document.querySelector('#notification-status').textContent.includes('not enabled')");
+  assert.equal(await evaluate("document.querySelector('#notification-test').disabled"), true);
+  await open('notification-failure');
+  await wait("!document.querySelector('#notification-test').disabled");
+  await evaluate("document.querySelector('#notification-test').click()");
+  await wait("document.querySelector('#notification-status').textContent.includes('Verify the email recipient')");
+  assert.equal(await evaluate("document.querySelector('#notification-test').disabled"), false);
+  await open('photo-normal');
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  assert.equal(await evaluate('document.documentElement.scrollWidth <= 390'), true);
-  console.log(JSON.stringify({ passed: ['XSS text rendering', 'stale approval lock', 'moderator draft preservation', 'expired Access HTML detection', 'saved decision plus failed refresh', '409 refresh and note preservation', 'historical snapshots', 'separate review queue', 'review XSS rendering', 'queue-namespaced note drafts', 'review approve/reject endpoints', 'confirmed hide and history', 'comment-only review', 'archived playground approval lock', 'review error and login draft preservation', 'review conflict handling', 'review saved plus refresh failure', 'failed queue switch clearing', 'concurrent queue controls', 'mobile layout'], decisions }));
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= 390'), true,
+    JSON.stringify(await evaluate("[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>391).map(x=>({tag:x.tagName,cls:x.className,right:x.getBoundingClientRect().right})).slice(0,12)")));
+  console.log(JSON.stringify({ passed: ['XSS text rendering', 'stale approval lock', 'moderator draft preservation', 'expired Access HTML detection', 'saved decision plus failed refresh', '409 refresh and note preservation', 'historical snapshots', 'separate review queue', 'review XSS rendering', 'queue-namespaced note drafts', 'review approve/reject endpoints', 'confirmed hide and history', 'comment-only review', 'archived playground approval lock', 'review error and login draft preservation', 'review conflict handling', 'review saved plus refresh failure', 'failed queue switch clearing', 'concurrent queue controls', 'moderator JPEG preprocessing', 'private draft upload/list/delete', 'cover selection and keyboard focus', 'approval photo IDs', 'photo failure/retry preservation', 'photo login expiry preservation', 'photo count and source size/type limits', 'failed draft listing blocks approval', 'photo rejection confirmation', 'per-submission photo isolation', 'async upload queue switching', 'HEIC fallback through mocked converter', 'source metadata stripping', '1600px resize and 350KiB bound', 'validated item/queue deep links', 'safe notification status rendering', 'email tests only on explicit click', 'disabled/unconfigured email state', 'email test failure and retry', 'mobile layout'], decisions }));
 } finally {
   if (socket) socket.close();
   browser.kill();
